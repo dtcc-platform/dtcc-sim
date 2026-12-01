@@ -323,6 +323,8 @@ def test_emission_modes_and_output_aliases_are_validated(tmp_path):
 @pytest.mark.parametrize("filename",[
     "dispersion.dtccpkg","solution.dtcc","transport.vtu","concentration.xdmf",
     "concentration.h5","city.vtu","wind/solution.xdmf","wind/solution.h5","wind/solution.vtu",
+    "wind/solution_velocity.xdmf","wind/solution_velocity.h5",
+    "wind/solution_pressure.xdmf","wind/solution_pressure.h5",
 ])
 def test_emissions_cannot_alias_any_owned_export(tmp_path,filename):
     kw=arguments(tmp_path)
@@ -335,11 +337,71 @@ def test_emissions_cannot_alias_any_owned_export(tmp_path,filename):
     assert path.read_bytes()==before
 
 
-def test_emissions_hardlink_to_owned_output_is_rejected(tmp_path):
+@pytest.mark.parametrize("filename", [
+    "timings.json", "wind/solution_velocity.h5", "wind/solution_pressure.h5",
+])
+def test_emissions_hardlink_to_owned_output_is_rejected(tmp_path, filename):
     kw=arguments(tmp_path)
     for name in ("source_center","source_sigma","source_strength"):kw.pop(name)
     source=tmp_path/"emissions.geojson";source.write_text('{"type":"FeatureCollection","features":[]}')
-    target=tmp_path/"timings.json";target.hardlink_to(source)
+    target=tmp_path/filename;target.parent.mkdir(parents=True,exist_ok=True)
+    target.hardlink_to(source)
     with pytest.raises(ValidationError,match="workflow output"):
         UrbanDispersionSimulationArgs(**kw,emissions_path=source)
     assert source.read_text()=='{"type":"FeatureCollection","features":[]}'
+
+
+@pytest.mark.fenics
+@pytest.mark.simulation
+@pytest.mark.parametrize("stage", ["package", "formatted_return"])
+def test_failed_export_clears_completion_and_metadata(tmp_path, monkeypatch, stage):
+    real()
+    from dtcc_sim.advection_diffusion.dataset import UrbanDispersionSimulationDataset
+    import dtcc_core.datasets.package as package_io
+
+    mesh_path = tmp_path/"input.dtcc"
+    box().save(mesh_path)
+    output = tmp_path/"run"
+    output.mkdir()
+    (output/"notes.txt").write_text("keep")
+    kw = arguments(output)
+    kw["mesh_path"] = mesh_path
+    if stage == "formatted_return":
+        kw["format"] = "vtu"
+
+    def failure(*args, **kwargs):
+        if stage == "package":
+            Path(args[1]).write_bytes(b"partial package")
+        raise RuntimeError("export interrupted")
+
+    if stage == "package":
+        monkeypatch.setattr(package_io, "export_model_package", failure)
+    else:
+        monkeypatch.setattr(UrbanDispersionSimulationDataset, "export_to_bytes", failure)
+    args = UrbanDispersionSimulationArgs(**kw)
+    with pytest.raises(RuntimeError, match="export interrupted"):
+        datasets.urban_dispersion_simulation.build(args)
+    remaining = [name for name in ("dispersion.dtccpkg", "solution.dtcc", "diagnostics.json")
+                 if (output/name).exists()]
+    assert not remaining, f"Failed build left completion artifacts: {remaining}"
+    assert args._run_metadata is None
+    context = datasets.urban_dispersion_simulation.create_context(args)
+    assert not any(isinstance(step, dict) and step.get("backend") == "bounded_cg1_bdm1"
+                   for step in context.provenance.processing_steps)
+    assert (output/"notes.txt").read_text() == "keep"
+    assert mesh_path.exists()
+
+
+def test_emissions_home_relative_output_alias_is_rejected(tmp_path):
+    import os
+
+    kw = arguments(tmp_path)
+    for name in ("source_center", "source_sigma", "source_strength"):
+        kw.pop(name)
+    source = tmp_path/"wind/solution_velocity.h5"
+    source.parent.mkdir()
+    source.write_text('{"type":"FeatureCollection","features":[]}')
+    kw["emissions_path"] = Path("~")/os.path.relpath(source, Path.home())
+    with pytest.raises(ValidationError, match="workflow output"):
+        UrbanDispersionSimulationArgs(**kw)
+    assert source.read_text() == '{"type":"FeatureCollection","features":[]}'

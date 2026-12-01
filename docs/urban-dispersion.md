@@ -101,9 +101,10 @@ format="dtccpkg", "dtcc" or "vtu" returns bytes; omitting format returns the mod
 Repeated runs replace owned outputs and preserve unrelated files. Emission
 inputs must not alias any owned output, including through symbolic or hard links.
 After runtime preflight succeeds, prior completion artifacts are removed before
-preparing the run; subsequent build failures do not leave them as current
-results. Invalid requests and unsupported runtimes fail before clearing existing
-outputs. Do not use solution.dtcc in the output directory as input.
+preparing the run; subsequent build failures, including package or formatted-return
+export failures, remove completion artifacts and reset completed-run metadata.
+Intermediate numerical/debug files can remain for diagnosis. Invalid requests and
+unsupported runtimes fail before clearing existing outputs. Do not use solution.dtcc in the output directory as input.
 
 ## Validation and limits
 

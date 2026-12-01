@@ -75,6 +75,8 @@ class UrbanDispersionSimulationArgs(DatasetBaseArgs):
                     "dispersion.dtccpkg", "solution.dtcc", "transport.vtu",
                     "concentration.xdmf", "concentration.h5", "city.vtu",
                     "wind/solution.xdmf", "wind/solution.h5", "wind/solution.vtu",
+                    "wind/solution_velocity.xdmf", "wind/solution_velocity.h5",
+                    "wind/solution_pressure.xdmf", "wind/solution_pressure.h5",
                     "wind/city.vtu",
                 )
             ] + [
@@ -83,10 +85,11 @@ class UrbanDispersionSimulationArgs(DatasetBaseArgs):
                 self.output_dir/"wind/diagnostics.json", self.output_dir/"wind/timings.json",
                 self.output_dir/"wind/solution.coordinates.json", self.output_dir/"wind/city.coordinates.json",
             ]
-            resolved = self.emissions_path.resolve()
+            emission_input = self.emissions_path.expanduser()
+            resolved = emission_input.resolve()
             if any(resolved == p.resolve()
-                   or (self.emissions_path.is_file() and p.is_file()
-                       and self.emissions_path.samefile(p)) for p in reserved):
+                   or (emission_input.is_file() and p.is_file()
+                       and emission_input.samefile(p)) for p in reserved):
                 raise ValueError("emissions_path must not alias a workflow output")
         wind = self.wind_parameters
         if wind.side_top_boundary != "slip" or wind.closed_cavity or wind.use_weather or wind.mesh_refinement_levels:
@@ -143,16 +146,33 @@ class UrbanDispersionSimulationDataset(DatasetDescriptor):
 
     @timed_run
     def build(self, args):
+        from ._computed_wind import validate_runtime
+
+        args._run_metadata = None
+        validate_runtime()
+        completion = [args.output_dir/name
+                      for name in ("dispersion.dtccpkg", "solution.dtcc", "diagnostics.json")]
+        for path in completion:
+            path.unlink(missing_ok=True)
+        try:
+            return self._build(args)
+        except BaseException as exc:
+            args._run_metadata = None
+            for path in completion:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError as cleanup_error:
+                    exc.add_note(f"Could not remove incomplete output {path}: {cleanup_error}")
+            raise
+
+    def _build(self, args):
+        """Prepare, solve and export one supported dispersion request."""
         import numpy as np
         from dtcc_core.io import load_volume_mesh
         from ..meshing import prepare_city_mesh
         from ..output import _export_city_surface
-        from ._computed_wind import solve, validate_runtime
+        from ._computed_wind import solve
 
-        args._run_metadata = None
-        validate_runtime()
-        for filename in ("dispersion.dtccpkg", "solution.dtcc", "diagnostics.json"):
-            (args.output_dir/filename).unlink(missing_ok=True)
         with phase("mesh_preparation"):
             if args.mesh_path is None:
                 mesh, mesh_source = prepare_city_mesh(args.bounds, args.wind_parameters)
