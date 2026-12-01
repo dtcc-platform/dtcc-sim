@@ -266,3 +266,24 @@ section-4.3 formulation. The [computed-wind dataset](urban-dispersion.md) uses
 this backend without projecting its accepted wind. MPI and scalable KKT solution
 remain separate work. The direct
 serial solver is experimental and has no measured city-scale speedup claim.
+
+## Horizontal result previews
+
+For a native Core result with a scalar CG1 vertex concentration field:
+
+    from dtcc_sim.advection_diffusion import concentration_slice
+
+    section = concentration_slice(result, height=.5)
+    section.plot(field="concentration", projection="xy",
+                 coordinate_unit="m", scale_bar=True)
+
+Height uses the input vertical reference and must be strictly inside the
+volume extent. The helper intersects the tetrahedra with a horizontal plane,
+interpolates vertex values along edges and stores each triangle's exact
+linear-field mean as a face field. Input coordinates, CRS and field units are
+retained without modifying the input. Buildings remain gaps in the fluid
+section. This is a filled preview of the 3D result, not a 2D numerical model.
+It can also be created from a reopened native package without FEniCSx.
+
+The [offline demo](dispersion-demo.md) computes wind and transport together
+and saves a ParaView-readable slice using the same API.

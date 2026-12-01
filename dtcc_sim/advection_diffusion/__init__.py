@@ -2,9 +2,11 @@
 
 from .parameters import AdvectionDiffusionParameters, BoundedAdvectionDiffusionParameters
 from .boundaries import TransportBoundary
+from .visualization import concentration_slice
 
 __all__ = ["AdvectionDiffusionParameters", "AdvectionDiffusionSolver",
-           "BoundedAdvectionDiffusionParameters", "BoundedAdvectionDiffusionSolver", "TransportBoundary"]
+           "BoundedAdvectionDiffusionParameters", "BoundedAdvectionDiffusionSolver", "TransportBoundary",
+           "concentration_slice"]
 
 
 def __getattr__(name):
