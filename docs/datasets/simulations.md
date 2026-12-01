@@ -70,3 +70,12 @@ identifies the station and its resolved coordinates.
 
 For validation scope, see the [dataset QA matrix](qa-matrix.md). Example scripts
 are in [demos/](../../demos/).
+
+## Computed-wind dispersion
+
+The experimental [urban_dispersion_simulation](../urban-dispersion.md) dataset
+uses the accepted wind and mixing expression directly in bounded conservative
+transport. It accepts a tagged native mesh or shared city-mesh generation and
+requires explicit Gaussian source settings. Native fields and completed
+provenance are saved in dispersion.dtccpkg. This differs from air_quality_field,
+which reconstructs observations rather than solving emission transport.

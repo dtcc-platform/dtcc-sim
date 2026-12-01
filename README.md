@@ -2,7 +2,8 @@
 
 DTCC Sim is a Python library for urban simulation. It provides heat and wind
 solvers, experimental shallow-water simulation, Helmholtz wave simulation,
-air-quality field reconstruction, and static traffic assignment, using DTCC Core
+air-quality field reconstruction, experimental computed-wind dispersion, and
+static traffic assignment, using DTCC Core
 models and datasets. The heat, wind, shallow-water, Helmholtz and reconstruction
 solvers are built on FEniCSx.
 
@@ -61,6 +62,7 @@ and employment data and plots the resulting flows.
 - [Helmholtz quickstart](docs/helmholtz-quickstart.md): setup and running a simulation.
 - [Helmholtz workflow](docs/helmholtz.md): spectral preconditioning, city meshes and complex result fields.
 - [Helmholtz visual demo](docs/helmholtz-visual-demo.md): self-contained Gaussian source and amplitude slice.
+- [Experimental dispersion](docs/dispersion-experimental-handoff.md): bounded transport driven by computed wind.
 - [Dataset QA matrix](docs/datasets/qa-matrix.md): validation scope.
 - [DTCC Platform documentation](https://platform.dtcc.chalmers.se/).
 - [Architecture and design](DESIGN.md).

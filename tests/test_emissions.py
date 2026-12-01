@@ -1,0 +1,88 @@
+"""Independent SI emission-kernel integrals and inventory validation."""
+from copy import deepcopy
+import json
+import math
+import numpy as np
+import pytest
+from scipy.integrate import quad
+from dtcc_sim.advection_diffusion.emissions import EmissionInventory
+
+
+def inventory():
+    return dict(type="FeatureCollection",coordinate_crs="EPSG:3006",pollutant="NOx",
+        metadata=dict(reference="constructed test input",license="CC0",period="steady scenario",status="scenario"),
+        features=[
+            dict(type="Feature",id="stack",geometry=dict(type="Point",coordinates=[0.,0.,0.]),
+                 properties=dict(sigma_m=.3,rate=.002,unit="kg/s")),
+            dict(type="Feature",id="road",geometry=dict(type="LineString",coordinates=[[0.,0.,0.],[2.,0.,0.]]),
+                 properties=dict(sigma_m=.2,rate=.001,unit="kg/(m s)")),
+        ])
+
+
+def load(tmp_path,data):
+    path=tmp_path/"emissions.json";path.write_text(json.dumps(data))
+    return EmissionInventory(path,crs=data["coordinate_crs"])
+
+
+def test_point_kernel_integral_and_peak(tmp_path):
+    data=inventory();data["features"]=data["features"][:1]
+    s=load(tmp_path,data)
+    assert s(np.zeros((3,1)))[0]==pytest.approx(.002/(math.pi**1.5*.3**3))
+    x_integral=quad(lambda x: float(s(np.array([[x],[0.],[0.]]))[0]),-3,3,epsabs=1e-13)[0]
+    # Independently integrate x and analytically integrate the y,z factors.
+    assert x_integral*math.pi*.3**2==pytest.approx(.002,abs=1e-13)
+    assert s.report["full_space_emission_kg_s"]==.002
+
+
+def test_rotated_line_matches_independent_point_kernel_integration(tmp_path):
+    data=inventory();data["features"]=data["features"][1:]
+    a=np.array([1.,-2.,.5]);b=np.array([2.,-.5,1.])
+    data["features"][0]["geometry"]["coordinates"]=[a.tolist(),b.tolist()]
+    s=load(tmp_path,data)
+    length=np.linalg.norm(b-a);unit=(b-a)/length
+    points=np.random.default_rng(8).normal(size=(3,15))*.4+(a+b)[:,None]/2
+    actual=s(points)
+    expected=[]
+    for point in points.T:
+        expected.append(quad(lambda t: .001/(math.pi**1.5*.2**3)*np.exp(-np.sum((point-a-t*unit)**2)/.2**2),
+                             0,length,epsabs=1e-14,epsrel=1e-12)[0])
+    np.testing.assert_allclose(actual,expected,atol=1e-14,rtol=1e-10)
+    assert s.report["full_space_emission_kg_s"]==pytest.approx(length*.001)
+
+
+def test_line_total_integral_and_superposition(tmp_path):
+    data=inventory()
+    both=load(tmp_path,data)
+    line_data=deepcopy(data);line_data["features"]=line_data["features"][1:]
+    line=load(tmp_path,line_data)
+    x_integral=quad(lambda x: float(line(np.array([[x],[0.],[0.]]))[0]),-3,5,epsabs=1e-13)[0]
+    assert x_integral*math.pi*.2**2==pytest.approx(.002,abs=1e-13)
+    point_data=deepcopy(data);point_data["features"]=point_data["features"][:1]
+    point=load(tmp_path,point_data)
+    points=np.random.default_rng(7).normal(size=(3,20))
+    np.testing.assert_allclose(both(points),line(points)+point(points),atol=1e-15)
+    assert both.report["full_space_emission_kg_s"]==pytest.approx(.004)
+    assert both(np.array([[20.],[0.],[0.]]))[0]>=0
+
+
+@pytest.mark.parametrize("problem",["unit","crs","missing_z","negative","duplicate","missing_metadata","mixed_pollutant","degenerate","geographic"])
+def test_invalid_inventory(tmp_path,problem):
+    d=inventory()
+    if problem=="unit":d["features"][0]["properties"]["unit"]="kg/year"
+    if problem=="crs":d["coordinate_crs"]="EPSG:4326"
+    if problem=="missing_z":d["features"][0]["geometry"]["coordinates"]=[0,0]
+    if problem=="negative":d["features"][0]["properties"]["rate"]=-1.
+    if problem=="duplicate":d["features"][1]["id"]="stack"
+    if problem=="missing_metadata":del d["metadata"]["reference"]
+    if problem=="mixed_pollutant":d["features"][0]["properties"]["pollutant"]="PM10"
+    if problem=="degenerate":d["features"][1]["geometry"]["coordinates"]=[[0,0,0],[0,0,0]]
+    if problem=="geographic":d["coordinate_crs"]="EPSG:4326"
+    p=tmp_path/"bad.json";p.write_text(json.dumps(d))
+    with pytest.raises(ValueError):
+        EmissionInventory(p,crs=d["coordinate_crs"] if problem=="geographic" else "EPSG:3006")
+
+
+def test_nonfinite_json_rejected(tmp_path):
+    d=inventory();d["features"][0]["properties"]["rate"]=float("nan")
+    with pytest.raises(ValueError,match="Nonfinite"):
+        load(tmp_path,d)

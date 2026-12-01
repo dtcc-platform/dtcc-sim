@@ -24,6 +24,7 @@ from .helmholtz.dataset import (
     UrbanNoiseSimulationDataset,
 )
 from .shallow_water.dataset import UrbanFloodSimulationArgs, UrbanFloodSimulationDataset
+from .advection_diffusion.dataset import UrbanDispersionSimulationArgs, UrbanDispersionSimulationDataset
 
 
 BoundaryConditionType = Literal["dirichlet", "neumann", "robin"]
