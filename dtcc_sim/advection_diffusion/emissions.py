@@ -1,5 +1,6 @@
 """Traceable SI point and road-line emissions in a declared metric input frame."""
 
+from collections.abc import Mapping
 import hashlib
 import json
 from pathlib import Path
@@ -13,6 +14,20 @@ def _positive(value, name, *, zero=False):
     return float(value)
 
 
+def _parse_emissions(raw):
+    def invalid(value):
+        raise ValueError(f"Nonfinite JSON constant {value} is not allowed")
+    data = json.loads(raw, parse_constant=invalid)
+    if not isinstance(data, dict):
+        raise ValueError("Emissions must be a FeatureCollection object")
+    return data
+
+
+def load_emissions(path):
+    """Read a local GeoJSON inventory into an Engine-compatible JSON object."""
+    return _parse_emissions(Path(path).expanduser().resolve().read_bytes())
+
+
 class EmissionInventory:
     """Evaluate Gaussian-regularized kg/s point and kg/(m s) line sources.
 
@@ -22,20 +37,24 @@ class EmissionInventory:
     supplied mass rate and records independently audited factors.
     """
 
-    def __init__(self, path, *, crs):
-        self.path = Path(path).expanduser().resolve()
-        raw = self.path.read_bytes()
-        def invalid(value):
-            raise ValueError(f"Nonfinite JSON constant {value} is not allowed")
-        data = json.loads(raw, parse_constant=invalid)
+    def __init__(self, source, *, crs):
+        if isinstance(source, Mapping):
+            self.path = None
+            try:
+                raw = json.dumps(source, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+                data = json.loads(raw)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("Emissions must contain finite JSON-compatible data") from exc
+        else:
+            self.path = Path(source).expanduser().resolve()
+            raw = self.path.read_bytes()
+            data = _parse_emissions(raw)
         if not isinstance(data, dict) or data.get("type") != "FeatureCollection":
             raise ValueError("Emissions must be a FeatureCollection")
-        if not crs or data.get("coordinate_crs") != crs:
-            raise ValueError("Emission coordinate_crs must match the declared mesh CRS")
-        from pyproj import CRS
-        reference_crs = CRS.from_user_input(crs)
-        if not reference_crs.is_projected or any(abs(axis.unit_conversion_factor-1.) > 1e-12 for axis in reference_crs.axis_info):
-            raise ValueError("Emission CRS must be projected with metre axes")
+        if "coordinate_crs" not in data or data["coordinate_crs"] != crs:
+            raise ValueError("Emission coordinate_crs must match the mesh CRS; use null for local metres")
+        from ..coordinates import validate_metric_crs
+        validate_metric_crs(crs)
         pollutant = data.get("pollutant")
         if not isinstance(pollutant, str) or not pollutant.strip():
             raise ValueError("Emissions require a pollutant identity")
@@ -50,6 +69,8 @@ class EmissionInventory:
         if not isinstance(features, list) or not features:
             raise ValueError("Emissions require a nonempty feature list")
         self.kernels = []
+        self.kernel_features = []
+        self.feature_ids = []
         checkpoints = []
         total = 0.
         ids = set()
@@ -60,6 +81,8 @@ class EmissionInventory:
             if not isinstance(identity, str) or not identity.strip() or identity in ids:
                 raise ValueError("Emission feature IDs must be unique nonempty strings")
             ids.add(identity)
+            self.feature_ids.append(identity)
+            feature_index = len(self.feature_ids)-1
             props, geom = feature.get("properties", {}), feature.get("geometry", {})
             if not isinstance(props, dict) or not isinstance(geom, dict):
                 raise ValueError("Emission geometry and properties must be objects")
@@ -75,6 +98,7 @@ class EmissionInventory:
                     raise ValueError("Point emission unit must be kg/s")
                 rate = _positive(props.get("rate"), "rate", zero=True)
                 self.kernels.append(("point", points.copy(), None, sigma, rate))
+                self.kernel_features.append(feature_index)
                 checkpoints.append(points.copy())
                 total += rate
             elif kind == "LineString":
@@ -88,13 +112,17 @@ class EmissionInventory:
                     if length == 0:
                         raise ValueError("Road segments must have positive length")
                     self.kernels.append(("line", a.copy(), b.copy(), sigma, rate))
+                    self.kernel_features.append(feature_index)
                     checkpoints.extend((a.copy(), (a+b)/2, b.copy()))
                     total += rate*length
             else:
                 raise ValueError("Emission geometry must be Point or LineString")
+        self.kernel_features = np.asarray(self.kernel_features, dtype=int)
         self.scales = np.ones(len(self.kernels))
         self.checkpoints = np.unique(np.asarray(checkpoints), axis=0)
-        self.report = dict(type="point_and_road_inventory", path=str(self.path),
+        self.report = dict(type="point_and_road_inventory", path=str(self.path) if self.path else None,
+            input_kind="local_file" if self.path else "inline_geojson",
+            content_hash="original file bytes" if self.path else "canonical finite JSON",
             sha256=hashlib.sha256(raw).hexdigest(), implementation_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), coordinate_crs=crs,
             pollutant=pollutant, metadata=meta, features=features,
             full_space_emission_kg_s=total, unit="kg/(m^3 s)",
@@ -144,18 +172,28 @@ class EmissionInventory:
         raw = integrals(degree)
         target = np.array([rate if kind == "point" else rate*np.linalg.norm(b-a)
                            for kind, a, b, sigma, rate in self.kernels])
-        if np.any((target > 0) & (raw <= 0)) or not np.isfinite(raw).all():
+        if not np.isfinite(raw).all():
             raise ValueError("Emission kernel is unresolved in the fluid mesh")
-        self.scales = np.divide(target, raw, out=np.ones_like(raw), where=raw > 0)
-        higher = integrals(degree+4)*self.scales
-        error = np.divide(abs(higher-target), target, out=np.zeros_like(target), where=target > 0)
+        count = len(self.feature_ids)
+        feature_raw = np.bincount(self.kernel_features, weights=raw, minlength=count)
+        feature_target = np.bincount(self.kernel_features, weights=target, minlength=count)
+        if np.any((feature_target > 0) & (feature_raw <= 0)):
+            raise ValueError("Emission feature is unresolved in the fluid mesh")
+        factors = np.divide(feature_target, feature_raw, out=np.ones_like(feature_raw), where=feature_raw > 0)
+        higher_raw = np.bincount(self.kernel_features, weights=integrals(degree+4), minlength=count)
+        higher = higher_raw*factors
+        error = np.divide(abs(higher-feature_target), feature_target,
+                          out=np.zeros_like(feature_target), where=feature_target > 0)
         if error.max(initial=0.) >= 1e-8:
             raise ValueError("Emission normalization quadrature is unresolved; widen the kernel or refine the mesh")
-        self.report.update(normalization="each point/road segment kernel normalized to its declared fluid emission; no concentration clipping",
+        self.scales = factors[self.kernel_features]
+        self.report.update(normalization="one factor per point/road feature; independent of collinear segmentation; no concentration clipping",
             normalization_quadrature_degree=degree, normalization_audit_degree=degree+4,
             normalization_audit_relative_error=float(error.max(initial=0.)),
-            unnormalized_fluid_fractions=np.divide(raw, target, out=np.zeros_like(raw), where=target > 0).tolist(),
-            normalization_factors=self.scales.tolist(),
+            unnormalized_fluid_fractions=np.divide(feature_raw, feature_target, out=np.zeros_like(feature_raw), where=feature_target > 0).tolist(),
+            normalization_feature_ids=list(self.feature_ids),
+            normalization_factors=factors.tolist(),
+            declared_feature_emission_kg_s=feature_target.tolist(),
             normalization_mesh_vertices_sha256=hashlib.sha256(np.ascontiguousarray(vertices).tobytes()).hexdigest(),
             normalization_mesh_cells_sha256=hashlib.sha256(np.ascontiguousarray(cells).tobytes()).hexdigest())
 

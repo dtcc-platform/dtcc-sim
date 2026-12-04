@@ -86,3 +86,65 @@ def test_nonfinite_json_rejected(tmp_path):
     d=inventory();d["features"][0]["properties"]["rate"]=float("nan")
     with pytest.raises(ValueError,match="Nonfinite"):
         load(tmp_path,d)
+
+
+@pytest.mark.simulation
+@pytest.mark.parametrize("direction", ["axis", "rotated"])
+def test_road_feature_normalization_is_segmentation_invariant(tmp_path, direction):
+    pytest.importorskip("basix")
+    from dtcc_core import BoxMesh
+
+    d = inventory()
+    d["features"] = d["features"][1:]
+    a = np.array([.05, .2, .3])
+    b = np.array([.95, .2, .3]) if direction == "axis" else np.array([.9, .8, .7])
+    d["features"][0]["properties"]["sigma_m"] = .3
+    d["features"][0]["geometry"]["coordinates"] = [a.tolist(), b.tolist()]
+    first = load(tmp_path, d)
+    split = deepcopy(d)
+    split["features"][0]["geometry"]["coordinates"] = [
+        a.tolist(), (a+.23*(b-a)).tolist(), b.tolist()]
+    second = load(tmp_path, split)
+    domain = BoxMesh(6, 4, 4)
+    for source in (first, second):
+        source.normalize_on_mesh(domain)
+    t = np.linspace(0, 1, 61)
+    samples = a[:, None]+(b-a)[:, None]*t
+    np.testing.assert_allclose(first(samples), second(samples), rtol=1e-11, atol=1e-14)
+    # Independent tensor-product cubature over the unit cube.
+    g, w = np.polynomial.legendre.leggauss(24)
+    xyz = np.array(np.meshgrid(*([.5*(g+1)]*3), indexing="ij")).reshape(3, -1)
+    weights = np.einsum("i,j,k->ijk", .5*w, .5*w, .5*w).ravel()
+    target = .001*np.linalg.norm(b-a)
+    for source in (first, second):
+        assert weights@source(xyz) == pytest.approx(target, rel=1e-8)
+        assert len(source.report["normalization_factors"]) == 1
+
+
+def test_local_metric_inline_and_file_inputs_match(tmp_path):
+    from dtcc_sim.advection_diffusion import load_emissions
+    data = inventory()
+    data["coordinate_crs"] = None
+    local = load(tmp_path, data)
+    inline = EmissionInventory(load_emissions(tmp_path/"emissions.json"), crs=None)
+    points = np.random.default_rng(42).normal(size=(3, 17))
+    np.testing.assert_array_equal(local(points), inline(points))
+    assert local.report["input_kind"] == "local_file"
+    assert inline.report["input_kind"] == "inline_geojson"
+    assert inline.report["path"] is None
+
+
+@pytest.mark.parametrize("crs", ["EPSG:4326", "EPSG:2263"])
+def test_inline_inventory_rejects_nonmetric_crs(crs):
+    data = inventory()
+    data["coordinate_crs"] = crs
+    with pytest.raises(ValueError, match="projected.*metre"):
+        EmissionInventory(data, crs=crs)
+
+
+def test_load_emissions_rejects_nonfinite_json(tmp_path):
+    from dtcc_sim.advection_diffusion import load_emissions
+    path = tmp_path/"bad.json"
+    path.write_text('{"value": NaN}')
+    with pytest.raises(ValueError, match="Nonfinite"):
+        load_emissions(path)

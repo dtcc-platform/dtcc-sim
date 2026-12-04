@@ -8,6 +8,25 @@ import json
 import numpy as np
 
 
+def validate_metric_crs(crs):
+    """Allow local metres without a CRS, or a projected CRS with metre axes."""
+    if crs is None:
+        return None
+    from pyproj import CRS
+    from pyproj.exceptions import CRSError
+
+    try:
+        reference = CRS.from_user_input(crs)
+    except (CRSError, ValueError, TypeError) as exc:
+        raise ValueError("Mesh CRS must be a valid projected CRS with metre axes") from exc
+    if (not reference.is_projected or not reference.axis_info
+            or any(axis.unit_conversion_factor is None
+                   or abs(axis.unit_conversion_factor-1.) > 1e-12
+                   for axis in reference.axis_info)):
+        raise ValueError("Mesh CRS must be projected with metre axes; reproject the mesh before solving")
+    return crs
+
+
 @dataclass(frozen=True)
 class MeshCoordinateFrame:
     """Translation from a local computational frame to the input coordinates."""
@@ -19,6 +38,7 @@ class MeshCoordinateFrame:
     def from_mesh(cls, mesh, *, crs=None):
         from mpi4py import MPI
 
+        crs = validate_metric_crs(crs)
         points = mesh.geometry.x
         if points.dtype != np.float64:
             raise ValueError("Solvers require Float64 mesh coordinates")
@@ -66,7 +86,7 @@ def input_crs(native_mesh=None, *, generated=False, declared=None):
     known = str(crs) if crs else "EPSG:3006" if generated else None
     if known and declared and known != declared:
         raise ValueError("mesh_crs conflicts with the input mesh CRS")
-    return known or declared
+    return validate_metric_crs(known or declared)
 
 
 def write_coordinate_frame(output_path, frame, *, comm=None):

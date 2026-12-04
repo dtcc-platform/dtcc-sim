@@ -31,9 +31,9 @@ def test_offline_dispersion_demo_plot_exports_and_rerun(tmp_path, monkeypatch):
 
     monkeypatch.setattr(dtcc_sim.meshing, "prepare_city_mesh", unexpected_download)
     monkeypatch.setattr(plt, "show", lambda: None)
-    source = Path(__file__).resolve().parents[1]/"demos/dataset_urban_dispersion.py"
+    source = Path(__file__).resolve().parents[1]/"demos/dataset_urban_air_quality_simulation.py"
     monkeypatch.chdir(tmp_path)
-    output = tmp_path/"output/dataset_urban_dispersion"
+    output = tmp_path/"output/dataset_urban_air_quality_simulation"
     first = None
     try:
         for index in range(2):

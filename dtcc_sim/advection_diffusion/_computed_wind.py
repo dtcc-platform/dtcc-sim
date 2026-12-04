@@ -24,7 +24,7 @@ def validate_runtime():
 
 def solve(mesh, *, source, source_center, wind_parameters, parameters,
           turbulent_schmidt, background_concentration, concentration_unit,
-          mesh_crs=None, output_dir=None, outlet_policy="outflow"):
+          mesh_crs=None, output_dir=None, outlet_policy="open"):
     """Use full accepted P2 velocity and closure on one private numerical mesh."""
     validate_runtime()
     from dolfinx import geometry
@@ -83,6 +83,6 @@ def solve(mesh, *, source, source_center, wind_parameters, parameters,
         "velocity_degree": 2, "velocity_scalar_dofs": len(before),
         "native_wind_fields": "vertex previews; not the numerical coupling input",
         "projection": "none", "wind_unchanged": True, "outlet_policy": outlet_policy,
-        "boundary_policy": "wind inlet: prescribed concentration; strict advective outlet or explicit upwind open condition; all remaining slip/solid faces: zero total scalar flux",
+        "boundary_policy": "wind inlet: prescribed concentration; default upwind open outlet or explicit strict outflow; all remaining slip/solid faces: zero total scalar flux",
     }
     return result, transport, wind

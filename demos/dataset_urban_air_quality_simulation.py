@@ -6,12 +6,12 @@ import dtcc_sim
 from dtcc_sim.navierstokes.domains import bluff_body_mesh
 from dtcc_sim.advection_diffusion import concentration_slice
 
-output_dir = "output/dataset_urban_dispersion"
+output_dir = "output/dataset_urban_air_quality_simulation"
 mesh = bluff_body_mesh().repair_boundary_corners()
 mesh_path = Path(output_dir)/"input.dtcc"
 mesh.save(mesh_path)
 
-result = datasets.urban_dispersion_simulation(
+result = datasets.urban_air_quality_simulation(
     bounds=[0., 0., 6., 2.], mesh_path=mesh_path, output_dir=output_dir,
     source_center=(1., 1., .5), source_sigma=.5, source_strength=1.e-6,
     concentration_unit="kg/m^3", outlet_policy="open",

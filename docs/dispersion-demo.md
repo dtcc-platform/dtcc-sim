@@ -6,7 +6,7 @@ environment with PETSc MUMPS:
 ~~~bash
 conda activate fenicsx-env
 python -m pip install -e ".[advection-diffusion]"
-python demos/dataset_urban_dispersion.py
+python demos/dataset_urban_air_quality_simulation.py
 ~~~
 
 The demo uses public Core/Sim APIs and no arguments, live city services,
@@ -49,7 +49,7 @@ the intersected CG1 field; they are not new independent concentration values.
 
 ![Filled concentration slice from the offline demo; the white gap is the box obstruction](../demos/images/dispersion.png)
 
-Output is under output/dataset_urban_dispersion:
+Output is under output/dataset_urban_air_quality_simulation:
 
 - input.dtcc: generated native input geometry;
 - wind/solution_velocity.xdmf and wind/solution_pressure.xdmf, with HDF5 companions;
@@ -73,7 +73,7 @@ after the numerical run has finished:
 from dtcc_core.datasets import load_model_package
 from dtcc_sim.advection_diffusion import concentration_slice
 
-result = load_model_package("output/dataset_urban_dispersion/dispersion.dtccpkg")
+result = load_model_package("output/dataset_urban_air_quality_simulation/dispersion.dtccpkg")
 section = concentration_slice(result, height=.5)
 section.plot(field="concentration", projection="xy",
              coordinate_unit="m", scale_bar=True, theme="light")

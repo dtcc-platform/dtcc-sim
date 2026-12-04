@@ -11,7 +11,7 @@ SimulationQAStatus = Literal["present", "missing", "planned", "implemented"]
 SIMULATION_DATASET_NAMES: tuple[str, ...] = (
     "urban_noise_simulation",
     "urban_flood_simulation",
-    "urban_dispersion_simulation",
+    "urban_air_quality_simulation",
     "urban_heat_simulation",
     "urban_wind_simulation",
     "air_quality_field",
@@ -43,7 +43,7 @@ class SimulationValidationCase:
 
 VALIDATION_CASES: tuple[SimulationValidationCase, ...] = (
     SimulationValidationCase(
-        family="urban_dispersion", dataset="urban_dispersion_simulation", status="implemented",
+        family="urban_dispersion", dataset="urban_air_quality_simulation", status="implemented",
         scope="real same-mesh P2 wind and closure coupling, direct bounded-solver equivalence, native fields and completed package provenance",
         test_reference="tests/test_dispersion_dataset.py",
         notes="Offline supplied meshes and generated-provider plumbing; no live city solve, measured pollution validation or city-scale cost claim.",
@@ -138,7 +138,7 @@ def simulation_dataset_example_arguments(name):
         arguments.update(h=5.0, output_dir="results/helmholtz-qa", mesh_cache_dir="meshes/helmholtz-qa")
     if name == "urban_flood_simulation":
         arguments.update(output_dir="results/shallow-water-qa")
-    if name == "urban_dispersion_simulation":
+    if name == "urban_air_quality_simulation":
         arguments.update(output_dir="results/dispersion-qa", source_center=(.5,.5,.5),
                          source_sigma=.2, source_strength=1.)
     return arguments

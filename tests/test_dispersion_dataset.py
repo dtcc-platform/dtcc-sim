@@ -9,7 +9,8 @@ import pytest
 from pydantic import ValidationError
 from dtcc_core import datasets
 import dtcc_sim
-from dtcc_sim.advection_diffusion.dataset import UrbanDispersionSimulationArgs
+from dtcc_sim.advection_diffusion.dataset import UrbanAirQualitySimulationArgs
+from dtcc_sim.advection_diffusion import load_emissions
 
 ORIGIN = np.array([319845., 6397785., 12.])
 
@@ -53,12 +54,12 @@ def box():
 
 
 def test_descriptor_discovery_and_context(tmp_path):
-    desc=datasets.urban_dispersion_simulation.describe()
+    desc=datasets.urban_air_quality_simulation.describe()
     assert desc["python_return_type"]=="dtcc_core.model.VolumeMesh"
     assert set(desc["supported_formats"])=={"dtccpkg","dtcc","vtu"}
-    args=UrbanDispersionSimulationArgs(**arguments(tmp_path))
-    ctx=datasets.urban_dispersion_simulation.create_context(args)
-    assert ctx.request.dataset_name=="urban_dispersion_simulation"
+    args=UrbanAirQualitySimulationArgs(**arguments(tmp_path))
+    ctx=datasets.urban_air_quality_simulation.create_context(args)
+    assert ctx.request.dataset_name=="urban_air_quality_simulation"
     assert ctx.metadata.data_category=="simulation"
     assert any("not a pollution forecast" in s for s in ctx.presentation.warnings)
     assert args._run_metadata is None
@@ -77,7 +78,7 @@ def test_descriptor_discovery_and_context(tmp_path):
 def test_invalid_scenarios_are_rejected(tmp_path,change):
     kw=arguments(tmp_path); kw.update(change)
     with pytest.raises(ValidationError):
-        UrbanDispersionSimulationArgs(**kw)
+        UrbanAirQualitySimulationArgs(**kw)
 
 
 @pytest.mark.fenics
@@ -91,7 +92,7 @@ def test_full_order_coupling_matches_direct_solver_without_changing_wind(tmp_pat
     from dtcc_sim.advection_diffusion import BoundedAdvectionDiffusionSolver,TransportBoundary
     from dtcc_sim.coordinates import local_mesh_coordinates
     mesh=box(); original=deepcopy(mesh)
-    args=UrbanDispersionSimulationArgs(**arguments(tmp_path))
+    args=UrbanAirQualitySimulationArgs(**arguments(tmp_path))
     def source(p):
         return np.exp(-np.sum((p-(ORIGIN+[.6,.5,.5])[:,None])**2,axis=0)/.3**2)
     result,s,w=solve(mesh,source=source,source_center=args.source_center,
@@ -113,7 +114,7 @@ def test_full_order_coupling_matches_direct_solver_without_changing_wind(tmp_pat
             diffusivity=args.parameters.diffusivity+w.eddy_viscosity/.7,
             source=frame.input_callback(source),params=args.parameters,facet_tags=w.category_markers,
             boundaries=[TransportBoundary("concentration",tags=4,value=0.),
-                        TransportBoundary("outflow",tags=5),TransportBoundary("closed",tags=(3,6,7))])
+                        TransportBoundary("open",tags=5,value=0.),TransportBoundary("closed",tags=(3,6,7))])
         actual=reference.simulate()
         np.testing.assert_array_equal(actual.x.array,expected_c)
         np.testing.assert_array_equal(reference.flux_moments,expected_q)
@@ -139,7 +140,7 @@ def test_dataset_package_retains_fields_and_completed_provenance(tmp_path):
     mesh=box()
     path=tmp_path/"input.dtcc"; mesh.save(path)
     kw=arguments(tmp_path/"run"); kw["mesh_path"]=path
-    result=datasets.urban_dispersion_simulation(**kw)
+    result=datasets.urban_air_quality_simulation(**kw)
     fs={f.name:f for f in result.fields}
     assert {"concentration","scalar_flux","source_integral","cell_balance_error","velocity","pressure","speed"}<=fs.keys()
     assert fs["concentration"].unit=="kg/m^3"
@@ -183,11 +184,11 @@ def test_generated_provider_uses_shared_mesh_and_requested_parameters(tmp_path,m
     monkeypatch.setattr(dtcc_sim.meshing,"prepare_city_mesh",prepare)
     kw=arguments(tmp_path)
     kw["wind_parameters"]["mesh_max_mesh_size"]=.25
-    payload=datasets.urban_dispersion_simulation(**kw,format="dtccpkg")
+    payload=datasets.urban_air_quality_simulation(**kw,format="dtccpkg")
     assert seen==[(kw["bounds"],.25)] and isinstance(payload,bytes)
     assert payload[:2]==b"PK"
     (tmp_path/"notes.txt").write_text("keep")
-    second=datasets.urban_dispersion_simulation(**kw,format="vtu")
+    second=datasets.urban_air_quality_simulation(**kw,format="vtu")
     assert isinstance(second,bytes) and (tmp_path/"notes.txt").read_text()=="keep"
 
 
@@ -199,17 +200,17 @@ def test_source_outside_fluid_and_mismatched_bounds_fail_before_wind(tmp_path):
     kw=arguments(tmp_path/"run");kw["mesh_path"]=path
     kw["source_center"]=(ORIGIN+[5.,.5,.5]).tolist()
     with pytest.raises(ValueError,match="fluid volume"):
-        datasets.urban_dispersion_simulation(**kw)
+        datasets.urban_air_quality_simulation(**kw)
     assert not (tmp_path/"run/dispersion.dtccpkg").exists()
     kw=arguments(tmp_path/"other");kw["mesh_path"]=path;kw["bounds"][2]+=.1
     with pytest.raises(ValueError,match="horizontal extent"):
-        datasets.urban_dispersion_simulation(**kw)
+        datasets.urban_air_quality_simulation(**kw)
 
 
 def test_input_output_alias_is_rejected(tmp_path):
     kw=arguments(tmp_path);kw["mesh_path"]=tmp_path/"solution.dtcc"
     with pytest.raises(ValidationError,match="solution.dtcc output"):
-        UrbanDispersionSimulationArgs(**kw)
+        UrbanAirQualitySimulationArgs(**kw)
 
 
 @pytest.mark.fenics
@@ -226,10 +227,10 @@ def test_failed_wind_clears_previous_completion_without_touching_unrelated_files
         raise RuntimeError("wind rejected")
     monkeypatch.setattr(NavierStokesSolver,"simulate",failure)
     kw=arguments(out);kw["mesh_path"]=path
-    args=UrbanDispersionSimulationArgs(**kw)
+    args=UrbanAirQualitySimulationArgs(**kw)
     args._run_metadata={"old":"metadata"}
     with pytest.raises(RuntimeError,match="wind rejected"):
-        datasets.urban_dispersion_simulation.build(args)
+        datasets.urban_air_quality_simulation.build(args)
     assert args._run_metadata is None
     for filename in ("dispersion.dtccpkg","solution.dtcc","diagnostics.json"):
         assert not (out/filename).exists()
@@ -246,7 +247,7 @@ def test_runtime_is_checked_before_mesh_generation(tmp_path,monkeypatch):
     monkeypatch.setattr(_computed_wind,"validate_runtime",unavailable)
     monkeypatch.setattr(dtcc_sim.meshing,"prepare_city_mesh",no_geometry)
     with pytest.raises(RuntimeError,match="real runtime unavailable"):
-        datasets.urban_dispersion_simulation(**arguments(tmp_path))
+        datasets.urban_air_quality_simulation(**arguments(tmp_path))
 
 
 def test_dataset_discovery_and_actionable_runtime_error_without_fenics(tmp_path):
@@ -260,9 +261,9 @@ def test_dataset_discovery_and_actionable_runtime_error_without_fenics(tmp_path)
         sys.meta_path.insert(0,NoFenics())
         import dtcc_sim
         from dtcc_core import datasets
-        assert datasets.urban_dispersion_simulation.describe()["name"]=="urban_dispersion_simulation"
+        assert datasets.urban_air_quality_simulation.describe()["name"]=="urban_air_quality_simulation"
         try:
-            datasets.urban_dispersion_simulation(bounds=[0,0,1,1],output_dir=sys.argv[1],
+            datasets.urban_air_quality_simulation(bounds=[0,0,1,1],output_dir=sys.argv[1],
                 source_center=(.5,.5,.5),source_sigma=.2,source_strength=1.)
         except RuntimeError as exc:
             assert "real DOLFINx 0.11 environment" in str(exc)
@@ -291,13 +292,14 @@ def test_si_road_and_point_emissions_conserve_declared_mass_and_package_provenan
     inventory=tmp_path/"sources.json";inventory.write_text(json.dumps(data))
     kw=arguments(tmp_path/"run");kw["mesh_path"]=path
     for name in ("source_center","source_sigma","source_strength"):kw.pop(name)
-    result=datasets.urban_dispersion_simulation(**kw,emissions_path=inventory,outlet_policy="open")
+    result=datasets.urban_air_quality_simulation(**kw,emissions=load_emissions(inventory),outlet_policy="open")
     source=result.simulation_diagnostics["workflow"]["source"]
     assert source["metadata"]["status"]=="scenario" and source["pollutant"]=="NOx"
     assert source["full_space_emission_kg_s"]==pytest.approx(2.4e-6)
     assert source["fluid_emission_kg_s"]==pytest.approx(2.4e-6,rel=1e-8)
     assert source["normalization_audit_relative_error"]<1e-8
-    assert source["sha256"]==hashlib.sha256(inventory.read_bytes()).hexdigest()
+    assert source["input_kind"] == "inline_geojson"
+    assert source["sha256"]==hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
     package=tmp_path/"saved.dtccpkg"
     package.write_bytes((tmp_path/"run/dispersion.dtccpkg").read_bytes())
     path.unlink();inventory.unlink()
@@ -307,17 +309,16 @@ def test_si_road_and_point_emissions_conserve_declared_mass_and_package_provenan
     assert completed["coupling"]["outlet_policy"]=="open"
 
 
-def test_emission_modes_and_output_aliases_are_validated(tmp_path):
+def test_emission_modes_are_validated(tmp_path):
+    from test_emissions import inventory
     kw=arguments(tmp_path)
+    data=inventory()
     with pytest.raises(ValidationError,match="not both"):
-        UrbanDispersionSimulationArgs(**kw,emissions_path=tmp_path/"input.json")
+        UrbanAirQualitySimulationArgs(**kw,emissions=data)
     for name in ("source_center","source_sigma","source_strength"):kw.pop(name)
-    for filename in ("diagnostics.json","timings.json","concentration.coordinates.json"):
-        with pytest.raises(ValidationError,match="workflow output"):
-            UrbanDispersionSimulationArgs(**kw,emissions_path=tmp_path/filename)
     kw["concentration_unit"]="1"
     with pytest.raises(ValidationError,match="kg/m"):
-        UrbanDispersionSimulationArgs(**kw,emissions_path=tmp_path/"input.json")
+        UrbanAirQualitySimulationArgs(**kw,emissions=data)
 
 
 @pytest.mark.parametrize("filename",[
@@ -326,28 +327,28 @@ def test_emission_modes_and_output_aliases_are_validated(tmp_path):
     "wind/solution_velocity.xdmf","wind/solution_velocity.h5",
     "wind/solution_pressure.xdmf","wind/solution_pressure.h5",
 ])
-def test_emissions_cannot_alias_any_owned_export(tmp_path,filename):
+def test_worker_emission_paths_are_rejected_without_overwriting_exports(tmp_path,filename):
     kw=arguments(tmp_path)
     for name in ("source_center","source_sigma","source_strength"):kw.pop(name)
     path=tmp_path/filename;path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text('{"type":"FeatureCollection","features":[]}')
     before=path.read_bytes()
-    with pytest.raises(ValidationError,match="workflow output"):
-        UrbanDispersionSimulationArgs(**kw,emissions_path=path)
+    with pytest.raises(ValidationError,match="emissions_path"):
+        UrbanAirQualitySimulationArgs(**kw,emissions_path=path)
     assert path.read_bytes()==before
 
 
 @pytest.mark.parametrize("filename", [
     "timings.json", "wind/solution_velocity.h5", "wind/solution_pressure.h5",
 ])
-def test_emissions_hardlink_to_owned_output_is_rejected(tmp_path, filename):
+def test_worker_emission_paths_are_rejected_without_overwriting_hardlinks(tmp_path, filename):
     kw=arguments(tmp_path)
     for name in ("source_center","source_sigma","source_strength"):kw.pop(name)
     source=tmp_path/"emissions.geojson";source.write_text('{"type":"FeatureCollection","features":[]}')
     target=tmp_path/filename;target.parent.mkdir(parents=True,exist_ok=True)
     target.hardlink_to(source)
-    with pytest.raises(ValidationError,match="workflow output"):
-        UrbanDispersionSimulationArgs(**kw,emissions_path=source)
+    with pytest.raises(ValidationError,match="emissions_path"):
+        UrbanAirQualitySimulationArgs(**kw,emissions_path=source)
     assert source.read_text()=='{"type":"FeatureCollection","features":[]}'
 
 
@@ -356,7 +357,7 @@ def test_emissions_hardlink_to_owned_output_is_rejected(tmp_path, filename):
 @pytest.mark.parametrize("stage", ["package", "formatted_return"])
 def test_failed_export_clears_completion_and_metadata(tmp_path, monkeypatch, stage):
     real()
-    from dtcc_sim.advection_diffusion.dataset import UrbanDispersionSimulationDataset
+    from dtcc_sim.advection_diffusion.dataset import UrbanAirQualitySimulationDataset
     import dtcc_core.datasets.package as package_io
 
     mesh_path = tmp_path/"input.dtcc"
@@ -377,22 +378,22 @@ def test_failed_export_clears_completion_and_metadata(tmp_path, monkeypatch, sta
     if stage == "package":
         monkeypatch.setattr(package_io, "export_model_package", failure)
     else:
-        monkeypatch.setattr(UrbanDispersionSimulationDataset, "export_to_bytes", failure)
-    args = UrbanDispersionSimulationArgs(**kw)
+        monkeypatch.setattr(UrbanAirQualitySimulationDataset, "export_to_bytes", failure)
+    args = UrbanAirQualitySimulationArgs(**kw)
     with pytest.raises(RuntimeError, match="export interrupted"):
-        datasets.urban_dispersion_simulation.build(args)
+        datasets.urban_air_quality_simulation.build(args)
     remaining = [name for name in ("dispersion.dtccpkg", "solution.dtcc", "diagnostics.json")
                  if (output/name).exists()]
     assert not remaining, f"Failed build left completion artifacts: {remaining}"
     assert args._run_metadata is None
-    context = datasets.urban_dispersion_simulation.create_context(args)
+    context = datasets.urban_air_quality_simulation.create_context(args)
     assert not any(isinstance(step, dict) and step.get("backend") == "bounded_cg1_bdm1"
                    for step in context.provenance.processing_steps)
     assert (output/"notes.txt").read_text() == "keep"
     assert mesh_path.exists()
 
 
-def test_emissions_home_relative_output_alias_is_rejected(tmp_path):
+def test_home_relative_worker_emission_paths_are_rejected(tmp_path):
     import os
 
     kw = arguments(tmp_path)
@@ -402,6 +403,6 @@ def test_emissions_home_relative_output_alias_is_rejected(tmp_path):
     source.parent.mkdir()
     source.write_text('{"type":"FeatureCollection","features":[]}')
     kw["emissions_path"] = Path("~")/os.path.relpath(source, Path.home())
-    with pytest.raises(ValidationError, match="workflow output"):
-        UrbanDispersionSimulationArgs(**kw)
+    with pytest.raises(ValidationError, match="emissions_path"):
+        UrbanAirQualitySimulationArgs(**kw)
     assert source.read_text() == '{"type":"FeatureCollection","features":[]}'

@@ -73,7 +73,7 @@ are in [demos/](../../demos/).
 
 ## Computed-wind dispersion
 
-The experimental [urban_dispersion_simulation](../urban-dispersion.md) dataset
+The experimental [urban_air_quality_simulation](../urban-dispersion.md) dataset
 uses the accepted wind and mixing expression directly in bounded conservative
 transport. It accepts a tagged native mesh or shared city-mesh generation and
 requires explicit Gaussian source settings. Native fields and completed

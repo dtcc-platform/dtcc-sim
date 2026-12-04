@@ -36,7 +36,7 @@ def verify(output, reuse_completed=False):
         path = output/"input.dtcc"
         native.save(path)
         peak = float(source_values(np.array([[1.1, 1., .5]]))[0])
-        result = datasets.urban_dispersion_simulation(
+        result = datasets.urban_air_quality_simulation(
             bounds=[origin[0], origin[1], origin[0]+6., origin[1]+2.],
             mesh_path=path, output_dir=output/"dataset",
             source_center=tuple(origin+[1.1, 1., .5]), source_sigma=.3,

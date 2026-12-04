@@ -1,6 +1,6 @@
 # Experimental computed-wind dispersion
 
-Importing dtcc_sim registers urban_dispersion_simulation in Core's dataset
+Importing dtcc_sim registers urban_air_quality_simulation in Core's dataset
 registry. It solves stationary Navier–Stokes wind and bounded conservative
 passive-scalar transport on the same tetrahedral mesh. Full accepted P2 velocity
 and the frozen accepted eddy-viscosity expression enter transport without a
@@ -19,7 +19,7 @@ the advection-diffusion extra installed. Given a native tagged .dtcc VolumeMesh:
     from dtcc_core import datasets
     import dtcc_sim
 
-    result = datasets.urban_dispersion_simulation(
+    result = datasets.urban_air_quality_simulation(
         bounds=[319845., 6397785., 320095., 6398035.],
         mesh_path="city.dtcc",
         output_dir="output/dispersion",
@@ -64,14 +64,13 @@ wind forcing, an inlet and outlet, no closed cavity and no wind mesh refinement.
 Weather forcing and wind mesh refinement are rejected explicitly. The wind must
 pass its existing acceptance checks. The scalar uses prescribed background
 concentration at the wind inlet, advective outflow at the wind outlet and zero
-total scalar flux on solid and remaining slip boundaries. Outlet backflow is
-rejected by the strict default; outlet_policy="open" explicitly selects
+total scalar flux on solid and remaining slip boundaries. The default outlet_policy="open" selects
 incoming-background/outgoing-interior flux moments. See
 [point and road emissions](dispersion-emissions.md) for the condition and audits.
 
 ## Point and road inputs
 
-Use emissions_path instead of the three Gaussian settings to supply mass rates
+Use emissions with a JSON FeatureCollection instead of the three Gaussian settings to supply mass rates
 for industrial points or traffic LineStrings. The [emissions input guide](dispersion-emissions.md)
 defines required SI units, projected release coordinates, source attribution,
 fluid-mass normalization and the distinction between assumed and inventory rates.
@@ -85,7 +84,14 @@ these previews are not used to drive transport and do not retain its P2 degrees
 of freedom. Concentration units are caller-declared and must match source units.
 The workflow does not convert units.
 
-The output directory contains:
+output_dir is optional. When omitted, the library uses a temporary directory,
+cleans it after the solve, and returns a model that can still be exported as a
+Core package. Engine jobs should omit output_dir and send emissions inline.
+Specify output_dir to retain numerical/debug files locally. Supplied mesh CRSs,
+including Gaussian-only runs, must be projected with metre axes. Meshes without
+a CRS are interpreted as local metres.
+
+An explicit output directory contains:
 
 - concentration.xdmf/H5, transport.vtu and coordinate-frame metadata;
 - wind/ with the wind solver's exports and diagnostics;
@@ -102,8 +108,7 @@ with dtcc_core.datasets.load_model_package. Standalone .dtcc and VTU files do no
 carry the full dataset context.
 
 format="dtccpkg", "dtcc" or "vtu" returns bytes; omitting format returns the model.
-Repeated runs replace owned outputs and preserve unrelated files. Emission
-inputs must not alias any owned output, including through symbolic or hard links.
+Repeated runs replace owned outputs and preserve unrelated files. The inline emission object is independent of worker filesystem paths.
 After runtime preflight succeeds, prior completion artifacts are removed before
 preparing the run; subsequent build failures, including package or formatted-return
 export failures, remove completion artifacts and reset completed-run metadata.

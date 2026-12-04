@@ -23,7 +23,8 @@ to continue where provided.
 | [dataset_urban_heat.py](dataset_urban_heat.py) | Heat through the dataset API | Real FEniCSx; city data |
 | [dataset_urban_wind.py](dataset_urban_wind.py) | Stationary Navier–Stokes wind through the dataset API | Real FEniCSx; city data |
 | [dataset_urban_wind_stokes.py](dataset_urban_wind_stokes.py) | Stokes wind through the dataset API | Real FEniCSx; city data |
-| [dataset_urban_dispersion.py](dataset_urban_dispersion.py) | Computed wind and pollutant transport around one box, with a filled horizontal slice | Serial real FEniCSx 0.11, MUMPS and advection-diffusion extra; offline |
+| [dataset_urban_air_quality_simulation.py](dataset_urban_air_quality_simulation.py) | Computed wind and pollutant transport around one box, with a filled horizontal slice | Serial real FEniCSx 0.11, MUMPS and advection-diffusion extra; offline |
+| [dataset_urban_air_quality_johanneberg.py](dataset_urban_air_quality_johanneberg.py) | Optional Johanneberg passive-dispersion scenario with assumed rates | Serial real FEniCSx 0.11, MUMPS; live/cached city data |
 | [dataset_air_quality_field.py](dataset_air_quality_field.py) | Air-quality field reconstruction through the dataset API | Real FEniCSx; live data |
 | [dataset_urban_noise.py](dataset_urban_noise.py) | City noise wave amplitude through the dataset API | Complex FEniCSx; city data |
 | [dataset_urban_flood.py](dataset_urban_flood.py) | Experimental shallow-water pulse over point-cloud-derived city terrain | Real FEniCSx 0.11; live city data |
@@ -47,12 +48,21 @@ to continue where provided.
 
 ## Requirements and limitations
 
+See the [air-quality workflow](../docs/air-quality-simulation.md) for maintained
+usage and representative regressions. The optional Johanneberg example uses the
+common 250 m domain and shared LOD2 cache. Its fixed release elevation and assumed
+rate are taken from the supplied scenario inventory; changed geometry can make
+the release invalid, in which case the solve raises. City execution can take
+tens of minutes and several GiB. The horizontal slice is at a fixed elevation,
+not a terrain-following surface.
+
+
 The offline dispersion example runs without arguments:
 
 ~~~bash
 conda activate fenicsx-env
 python -m pip install -e ".[advection-diffusion]"
-python demos/dataset_urban_dispersion.py
+python demos/dataset_urban_air_quality_simulation.py
 ~~~
 
 It computes stationary wind and a passive pollutant field in a 6 × 2 × 2 m
@@ -61,7 +71,7 @@ inventory. A horizontal filled concentration map at z=0.5 m shows the building
 as the empty rectangle. The title states the wind direction and the axes use
 metres. Core handles plotting; close the plot to finish. The library exports
 wind fields, concentration, the obstacle surface, a native package and
-concentration_slice.vtu below output/dataset_urban_dispersion. Reruns preserve
+concentration_slice.vtu below output/dataset_urban_air_quality_simulation. Reruns preserve
 unrelated files. This is a steady illustrative scenario with assumed rates
 and deliberately viscous low-Reynolds-number flow, not an atmospheric forecast.
 See the [dispersion demo guide](../docs/dispersion-demo.md) for units, output

@@ -1,16 +1,24 @@
 # Point and road emissions
 
-urban_dispersion_simulation accepts emissions_path as an alternative to the
+urban_air_quality_simulation accepts an inline emissions object as an alternative to the
 three Gaussian source settings. Supply a JSON FeatureCollection in the mesh's
-projected metric CRS, with explicit three-dimensional release coordinates.
+projected metric CRS (or coordinate_crs: null for local metres), with explicit three-dimensional release coordinates.
 This interface accepts supplied rates; it does not infer emissions from a road
 name or geometry.
 
-    result = datasets.urban_dispersion_simulation(
+    from dtcc_sim.advection_diffusion import load_emissions
+
+    result = datasets.urban_air_quality_simulation(
         bounds=bounds, mesh_path="city.dtcc", output_dir="output/dispersion",
-        emissions_path="sources.json", concentration_unit="kg/m^3",
+        emissions=load_emissions("sources.json"), concentration_unit="kg/m^3",
         outlet_policy="open",
     )
+
+For Engine jobs, put the FeatureCollection itself in emissions; no worker file
+path is needed. load_emissions is a local Python convenience. emissions_path is
+not a dataset parameter. File-based EmissionInventory inputs remain supported by
+the direct solver API. Inline provenance hashes canonical finite JSON; direct
+file inventories hash the original file bytes.
 
 The inventory requires coordinate_crs, pollutant, metadata and features:
 
@@ -68,8 +76,10 @@ weighted by its kg/(m s) rate. Its nominal total is rate times segment length.
 No road is converted to a single point.
 
 Terrain and buildings truncate these kernels. For inventory inputs, each
-point/segment kernel is explicitly normalized over the fluid mesh to preserve
-its declared emitted mass. The report retains the unnormalized fluid fractions,
+point or complete road feature is explicitly normalized over the fluid mesh to preserve
+its declared emitted mass. All segments of one LineString share one factor,
+so adding collinear vertices does not change the normalized source density.
+The report retains the unnormalized fluid fractions,
 normalization factors and input-mesh hashes. An independent higher quadrature
 rule must verify each normalization to relative error below 1e-8. The transport
 source quadrature audit remains active; unresolved inputs raise.
@@ -86,12 +96,12 @@ does not model a hot stack plume, deposition or chemical reactions.
 
 ## Open boundaries
 
-The default outlet_policy="outflow" retains strict rejection of incoming
-velocity at the nominal outlet. outlet_policy="open" explicitly selects
+The default outlet_policy="open" selects
 
     q.n = max(u.n, 0) * c + min(u.n, 0) * background_concentration
 
-in three P1 face moments. Outgoing air carries the interior concentration;
+in three P1 face moments. Select outlet_policy="outflow" explicitly to reject
+incoming velocity at the nominal outlet. Outgoing air carries the interior concentration;
 incoming air carries the supplied background. This also handles changing flow
 direction within a facet. Strong inlet data and closed solid/slip faces retain
 their definitions.

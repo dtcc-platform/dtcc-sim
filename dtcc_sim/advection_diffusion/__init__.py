@@ -3,10 +3,11 @@
 from .parameters import AdvectionDiffusionParameters, BoundedAdvectionDiffusionParameters
 from .boundaries import TransportBoundary
 from .visualization import concentration_slice
+from .emissions import load_emissions
 
 __all__ = ["AdvectionDiffusionParameters", "AdvectionDiffusionSolver",
            "BoundedAdvectionDiffusionParameters", "BoundedAdvectionDiffusionSolver", "TransportBoundary",
-           "concentration_slice"]
+           "concentration_slice", "load_emissions"]
 
 
 def __getattr__(name):

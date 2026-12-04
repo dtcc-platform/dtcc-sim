@@ -185,3 +185,6 @@ fixed-geometry studies separate wind and transport effects. The
 These different studies and normalizations are not interchangeable. The
 [experimental handoff guide](dispersion-experimental-handoff.md) links the
 final common-mesh wind check, current validation and remaining limitations.
+
+The maintained [air-quality workflow](air-quality-simulation.md) links the
+computed-wind dataset, point/road inputs and representative real-runtime checks.

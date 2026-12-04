@@ -8,6 +8,7 @@ import time
 import traceback
 from dtcc_core import datasets
 import dtcc_sim
+from dtcc_sim.advection_diffusion import load_emissions
 
 
 def run(*, emissions, h, output, mesh_path=None):
@@ -23,9 +24,9 @@ def run(*, emissions, h, output, mesh_path=None):
                   target_h_m=h, bounds=bounds,
                   data_status="Read source metadata; supplied example rates are assumptions")
     try:
-        result = datasets.urban_dispersion_simulation(
+        result = datasets.urban_air_quality_simulation(
             bounds=bounds, output_dir=output, mesh_path=mesh_path,
-            emissions_path=emissions, concentration_unit="kg/m^3",
+            emissions=load_emissions(emissions), concentration_unit="kg/m^3",
             outlet_policy="open", wind_parameters=settings)
         report.update(passed=True, diagnostics=result.simulation_diagnostics,
                       cells=len(result.cells), vertices=len(result.vertices))

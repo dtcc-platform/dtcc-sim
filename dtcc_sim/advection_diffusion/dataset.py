@@ -21,19 +21,19 @@ def _wind_defaults():
                                  wall_model="log_law", side_top_boundary="slip")
 
 
-class UrbanDispersionSimulationArgs(DatasetBaseArgs):
+class UrbanAirQualitySimulationArgs(DatasetBaseArgs):
     """Gaussian or SI point/road emissions, computed wind and bounded transport."""
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
-    output_dir: Path
+    output_dir: Path | None = None
     mesh_path: Path | None = Field(None, description="Supplied native .dtcc VolumeMesh; otherwise use shared city generation")
     mesh_crs: str | None = None
-    emissions_path: Path | None = Field(None, description="SI point/road emission FeatureCollection with source metadata")
+    emissions: dict | None = Field(None, description="Inline SI point/road GeoJSON FeatureCollection; use load_emissions(path) for local files")
     source_center: tuple[float, float, float] | None = Field(None, description="Gaussian centre in input coordinates [m], inside fluid")
     source_sigma: float | None = Field(None, gt=0, allow_inf_nan=False, description="Gaussian width [m] in exp(-r^2/sigma^2)")
     source_strength: float | None = Field(None, ge=0, allow_inf_nan=False, description="Peak volumetric source [concentration/s], not total emission rate")
-    outlet_policy: Literal["outflow", "open"] = "outflow"
+    outlet_policy: Literal["outflow", "open"] = "open"
     background_concentration: float = Field(0., ge=0, allow_inf_nan=False)
     concentration_unit: str = Field("1", min_length=1, pattern=r"\S")
     turbulent_schmidt: float = Field(.7, gt=0, allow_inf_nan=False)
@@ -45,52 +45,31 @@ class UrbanDispersionSimulationArgs(DatasetBaseArgs):
     @field_validator("output_dir", mode="before")
     @classmethod
     def output_directory(cls, value):
-        directory = _output_directory(value)
-        if directory is None:
-            raise ValueError("output_dir is required")
-        return directory
+        return _output_directory(value)
 
     @model_validator(mode="after")
     def scenario(self):
         if len(self.bounds) != 4 or not all(math.isfinite(v) for v in self.bounds):
             raise ValueError("Bounds must contain four finite input coordinates")
         gaussian = (self.source_center, self.source_sigma, self.source_strength)
-        if self.emissions_path is None and any(v is None for v in gaussian):
-            raise ValueError("Supply all Gaussian source settings or emissions_path")
-        if self.emissions_path is not None and any(v is not None for v in gaussian):
-            raise ValueError("Choose Gaussian source settings or emissions_path, not both")
-        if self.emissions_path is not None and self.concentration_unit != "kg/m^3":
+        if self.emissions is None and any(v is None for v in gaussian):
+            raise ValueError("Supply all Gaussian source settings or emissions")
+        if self.emissions is not None and any(v is not None for v in gaussian):
+            raise ValueError("Choose Gaussian source settings or emissions, not both")
+        if self.emissions is not None and self.concentration_unit != "kg/m^3":
             raise ValueError("SI emissions require concentration_unit='kg/m^3'")
         if self.source_center is not None and not all(math.isfinite(v) for v in self.source_center):
             raise ValueError("source_center must contain finite input coordinates")
         if self.mesh_path is not None and self.mesh_path.suffix.lower() != ".dtcc":
             raise ValueError("mesh_path must be a native .dtcc VolumeMesh")
-        if self.mesh_path is not None and self.mesh_path.resolve() == (self.output_dir/"solution.dtcc").resolve():
+        if (self.mesh_path is not None and self.output_dir is not None
+                and self.mesh_path.resolve() == (self.output_dir/"solution.dtcc").resolve()):
             raise ValueError("mesh_path must not be the workflow's solution.dtcc output")
         if self.mesh_path is None and self.mesh_crs not in (None, "EPSG:3006"):
             raise ValueError("Generated city meshes use EPSG:3006")
-        if self.emissions_path is not None:
-            reserved = [
-                self.output_dir/name for name in (
-                    "dispersion.dtccpkg", "solution.dtcc", "transport.vtu",
-                    "concentration.xdmf", "concentration.h5", "city.vtu",
-                    "wind/solution.xdmf", "wind/solution.h5", "wind/solution.vtu",
-                    "wind/solution_velocity.xdmf", "wind/solution_velocity.h5",
-                    "wind/solution_pressure.xdmf", "wind/solution_pressure.h5",
-                    "wind/city.vtu",
-                )
-            ] + [
-                self.output_dir/"diagnostics.json", self.output_dir/"timings.json",
-                self.output_dir/"concentration.coordinates.json", self.output_dir/"city.coordinates.json",
-                self.output_dir/"wind/diagnostics.json", self.output_dir/"wind/timings.json",
-                self.output_dir/"wind/solution.coordinates.json", self.output_dir/"wind/city.coordinates.json",
-            ]
-            emission_input = self.emissions_path.expanduser()
-            resolved = emission_input.resolve()
-            if any(resolved == p.resolve()
-                   or (emission_input.is_file() and p.is_file()
-                       and emission_input.samefile(p)) for p in reserved):
-                raise ValueError("emissions_path must not alias a workflow output")
+        if self.emissions is not None:
+            from .emissions import EmissionInventory
+            EmissionInventory(self.emissions, crs=self.emissions.get("coordinate_crs"))
         wind = self.wind_parameters
         if wind.side_top_boundary != "slip" or wind.closed_cavity or wind.use_weather or wind.mesh_refinement_levels:
             raise ValueError("Dispersion requires slip side/top, open inlet/outlet, explicit wind forcing and no wind mesh refinement")
@@ -103,13 +82,13 @@ class UrbanDispersionSimulationArgs(DatasetBaseArgs):
         return self
 
 
-class UrbanDispersionSimulationDataset(DatasetDescriptor):
+class UrbanAirQualitySimulationDataset(DatasetDescriptor):
     """Computed-wind concentration scenarios with conservative bounded flux."""
 
-    name = "urban_dispersion_simulation"
-    title = "Experimental Urban Dispersion Simulation"
+    name = "urban_air_quality_simulation"
+    title = "Urban Air Quality Simulation (Passive Dispersion)"
     description = "Steady point/road or Gaussian-source transport using accepted Navier–Stokes wind and a conservative bounded CG1/BDM1 solver on the identical tetrahedral mesh."
-    ArgsModel = UrbanDispersionSimulationArgs
+    ArgsModel = UrbanAirQualitySimulationArgs
     data_category = "simulation"
     result_kind = "mesh"
     python_return_type = "dtcc_core.model.VolumeMesh"
@@ -122,14 +101,14 @@ class UrbanDispersionSimulationDataset(DatasetDescriptor):
     license = "MIT simulation code; generated city geometry retains upstream source/license requirements."
     default_crs = "EPSG:3006"
     data_types = ["volume_mesh", "concentration", "conservative_scalar_flux", "wind_preview"]
-    presentation_headline = "Experimental Steady Dispersion"
+    presentation_headline = "Urban Air Quality Simulation (Passive Dispersion)"
     presentation_summary = "Bounded concentration and conservative cell flux driven by computed wind."
     presentation_limitations = [
         "Steady passive scalar; no chemistry, deposition, buoyancy or measured pollution calibration.",
         "Serial real DOLFINx 0.11 with MUMPS; city accuracy and cost require scenario-specific checks.",
         "Gaussian inputs use peak rates; SI point/road inputs conserve their declared emission mass in fluid.",
         "Wind vertex fields are previews; the numerical solve uses full P2 velocity and accepted closure.",
-        "Slip side/top and closed solid flux; strict outflow rejects backflow, while explicit open boundaries use incoming background.",
+        "Slip side/top and closed solid flux; open outlets use incoming background by default; explicit strict outflow rejects backflow.",
         "Mesh sensitivity and wind-model errors can dominate accuracy; conservation and bounds do not establish physical validity.",
     ]
     presentation_warnings = ["Experimental scenario output, not a pollution forecast or regulatory assessment."]
@@ -146,26 +125,32 @@ class UrbanDispersionSimulationDataset(DatasetDescriptor):
 
     @timed_run
     def build(self, args):
+        from contextlib import nullcontext
+        from tempfile import TemporaryDirectory
         from ._computed_wind import validate_runtime
 
         args._run_metadata = None
         validate_runtime()
-        completion = [args.output_dir/name
-                      for name in ("dispersion.dtccpkg", "solution.dtcc", "diagnostics.json")]
-        for path in completion:
-            path.unlink(missing_ok=True)
-        try:
-            return self._build(args)
-        except BaseException as exc:
-            args._run_metadata = None
+        directory = (TemporaryDirectory(prefix="dtcc-air-quality-")
+                     if args.output_dir is None else nullcontext(args.output_dir))
+        with directory as working_directory:
+            output_dir = Path(working_directory)
+            completion = [output_dir/name
+                          for name in ("dispersion.dtccpkg", "solution.dtcc", "diagnostics.json")]
             for path in completion:
-                try:
-                    path.unlink(missing_ok=True)
-                except OSError as cleanup_error:
-                    exc.add_note(f"Could not remove incomplete output {path}: {cleanup_error}")
-            raise
+                path.unlink(missing_ok=True)
+            try:
+                return self._build(args, output_dir)
+            except BaseException as exc:
+                args._run_metadata = None
+                for path in completion:
+                    try:
+                        path.unlink(missing_ok=True)
+                    except OSError as cleanup_error:
+                        exc.add_note(f"Could not remove incomplete output {path}: {cleanup_error}")
+                raise
 
-    def _build(self, args):
+    def _build(self, args, output_dir):
         """Prepare, solve and export one supported dispersion request."""
         import numpy as np
         from dtcc_core.io import load_volume_mesh
@@ -188,10 +173,10 @@ class UrbanDispersionSimulationDataset(DatasetDescriptor):
             actual = np.r_[p[:, :2].min(axis=0), p[:, :2].max(axis=0)]
             if not np.allclose(actual, args.bounds, atol=1e-8, rtol=0):
                 raise ValueError("Requested bounds must match the supplied/generated mesh horizontal extent")
-        if args.emissions_path is not None:
+        if args.emissions is not None:
             from .emissions import EmissionInventory
             from ..coordinates import input_crs
-            source = EmissionInventory(args.emissions_path, crs=input_crs(mesh, declared=crs))
+            source = EmissionInventory(args.emissions, crs=input_crs(mesh, declared=crs))
             with phase("emission_normalization"):
                 degree = args.parameters.source_quadrature_degree or args.parameters.quadrature_degree
                 source.normalize_on_mesh(mesh, degree=max(18, degree+8))
@@ -210,7 +195,7 @@ class UrbanDispersionSimulationDataset(DatasetDescriptor):
         result, solver, wind = solve(mesh, source=source, source_center=source_points,
             wind_parameters=args.wind_parameters, parameters=args.parameters,
             turbulent_schmidt=args.turbulent_schmidt, background_concentration=args.background_concentration,
-            concentration_unit=args.concentration_unit, mesh_crs=crs, output_dir=args.output_dir, outlet_policy=args.outlet_policy)
+            concentration_unit=args.concentration_unit, mesh_crs=crs, output_dir=output_dir, outlet_policy=args.outlet_policy)
         from . import _computed_wind
         import sys
         from .._flow import solver as flow_backend
@@ -223,7 +208,7 @@ class UrbanDispersionSimulationDataset(DatasetDescriptor):
             "source_sha256": {Path(module.__file__).name: hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
                               for module in (_computed_wind, flow_backend, sys.modules[__name__])},
         }
-        if args.emissions_path is not None:
+        if args.emissions is not None:
             declared = source_metadata["full_space_emission_kg_s"]
             diagnostics["workflow"]["source"]["fluid_emission_kg_s"] = diagnostics["source_total"]
             diagnostics["workflow"]["source"]["fluid_fraction"] = diagnostics["source_total"]/declared if declared else None
@@ -234,14 +219,14 @@ class UrbanDispersionSimulationDataset(DatasetDescriptor):
         result.simulation_diagnostics = diagnostics
         result.dataset_context = self.create_context(args)
         with phase("export"):
-            args.output_dir.mkdir(parents=True, exist_ok=True)
-            (args.output_dir/"diagnostics.json").write_text(json.dumps(diagnostics, indent=2)+"\n")
-            (args.output_dir/"wind/diagnostics.json").write_text(json.dumps(diagnostics["workflow"]["wind"], indent=2)+"\n")
-            result.save(args.output_dir/"solution.dtcc")
-            _export_city_surface(args.output_dir/"transport.vtu", native_mesh=mesh,
+            output_dir.mkdir(parents=True, exist_ok=True)
+            (output_dir/"diagnostics.json").write_text(json.dumps(diagnostics, indent=2)+"\n")
+            (output_dir/"wind/diagnostics.json").write_text(json.dumps(diagnostics["workflow"]["wind"], indent=2)+"\n")
+            result.save(output_dir/"solution.dtcc")
+            _export_city_surface(output_dir/"transport.vtu", native_mesh=mesh,
                                  frame=diagnostics["coordinate_frame"])
             from dtcc_core.datasets.package import export_model_package
-            package = args.output_dir/"dispersion.dtccpkg"
+            package = output_dir/"dispersion.dtccpkg"
             export_model_package(result, package, canonical=True)
             if args.format == "dtccpkg":
                 return package.read_bytes()

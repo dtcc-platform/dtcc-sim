@@ -11,8 +11,8 @@ from .traffic import (
     TrafficAssignmentParameters,
 )
 from .datasets import (
-    UrbanDispersionSimulationArgs,
-    UrbanDispersionSimulationDataset,
+    UrbanAirQualitySimulationArgs,
+    UrbanAirQualitySimulationDataset,
     UrbanFloodSimulationArgs,
     UrbanFloodSimulationDataset,
     UrbanNoiseSimulationArgs,
@@ -87,8 +87,8 @@ __all__ = [
     "ShallowWaterParameters",
     "TrafficAssignmentSimulator",
     "TrafficAssignmentParameters",
-    "UrbanDispersionSimulationArgs",
-    "UrbanDispersionSimulationDataset",
+    "UrbanAirQualitySimulationArgs",
+    "UrbanAirQualitySimulationDataset",
     "UrbanFloodSimulationArgs",
     "UrbanFloodSimulationDataset",
     "UrbanNoiseSimulationArgs",

@@ -1,8 +1,12 @@
 # Experimental dispersion integration handoff
 
+For current usage and representative regressions, start with the
+[air-quality workflow](air-quality-simulation.md). The artifact counts below
+refer to the captured historical handoff and overlap with other test selections.
+
 The integration combines accepted stationary Navier–Stokes wind with
 conservative bounded passive-scalar transport. The public dataset is
-urban_dispersion_simulation; the opt-in equation API is
+urban_air_quality_simulation; the opt-in equation API is
 BoundedAdvectionDiffusionSolver. Native Core meshes, fields, CRS and package
 provenance are preserved. The SUPG API retains its separate behavior.
 
