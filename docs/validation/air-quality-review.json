@@ -1,0 +1,292 @@
+{
+  "date": "2026-12-04",
+  "review": "https://github.com/dtcc-platform/dtcc-sim/pull/26",
+  "baseline_commit": "24fdc11309c094ab467142a475198611bae09e88",
+  "core_commit": "530fc78c3344b17f061f7441e63e9bec20b5e6cf",
+  "dataset": "urban_air_quality_simulation",
+  "runtime": {
+    "dolfinx": "0.11.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "petsc": [
+      3,
+      25,
+      6
+    ],
+    "scalar": "float64",
+    "mpi_ranks": 1
+  },
+  "reproductions": {
+    "failed_before_fix": 6,
+    "scope": "Geographic/feet mesh CRS and collinear-road source density; after public rename, before metric/normalization fixes",
+    "log": "/scratch/sahakyan/air-quality-review-before-20261204.log",
+    "log_sha256": "8a34158013dc5ad509a6d7f31684c292a2e6d3d173e016e7ff85c7b87ead04e1"
+  },
+  "selections": [
+    {
+      "name": "maintained_real_regressions",
+      "scope": "Transport, dataset, emissions, visualization, shared coordinates, flow, mesh generation, demo/catalog contracts",
+      "tests": 228,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_s": 272.765,
+      "log": "/scratch/sahakyan/air-quality-review-regressions-20261204.log",
+      "log_sha256": "d08d15d481f2558260728946a89da17006432324904917283d83f70f4f80be66",
+      "junit_sha256": "81742fa082fc6c4840da96e9043ac1b52346984ff2a5ae8bfc0bb66052e221da"
+    },
+    {
+      "name": "real_ci_selection",
+      "scope": "Affine variable-diffusion reference, open boundaries, emissions, public schema and temporary-output success/failure",
+      "tests": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_s": 81.598,
+      "log": "/scratch/sahakyan/air-quality-review-ci-selection-20261204.log",
+      "log_sha256": "6f4cf67202307493ce3340e6ed6ada2c8aa40bd360a708aaf44f12980e1b1a86",
+      "junit_sha256": "4053631138009c52471f63fdbeda438ebd187bedcd4f4d6b8ab1aa97e0a28541"
+    },
+    {
+      "name": "isolated_installed_wheel",
+      "scope": "Same small real selection outside source checkout; verified installed runtime import path",
+      "tests": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_s": 81.373,
+      "log": "/scratch/sahakyan/air-quality-review-installed-20261204.log",
+      "log_sha256": "cddf498718383d8e01eaa89b3e764c54316d285ffeb98e024081956da114bb36",
+      "junit_sha256": "d72d2a021a725b71dd7606feae15fb5317c3a0cdab7879467fb82194985041a3"
+    },
+    {
+      "name": "standard_python312",
+      "scope": "Full standard Python 3.12 suite without optional FEniCSx runtime",
+      "tests": 632,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 166,
+      "elapsed_s": 37.968,
+      "log": "/scratch/sahakyan/air-quality-review-standard312-20261204.log",
+      "log_sha256": "05f9bf6aaacf4a60bbb06e4563fdd019b30eec741dfcb4349afbb979d0d1219c",
+      "junit_sha256": "cb13873d1df80f3b45336c08c9f6893067e9b71691d83e0d6bc1f95851b0ef13"
+    }
+  ],
+  "offline_demo": {
+    "test": "tests/test_dispersion_demo.py",
+    "passed": 1,
+    "actual_runs": 2,
+    "numerical_runtime_free_package_reload": true,
+    "plot_and_exports_checked": true,
+    "log_sha256": "f7a018715c0771d0d5c653b7eb7116ed904d32624d23272c2475de56891c685b"
+  },
+  "johanneberg_demo": {
+    "script": "demos/dataset_urban_air_quality_johanneberg.py",
+    "passed": true,
+    "checks": {
+      "bounds": true,
+      "kkt": true,
+      "constraints": true,
+      "source": true,
+      "local_conservation": true,
+      "global_conservation": true,
+      "geometric_divergence": true,
+      "closed_walls": true,
+      "outlet_moments": true,
+      "open_boundary_quadrature": true
+    },
+    "crs": "EPSG:3006",
+    "bounds": [
+      319845.0,
+      6397785.0,
+      320095.0,
+      6398035.0
+    ],
+    "cells": 43246,
+    "concentration_dofs": 9341,
+    "flux_dofs": 273372,
+    "elapsed_s": 646.4632314443588,
+    "source_total_kg_s": 9.999999999998682e-07,
+    "concentration_min_kg_m3": 0.0,
+    "concentration_max_kg_m3": 2.6172739096883146e-10,
+    "relative_kkt_residual": 3.6708145799575824e-13,
+    "relative_balance_residual": 1.9219205204778705e-14,
+    "global_budget_error_kg_s": 2.117582368135751e-22,
+    "open_boundary_audit": {
+      "audit_degree": 20,
+      "sum_absolute_moment_error": 2.2190524016543912e-12,
+      "relative_moment_error": 1.2025846775364591e-06,
+      "incoming_faces": 18,
+      "mixed_direction_faces": 17,
+      "minimum_normal_velocity": -1.0861786577245716,
+      "passed": true
+    },
+    "numerical_provenance": {
+      "reference": "https://arxiv.org/abs/1506.06099v2",
+      "formulation": "weighted primitive Type-2 CG1/BDM1 adaptation; not stabilized section4.3",
+      "dolfinx": "0.11.0",
+      "scipy": "1.18.1",
+      "numpy": "2.5.5",
+      "petsc": [
+        3,
+        25,
+        6
+      ],
+      "scalar": "float64",
+      "mpi_ranks": 1,
+      "numerical_source_sha256": {
+        "_bounded_assembly.py": "21cf05b27c3130dc5c92ad1f94271b171e09faf9eb9f5b4fcfef8cba442657be",
+        "_bounded_kernel.py": "b518670fba98450c090fc28a9bd7bdc68b52457e07cc173910b32d247c9ab41c",
+        "_bounded_qp.py": "7303b9fa5d9577caaf0366e704531f872003360b8f780fffbc366302f94147bf",
+        "_bounded_coefficients.py": "343000957a0451351fe0374b17bb513e444dc636b860bffa3b71d85f4dab04b3",
+        "parameters.py": "6714243951d800c47f8e6c5906ca786f3fd4f85f3c6fdd689d38aee665401bd0",
+        "boundaries.py": "bf18fa87386a7cd2159d69fb663485ce5658bb56705acf6d76c380a48dc8c378",
+        "bounded_solver.py": "c1ab2927ce9b796f93311d8870ae70e4afdf6d4469d3cb20b72dee354cf20302"
+      },
+      "mesh_coordinates_sha256": "590d6539c48e7562459b212a49a394d6442c36e09c449fd84a1540dc17bae7f9",
+      "cell_connectivity_sha256": "482a37d8e8f2d4fac9d3501623545042a49a6668c9b24e16ac0fd55bdcad1db1",
+      "wind_samples_sha256": "a66576cd959d7ffa0c5ae9cc2f8769ab7f23dc033e511877c937935ac4022f83",
+      "diffusivity_samples_sha256": "4e06484db4d419c758cd5886d62001f968eb5a72781dd1f0d336eee6ddcfc8cc",
+      "source_cell_integrals_sha256": "3a5564359890d2062ae8c1641ca7713b0ebe87c5dc7443a8a13b9c40f1c1e4cf",
+      "objective_csr_sha256": {
+        "indptr": "0d25281808506f83ac05e99fd544c6893a7965e02eae79f9c0b22137422cc7c6",
+        "indices": "3765d48fbf75b48ecf301d897653247dea778172558fd4cda0410f0acd376952",
+        "data": "71e7977f76567d3b04a5d15737c04c49d833aa13500cf342e99673835356c42b"
+      },
+      "constraint_csr_sha256": {
+        "indptr": "59e57cb6f2557d5967cc6d5fd9dd2d8d6c03211011fdfa18429ab9f3471de7b4",
+        "indices": "2e1262b56dc156021651d3e3ec3b26443b5471fe805dee4b0606146b911df8be",
+        "data": "9e81c07290a0197f37063bae2435a7b27c20b6404bc860e9f5ccd1edbd535ace"
+      },
+      "objective_linear_sha256": "263f0cf2c33115cb0c7a90dfdee1c5d697f0dc5771c83796bb1373942d084171",
+      "fixed_ids_sha256": "62aececc79670b0e316eb7d894c47f67e6b004c8c3ad4cffdd21bb9f6d9a927e",
+      "fixed_values_sha256": "54d2ef9a98f49dc66d35272f00cbfbaf21c7e8f1c6e6a0fd705caa7623aa52d1",
+      "boundary_assignment_sha256": "51a93199dc40e681df2bfaed5d291418bcf2e382e514d7b0ed911d5a6650e278",
+      "native_adapter_sha256": "14f49e8024604c6b523e5645879b6b76baeb8d1cbbb08d43006c1be5f75512e4",
+      "input_vertices_sha256": "cc39188c90ffb1723e3652a46f24ca9930507b451c6668ab341ec295979728f9",
+      "input_cells_sha256": "0ba9dea51ecd58133d830b1e65a57e6d87157f7930b41dfe994b7a13dce7ec63"
+    },
+    "coupling": {
+      "velocity": "full same-mesh accepted P2 Function",
+      "diffusivity": "molecular_diffusivity + accepted_eddy_viscosity / turbulent_schmidt",
+      "turbulent_schmidt": 0.7,
+      "velocity_coefficients_sha256": "c400456f2cd5162437a1ccdb3f883a170e4468bac35f32b0e9d92f3b2d89eb6a",
+      "velocity_degree": 2,
+      "velocity_scalar_dofs": 199677,
+      "native_wind_fields": "vertex previews; not the numerical coupling input",
+      "projection": "none",
+      "wind_unchanged": true,
+      "outlet_policy": "open",
+      "boundary_policy": "wind inlet: prescribed concentration; default upwind open outlet or explicit strict outflow; all remaining slip/solid faces: zero total scalar flux"
+    },
+    "geometry_request": {
+      "schema": 1,
+      "crs": "EPSG:3006",
+      "arguments": {
+        "bounds": [
+          319845.0,
+          6397785.0,
+          320095.0,
+          6398035.0
+        ],
+        "strict_live": false,
+        "max_mesh_size": 12.5,
+        "top_cap_max_mesh_size": null,
+        "domain_height": 80.0,
+        "lod": "lod2",
+        "lod2_method": "catalogue",
+        "min_mesh_angle": 25.0,
+        "raster_cell_size": 2.0,
+        "raster_radius": 3.0,
+        "remove_outliers": true,
+        "outlier_threshold": 3.0,
+        "boundary_face_markers": true,
+        "repair_boundary_corners": true,
+        "min_building_detail": 0.5,
+        "min_building_area": 15.0,
+        "smoothing": 0,
+        "max_volume": null,
+        "mesher": null,
+        "tetgen_extra": "",
+        "tetgen_switches": null,
+        "tetgen_debug_output_dir": null,
+        "tetgen_debug_output_stem": null,
+        "tetgen_quality_failure_output_dir": null,
+        "tetgen_quality_failure_output_stem": null,
+        "flat_ground": false,
+        "show_footprints": false,
+        "footprint_cleaning_plot_block": true,
+        "ground_level": null,
+        "report_mesh_quality": true,
+        "stage_audit_enabled": false,
+        "pipeline_mode": "strict",
+        "format": null
+      },
+      "mesher": {
+        "dtcc-core": {
+          "version": "0.9.8dev",
+          "source": {
+            "url": "https://github.com/dtcc-platform/dtcc-core.git",
+            "vcs_info": {
+              "commit_id": "530fc78c3344b17f061f7441e63e9bec20b5e6cf",
+              "requested_revision": "530fc78c3344b17f061f7441e63e9bec20b5e6cf",
+              "vcs": "git"
+            }
+          }
+        },
+        "dtcc-mesher": {
+          "version": "0.1.0",
+          "source": {
+            "url": "https://github.com/dtcc-platform/dtcc-mesher.git",
+            "vcs_info": {
+              "vcs": "git",
+              "commit_id": "d9643e735097c719ebeab8bacc06f4ed1f9ae042",
+              "requested_revision": "d9643e735097c719ebeab8bacc06f4ed1f9ae042"
+            }
+          }
+        },
+        "dtcc-tetgen-wrapper": {
+          "version": "0.1.0",
+          "source": {
+            "url": "file:///scratch/sahakyan/.cache/uv/sdists-v10/git/3adb3e9de46a2881/22ab9ff2ee1dd03f/dtcc_tetgen_wrapper-0.1.0-cp312-cp312-linux_x86_64.whl",
+            "archive_info": {}
+          }
+        }
+      }
+    },
+    "diagnostics_sha256": "a76cca755c9957d0ff0bfd5a3e85782699da09ece16d10ba77d3aff9e7d14bd6",
+    "timings_sha256": "decf9dabe7e4e6c9a35e9e9a36aa0d6e7a06a8e752707ae600152979a56e3932",
+    "package_sha256": "d2bfafeec1e2b7e799add997481312d846ef76e2f376e8f5831244a9700f1f12",
+    "release_status": "scenario: assumed rate, elevation and width",
+    "package_reopened": true,
+    "filled_slice_faces": 7474,
+    "plot_replayed_from_final_demo_tail": true
+  },
+  "runtime_source_sha256": {
+    "dtcc_sim/advection_diffusion/__init__.py": "27adc77bd9c698966083b8743849ddf275e1bbf4261b46ca86e0692847c71b67",
+    "dtcc_sim/advection_diffusion/_bounded_assembly.py": "21cf05b27c3130dc5c92ad1f94271b171e09faf9eb9f5b4fcfef8cba442657be",
+    "dtcc_sim/advection_diffusion/_bounded_coefficients.py": "343000957a0451351fe0374b17bb513e444dc636b860bffa3b71d85f4dab04b3",
+    "dtcc_sim/advection_diffusion/_bounded_kernel.py": "b518670fba98450c090fc28a9bd7bdc68b52457e07cc173910b32d247c9ab41c",
+    "dtcc_sim/advection_diffusion/_bounded_native.py": "14f49e8024604c6b523e5645879b6b76baeb8d1cbbb08d43006c1be5f75512e4",
+    "dtcc_sim/advection_diffusion/_bounded_qp.py": "7303b9fa5d9577caaf0366e704531f872003360b8f780fffbc366302f94147bf",
+    "dtcc_sim/advection_diffusion/_computed_wind.py": "c94a4719e2d931b917982ae8802519bfcf84b072a4c4bac04337f3482f390de9",
+    "dtcc_sim/advection_diffusion/boundaries.py": "bf18fa87386a7cd2159d69fb663485ce5658bb56705acf6d76c380a48dc8c378",
+    "dtcc_sim/advection_diffusion/bounded_solver.py": "c1ab2927ce9b796f93311d8870ae70e4afdf6d4469d3cb20b72dee354cf20302",
+    "dtcc_sim/advection_diffusion/dataset.py": "2cb4958398a9f8b7593bf1a3bf9b4de70cfc26b2e6da312c01d53aa82f5b9d00",
+    "dtcc_sim/advection_diffusion/emissions.py": "acd1b99fe1f9bcd8c8185941dd2429ed2d38e512f7d6155ee64577e09dfc47d9",
+    "dtcc_sim/advection_diffusion/parameters.py": "6714243951d800c47f8e6c5906ca786f3fd4f85f3c6fdd689d38aee665401bd0",
+    "dtcc_sim/advection_diffusion/solver.py": "2c7668f5efb7a9138705709358ca7afd731d9aa55a46e71b77917937f4c2b8fb",
+    "dtcc_sim/advection_diffusion/visualization.py": "4eef46c3341c810638ab5a319cb251fe738d34a89776a2fd8fdc2f4fd1612605"
+  },
+  "shared_source_sha256": {
+    "dtcc_sim/coordinates.py": "48572d399659264855f8172feecb0add707b3a424930547df3324537f270e4a5",
+    "dtcc_sim/fenics.py": "26a6f6551f7b6951862dc85cf7e758d7f9b5c79fb218c36ce82b4733c8ca4eaf"
+  },
+  "acceptance_tolerances_relaxed": false,
+  "production_engine_job_submitted": false,
+  "performance_followups": [
+    "Reuse accepted wind and closure across emission scenarios",
+    "Batch assembly and reduce sparse-construction memory"
+  ],
+  "interpretation": "Selections overlap; counts must not be added. City run checks numerical acceptance, not observed-pollution accuracy or a speedup against earlier meshes. Historical studies retain their captured source/runtime identities."
+}

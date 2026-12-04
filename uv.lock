@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -713,6 +713,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+advection-diffusion = [
+    { name = "scipy" },
+]
 benchmarks = [
     { name = "matplotlib" },
     { name = "scipy" },
@@ -747,6 +750,7 @@ requires-dist = [
     { name = "openpyxl", specifier = ">=3.1.5,<4" },
     { name = "pymetis", marker = "extra == 'helmholtz'" },
     { name = "pytest", marker = "extra == 'test'" },
+    { name = "scipy", marker = "extra == 'advection-diffusion'", specifier = ">=1.12" },
     { name = "scipy", marker = "extra == 'benchmarks'", specifier = ">=1.12" },
     { name = "scipy", marker = "extra == 'helmholtz'", specifier = ">=1.12" },
     { name = "sphinx", marker = "extra == 'docs'" },
@@ -754,7 +758,7 @@ requires-dist = [
     { name = "threadpoolctl", marker = "extra == 'helmholtz'", specifier = ">=3.1" },
     { name = "xlrd", marker = "extra == 'benchmarks'", specifier = ">=2.0" },
 ]
-provides-extras = ["helmholtz", "helmholtz-mesh", "test", "benchmarks", "docs"]
+provides-extras = ["advection-diffusion", "helmholtz", "helmholtz-mesh", "test", "benchmarks", "docs"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "dtcc-sim", extras = ["test"] }]

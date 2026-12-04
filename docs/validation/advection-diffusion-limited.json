@@ -1,0 +1,402 @@
+{
+  "date": "2026-11-26",
+  "base_commit": "1c4327a8d108eab2a7a49edc590570763d30abc8",
+  "purpose": "Serial positivity-only higher-order correction with converged stationary residual",
+  "runtime": {
+    "dolfinx": "0.11.0",
+    "petsc": [
+      3,
+      25,
+      6
+    ],
+    "mpi_ranks": 1
+  },
+  "core_direct_url": {
+    "url": "https://github.com/dtcc-platform/dtcc-core.git",
+    "vcs_info": {
+      "vcs": "git",
+      "commit_id": "350a2faefdc2977588d67156a6a86062333fa2a5",
+      "requested_revision": "350a2faefdc2977588d67156a6a86062333fa2a5"
+    }
+  },
+  "maintained_solver_unchanged": true,
+  "scope": "Research tooling; not full well-balanced MCL or a public MPI solver",
+  "building_cases": [
+    {
+      "n": 4,
+      "cases": {
+        "limited-cfl0.9": {
+          "iterations": 513,
+          "cfl": 0.9,
+          "relative_nonlinear_residual": 9.923671180355772e-11,
+          "concentration_min": -1.804733171006813e-17,
+          "concentration_max": 1.8972137589633467,
+          "limited_edge_count": 318,
+          "total_corrected_edges": 6802,
+          "conservative_flux_sum": 5.204170427930421e-18,
+          "inlet_reaction_outward_flux": 0.00022650345338993508,
+          "finite": true,
+          "emission_rate": 1.0000000000001141,
+          "boundary_condition_flux_estimate": 1.0027077018534543,
+          "relative_flux_defect": 0.0027077018534542585,
+          "reaction_budget_defect": 1.1418340717384012e-09,
+          "integrated_negative_concentration": 5.189060854268023e-22,
+          "integrated_concentration": 6.255972999193338,
+          "solid_advective_leakage": 0.0
+        },
+        "limited-cfl0.45": {
+          "iterations": 1038,
+          "cfl": 0.45,
+          "relative_nonlinear_residual": 9.912019075323666e-11,
+          "concentration_min": -1.8296478041066508e-17,
+          "concentration_max": 1.897213758963346,
+          "limited_edge_count": 326,
+          "total_corrected_edges": 6802,
+          "conservative_flux_sum": 3.469446951953614e-18,
+          "inlet_reaction_outward_flux": 0.00022650345338993483,
+          "finite": true,
+          "emission_rate": 1.0000000000001141,
+          "boundary_condition_flux_estimate": 1.0027077018537984,
+          "relative_flux_defect": 0.0027077018537984276,
+          "reaction_budget_defect": 1.14149001362307e-09,
+          "integrated_negative_concentration": 1.1168553240218043e-21,
+          "integrated_concentration": 6.255972999193608,
+          "solid_advective_leakage": 0.0
+        }
+      },
+      "low_order": {
+        "concentration_min": 0.0,
+        "concentration_max": 1.648120568435964,
+        "relative_algebraic_residual": 4.5893175609560164e-15,
+        "modified_edges": 6802,
+        "maximum_free_offdiagonal": 0.0,
+        "minimum_free_column_sum": -1.734723475976807e-16,
+        "minimum_reduced_rhs": 1.6962329618729275e-123,
+        "graph_row_sum_max": 1.734723475976807e-17,
+        "graph_column_sum_max": 2.0816681711721685e-17,
+        "graph_energy": 0.1619099240213168,
+        "assembled_source": 0.9999999991832017,
+        "inlet_reaction_outward_flux": 0.0032046627195677045,
+        "finite": true
+      },
+      "cfl_l2_difference": 1.4222415618827884e-13,
+      "wind_convergence": {
+        "residual_norm": 9.163725937034574e-15,
+        "initial_residual_norm": 0.14632672164540259,
+        "residual_normalization": 1.0,
+        "residual_limit": 1e-08,
+        "pressure_compatibility_residual": 0.0,
+        "divergence_rms": 0.18410490315612316,
+        "dimensionless_divergence": 0.07495119140958284,
+        "divergence_tolerance": 0.1,
+        "net_boundary_flux": -3.572662998774234e-14,
+        "absolute_boundary_flux": 7.572863458030736,
+        "flux_imbalance": 4.7177174374979124e-15,
+        "flux_imbalance_tolerance": 0.0001,
+        "wall_normal_velocity_rms": 0.0,
+        "slip_normal_velocity_rms": 0.0,
+        "inflow_flux": 3.786431729015389,
+        "ground_leakage_flux": 0.0,
+        "ground_normal_velocity_rms": 0.0,
+        "ground_leakage_fraction": 0.0,
+        "ground_facet_flux": 0.0,
+        "ground_leakage_tolerance": 0.02,
+        "building_leakage_flux": 0.0,
+        "building_normal_velocity_rms": 0.0,
+        "building_leakage_fraction": 0.0,
+        "building_facet_flux": 0.0,
+        "building_leakage_tolerance": 0.02,
+        "finite_fields": true
+      },
+      "checks": {
+        "nonnegative": true,
+        "steady_residual": true,
+        "antisymmetric_flux": true,
+        "numerical_budget": true,
+        "solid_advection": true,
+        "relaxation_independence": true
+      },
+      "passed": true
+    },
+    {
+      "n": 6,
+      "cases": {
+        "limited-cfl0.9": {
+          "iterations": 1121,
+          "cfl": 0.9,
+          "relative_nonlinear_residual": 9.98040540144958e-11,
+          "concentration_min": -1.932040313836909e-17,
+          "concentration_max": 1.9169387701783116,
+          "limited_edge_count": 742,
+          "total_corrected_edges": 21592,
+          "conservative_flux_sum": 1.214306433183765e-17,
+          "inlet_reaction_outward_flux": 0.0009151386540236486,
+          "finite": true,
+          "emission_rate": 1.0000000000003022,
+          "boundary_condition_flux_estimate": 1.0013780137785808,
+          "relative_flux_defect": 0.0013780137785808222,
+          "reaction_budget_defect": 3.5507574658311114e-10,
+          "integrated_negative_concentration": 1.1612280172419647e-22,
+          "integrated_concentration": 6.2331525337248745,
+          "solid_advective_leakage": 0.0
+        },
+        "limited-cfl0.45": {
+          "iterations": 2254,
+          "cfl": 0.45,
+          "relative_nonlinear_residual": 9.947591304112928e-11,
+          "concentration_min": -4.228527612518401e-18,
+          "concentration_max": 1.9169387701783105,
+          "limited_edge_count": 746,
+          "total_corrected_edges": 21592,
+          "conservative_flux_sum": -3.469446951953614e-18,
+          "inlet_reaction_outward_flux": 0.0009151386540236473,
+          "finite": true,
+          "emission_rate": 1.0000000000003022,
+          "boundary_condition_flux_estimate": 1.001378013779692,
+          "relative_flux_defect": 0.0013780137796919334,
+          "reaction_budget_defect": 3.539646353800663e-10,
+          "integrated_negative_concentration": 1.541651092403911e-22,
+          "integrated_concentration": 6.233152533726008,
+          "solid_advective_leakage": 0.0
+        }
+      },
+      "low_order": {
+        "concentration_min": 0.0,
+        "concentration_max": 1.7207110509770462,
+        "relative_algebraic_residual": 1.146903528734362e-14,
+        "modified_edges": 21592,
+        "maximum_free_offdiagonal": 0.0,
+        "minimum_free_column_sum": -1.5265566588595902e-16,
+        "minimum_reduced_rhs": 2.8893744779630027e-128,
+        "graph_row_sum_max": 1.0408340855860843e-17,
+        "graph_column_sum_max": 8.673617379884035e-18,
+        "graph_energy": 0.13396802965746274,
+        "assembled_source": 0.9999999999890974,
+        "inlet_reaction_outward_flux": 0.0028501600737317065,
+        "finite": true
+      },
+      "cfl_l2_difference": 4.9240799306692e-13,
+      "wind_convergence": {
+        "residual_norm": 1.110014188311487e-14,
+        "initial_residual_norm": 0.08519573136042022,
+        "residual_normalization": 1.0,
+        "residual_limit": 1e-08,
+        "pressure_compatibility_residual": 0.0,
+        "divergence_rms": 0.1578003773322538,
+        "dimensionless_divergence": 0.04287555264587731,
+        "divergence_tolerance": 0.1,
+        "net_boundary_flux": -5.752256310165293e-14,
+        "absolute_boundary_flux": 7.57336729526009,
+        "flux_imbalance": 7.595374799483755e-15,
+        "flux_imbalance_tolerance": 0.0001,
+        "wall_normal_velocity_rms": 0.0,
+        "slip_normal_velocity_rms": 0.0,
+        "inflow_flux": 3.7866836476300785,
+        "ground_leakage_flux": 0.0,
+        "ground_normal_velocity_rms": 0.0,
+        "ground_leakage_fraction": 0.0,
+        "ground_facet_flux": 0.0,
+        "ground_leakage_tolerance": 0.02,
+        "building_leakage_flux": 0.0,
+        "building_normal_velocity_rms": 0.0,
+        "building_leakage_fraction": 0.0,
+        "building_facet_flux": 0.0,
+        "building_leakage_tolerance": 0.02,
+        "finite_fields": true
+      },
+      "checks": {
+        "nonnegative": true,
+        "steady_residual": true,
+        "antisymmetric_flux": true,
+        "numerical_budget": true,
+        "solid_advection": true,
+        "relaxation_independence": true
+      },
+      "passed": true
+    }
+  ],
+  "reference": {
+    "linear": [
+      {
+        "n": 8,
+        "linear": true,
+        "l2_error": 1.035127913971059e-11,
+        "low_l2_error": 0.0010103629710817975,
+        "iterations": 29704,
+        "cfl": 0.05,
+        "relative_nonlinear_residual": 9.998059846527291e-11,
+        "concentration_min": 0.0,
+        "concentration_max": 1.0,
+        "limited_edge_count": 0,
+        "total_corrected_edges": 8,
+        "conservative_flux_sum": 0.0,
+        "inlet_reaction_outward_flux": -0.002000000001465156,
+        "finite": true
+      },
+      {
+        "n": 8,
+        "linear": true,
+        "l2_error": 1.0464305429172776e-11,
+        "low_l2_error": 0.0010103629710817975,
+        "iterations": 29691,
+        "cfl": 0.025,
+        "relative_nonlinear_residual": 9.996779548837568e-11,
+        "concentration_min": 0.0,
+        "concentration_max": 1.0,
+        "limited_edge_count": 0,
+        "total_corrected_edges": 8,
+        "conservative_flux_sum": 0.0,
+        "inlet_reaction_outward_flux": -0.002000000009348357,
+        "finite": true
+      }
+    ],
+    "refinement": [
+      {
+        "n": 8,
+        "linear": false,
+        "l2_error": 0.011693045582214626,
+        "low_l2_error": 0.10254718357961769,
+        "iterations": 66,
+        "cfl": 0.9,
+        "relative_nonlinear_residual": 9.80315865457042e-11,
+        "concentration_min": 1.0,
+        "concentration_max": 2.0234010123929385,
+        "limited_edge_count": 0,
+        "total_corrected_edges": 64,
+        "conservative_flux_sum": 0.0,
+        "inlet_reaction_outward_flux": 0.47999999988330455,
+        "finite": true
+      },
+      {
+        "n": 16,
+        "linear": false,
+        "l2_error": 0.0028530045633251414,
+        "low_l2_error": 0.05163306373659927,
+        "iterations": 273,
+        "cfl": 0.9,
+        "relative_nonlinear_residual": 9.98942628278937e-11,
+        "concentration_min": 1.0,
+        "concentration_max": 2.0058048986695547,
+        "limited_edge_count": 0,
+        "total_corrected_edges": 256,
+        "conservative_flux_sum": -8.673617379884035e-19,
+        "inlet_reaction_outward_flux": 0.47999999953733463,
+        "finite": true
+      },
+      {
+        "n": 32,
+        "linear": false,
+        "l2_error": 0.0007088535970788831,
+        "low_l2_error": 0.025917804818080873,
+        "iterations": 1002,
+        "cfl": 0.9,
+        "relative_nonlinear_residual": 9.852516953039296e-11,
+        "concentration_min": 1.0,
+        "concentration_max": 2.0014480603885594,
+        "limited_edge_count": 0,
+        "total_corrected_edges": 1024,
+        "conservative_flux_sum": 6.505213034913027e-19,
+        "inlet_reaction_outward_flux": 0.4799999987937512,
+        "finite": true
+      }
+    ],
+    "rates": [
+      2.0350967849944537,
+      2.0089224578422544
+    ]
+  },
+  "boundary_probes": [
+    {
+      "iterations": 5586,
+      "cfl": 0.05,
+      "relative_nonlinear_residual": 9.968506357336811e-11,
+      "concentration_min": -1.6307259898412212e-18,
+      "concentration_max": 0.17492321030184196,
+      "limited_edge_count": 96,
+      "total_corrected_edges": 300,
+      "conservative_flux_sum": -5.463669006864376e-19,
+      "inlet_reaction_outward_flux": -0.00025811184050703674,
+      "finite": true,
+      "nx": 12,
+      "ny": 8,
+      "source_total": 0.031409534192610084,
+      "advective_outflow": 0.03166770981501638,
+      "inlet_gradient_outward_flux": 2.5593260084179627e-05,
+      "relative_bc_flux_error": 0.009034482356546513,
+      "relative_reaction_budget_error": 2.030654096015091e-06
+    },
+    {
+      "iterations": 2922,
+      "cfl": 0.05,
+      "relative_nonlinear_residual": 9.956520202913544e-11,
+      "concentration_min": -4.234906178848588e-20,
+      "concentration_max": 0.16656077181378043,
+      "limited_edge_count": 293,
+      "total_corrected_edges": 1176,
+      "conservative_flux_sum": -1.4094628242311558e-18,
+      "inlet_reaction_outward_flux": -1.2312075494423474e-06,
+      "finite": true,
+      "nx": 24,
+      "ny": 16,
+      "source_total": 0.031409534148507744,
+      "advective_outflow": 0.03141076535576727,
+      "inlet_gradient_outward_flux": 2.8150851670369273e-06,
+      "relative_bc_flux_error": 0.0001288237007091993,
+      "relative_reaction_budget_error": 9.230124994162693e-12
+    }
+  ],
+  "tests": {
+    "serial_passed": 14,
+    "serial_skipped": 2,
+    "mpi_ranks": 2,
+    "scope_checks_passed_per_rank": 2,
+    "serial_checks_skipped_per_rank": 5
+  },
+  "source_sha256": {
+    "tools/verification/advection_diffusion_limited.py": "2a57073a6f81cb072c61da0efc519647d8425e65f1a35c4e55ed5e69d2e44b7a",
+    "tools/verification/advection_diffusion_positivity.py": "50e39debd6da0087737679b88cbbf6c7ee1e573360edc70b1d39d1a5af35082e",
+    "tools/verification/advection_diffusion_mixing.py": "9ba9a9368f5bc7c9fee50bc72a02ca7357c8f8f501e5799467cc6869614f92bc",
+    "tools/verification/advection_diffusion_obstacle.py": "a9db559ebec403b181b3793ae82abf254b2b7d24a2edc33c8c9359928a55e02e",
+    "tests/test_advection_diffusion_limited.py": "a6bdc5ccd1be59c3a497f938e1b61476332dfb7afcb0773e0738733bd8d9cbb7",
+    "dtcc_sim/advection_diffusion/solver.py": "2c7668f5efb7a9138705709358ca7afd731d9aa55a46e71b77917937f4c2b8fb",
+    "dtcc_sim/advection_diffusion/parameters.py": "db9fa6414e362435e7863644891aedf14cad5c1b10a3be594377558f1e8c2954",
+    "dtcc_sim/_flow/solver.py": "53ad697faa18eceff95d8241071967c5d25ae8703a3dceafc54d29aa5de3166a",
+    "dtcc_sim/_flow/parameters.py": "8f88d375881421a7a4b7620feea929c2ee932d347180ba7401fc9305e6b21085",
+    "docs/advection-diffusion-limited.md": "f45c97260c986943edfdb19cf892d79eb3a81dcb06c767e95350b18392817ac9",
+    "docs/advection-diffusion-positivity.md": "d2dab3f79331fc1975830665bf3bd5768e2da538820b09b159ccf158e65ce34a",
+    "tools/verification/README.md": "ca6ada7cf2b30c862b7c6b77cb876e9cf1b11035e46803a89683759e3117f385"
+  },
+  "evidence_sha256": {
+    ".agent/work/limited/tests.xml": "61e7c4649c6e80388ab84b4b674519df6533c2ef58498cb01d907f9e15f7d11d",
+    ".agent/work/limited/mpi-tests.log": "77a9526eaca666747da6f19165d9999b389dab89c9ebb2893b9311f7c3b80180",
+    ".agent/work/limited/reference-final.json": "2b60ba81d8b2e38f5c728dd529a28088612aa9dff1032cf5d18cd6cce20110e9",
+    ".agent/work/limited/boundary-probes.json": "d7006819f0fda1548a4bab23283a5aa8d051403022229b6f7f6b3c2bc276694f",
+    "output/verification/advection-diffusion-limited/n6/limited-cfl0.45.xdmf": "9d0bccfdb107fac152a8148b33f00d8046861024711e1676015003bd30858157",
+    "output/verification/advection-diffusion-limited/n6/limited-cfl0.45.h5": "a0a012aafb10304754bf7912169fad9d5ce6360565059e575083e23588e6d113",
+    "output/verification/advection-diffusion-limited/n6/summary.json": "4ac43f176181522b29d85ede845f15bfa72f2c27d2b014cc49b58c1a2db32f52",
+    "output/verification/advection-diffusion-limited/n6/limited-cfl0.9.h5": "05eb352f144d68895c388d1869a981ad8d683f7bd1bd6337379667b18d73345f",
+    "output/verification/advection-diffusion-limited/n6/limited-cfl0.9.xdmf": "241eac8dbaa4b3694bccc8484c32749c505b733d0d2808ff602b6ec3d85bfc4e",
+    "output/verification/advection-diffusion-limited/n4/limited-cfl0.45.xdmf": "4591aafc5e8551029947508b215fa73ba2832006e9106b9e16d64d64b24f4fd0",
+    "output/verification/advection-diffusion-limited/n4/limited-cfl0.45.h5": "2cab67d6c897893355ca92f9ccf6ef4c71037ef2d7ac6b660daa211732313e38",
+    "output/verification/advection-diffusion-limited/n4/summary.json": "591b5a8b14849d937d4b5d011ef2d7eb3157a3936eaaef5340f0df8010737901",
+    "output/verification/advection-diffusion-limited/n4/limited-cfl0.9.h5": "34ecda7a4d68d61fca01920d05da09e2e3866350882d998c4e42317e4078c27e",
+    "output/verification/advection-diffusion-limited/n4/limited-cfl0.9.xdmf": "86bc102a6caa9c5cc2ead62f3f8423d0f1e970328b0341df040cf0b47121ff66"
+  },
+  "references": [
+    {
+      "title": "Kuzmin, M\u00f6ller and Turek: FEM-FCT",
+      "url": "https://doi.org/10.1002/fld.493"
+    },
+    {
+      "title": "Knobloch, Kuzmin and Jha: well-balanced MCL",
+      "url": "https://arxiv.org/abs/2401.03964"
+    }
+  ],
+  "archive": "/scratch/sahakyan/advection-diffusion-limited-evidence-20261126.tar.gz",
+  "limitations": [
+    "Only positivity is limited; upper bounds and positive ripples are not controlled.",
+    "Negative inlet reaction flux persists in an auxiliary probe despite improving physical budget error.",
+    "Smooth second-order accuracy is verified where the limiter is inactive, not proven for active layers.",
+    "No distributed edge correction, arbitrary-sink guarantee, physical calibration or Core/dataset adapter."
+  ]
+}

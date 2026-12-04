@@ -1,0 +1,338 @@
+{
+  "base_commit": "b9e1d17894475da73d4a0dee72e390a6658958af",
+  "server": "sahakyan",
+  "checkout": "/scratch/sahakyan/advection-diffusion-20261126",
+  "public_api": [
+    "BoundedAdvectionDiffusionSolver",
+    "BoundedAdvectionDiffusionParameters",
+    "TransportBoundary"
+  ],
+  "runtime": {
+    "python": "3.12.16",
+    "dolfinx": "0.11.0",
+    "basix": "0.11.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "petsc": [
+      3,
+      25,
+      6
+    ],
+    "scalar": "float64"
+  },
+  "regression": {
+    "passed": 124,
+    "skipped": 2,
+    "xfailed": 1,
+    "command": "python -m pytest tests/test_advection_diffusion*.py tests/test_bounded_advection_diffusion.py tests/test_bounded_transport_imports.py tests/test_import.py -q",
+    "skips": "Two historical distributed-only checks under a serial run",
+    "expected_failure": "Historical positivity-only prototype upper-bound check; new bounded backend upper-bound test passes"
+  },
+  "replay": {
+    "passed": true,
+    "maximum_concentration_difference": 0.0,
+    "maximum_flux_moment_difference": 0.0,
+    "independent_audit": {
+      "maximum_cell_error": 6.280096648047575e-16,
+      "summed_cell_errors": 1.4846713328620268e-14,
+      "global_budget_error": 2.220446049250313e-16,
+      "closed_flux_max": 0.0,
+      "outlet_moment_error": 1.0114771147743323e-17,
+      "outlet_backflow_fraction": 0.0,
+      "closed_wind_leakage": 6.2794238321034115e-15,
+      "export_preserved_exactly": true,
+      "passed": true
+    },
+    "diagnostics": {
+      "iterations": 4,
+      "relative_kkt_residual": 2.2767775404037214e-13,
+      "relative_balance_residual": 1.0870342512168295e-14,
+      "bound_violation": 0.0,
+      "active_lower": 86,
+      "active_upper": 0,
+      "algebraic_converged": true,
+      "constraint_residual_normalization": "rhs L2; max(1,row throughput L2) for homogeneous reduced rhs",
+      "formulation": "bounded_mixed_cg1_bdm1",
+      "cells": 8832,
+      "concentration_dofs": 1989,
+      "flux_dofs": 55872,
+      "concentration_min": 0.0,
+      "concentration_max": 1.7816498826020108,
+      "source_total": 1.0000000000001803,
+      "source_quadrature_error": 9.644024161414063e-10,
+      "source_quadrature_relative_error": 9.644024161414092e-10,
+      "maximum_cell_balance_error": 6.286059763098173e-16,
+      "sum_absolute_cell_balance_errors": 1.525638683477308e-14,
+      "geometric_divergence_balance_error": 6.280277348754315e-16,
+      "flux_by_boundary": {
+        "concentration": 0.011352625955964432,
+        "closed": 0.0,
+        "outflow": 0.9886473740442164
+      },
+      "global_budget_error": 6.661338147750939e-16,
+      "closed_wall_normal_flux_max": 0.0,
+      "maximum_outlet_moment_residual": 3.686287386450715e-18,
+      "diffusivity_min": 0.010623315748736789,
+      "diffusivity_max": 0.8228972983512561,
+      "objective_quadrature_degree": 10,
+      "source_quadrature_degree": 10,
+      "source_audit_quadrature_degree": 18,
+      "boundary_conditions": [
+        {
+          "kind": "concentration",
+          "tags": [],
+          "facets": 128
+        },
+        {
+          "kind": "outflow",
+          "tags": [],
+          "facets": 128
+        },
+        {
+          "kind": "closed",
+          "tags": [],
+          "facets": 1664
+        }
+      ],
+      "parameters": {
+        "diffusivity": 0.01,
+        "lower_bound": 0.0,
+        "upper_bound": null,
+        "quadrature_degree": 10,
+        "source_quadrature_degree": null,
+        "max_iterations": 100
+      },
+      "checks": {
+        "bounds": true,
+        "kkt": true,
+        "constraints": true,
+        "source": true,
+        "local_conservation": true,
+        "global_conservation": true,
+        "geometric_divergence": true,
+        "closed_walls": true,
+        "outlet_moments": true
+      },
+      "passed": true,
+      "provenance": {
+        "reference": "https://arxiv.org/abs/1506.06099v2",
+        "formulation": "weighted primitive Type-2 CG1/BDM1 adaptation; not stabilized section4.3",
+        "dolfinx": "0.11.0",
+        "scipy": "1.18.1",
+        "numpy": "2.5.5",
+        "petsc": [
+          3,
+          25,
+          6
+        ],
+        "scalar": "float64",
+        "mpi_ranks": 1,
+        "numerical_source_sha256": {
+          "_bounded_assembly.py": "d37b1f7a2c8ee04fac76cb6df4aac4b2dd1b8c1f4ea325e1d55d8ede19b970c7",
+          "_bounded_kernel.py": "b518670fba98450c090fc28a9bd7bdc68b52457e07cc173910b32d247c9ab41c",
+          "_bounded_qp.py": "bf15f55e618b54ddc1eb9a2433774d719b2cd531997aaced5f2ca2a6af1d150c",
+          "_bounded_coefficients.py": "343000957a0451351fe0374b17bb513e444dc636b860bffa3b71d85f4dab04b3",
+          "parameters.py": "74093f137fd8008c00d38c7ccd8626d3468ebc18e72cd5fe125f645451ae8cf3",
+          "boundaries.py": "b52e1f925ab057640bcbecd6fe9180d476903d052482023e8fcd54571fa635d4",
+          "bounded_solver.py": "f3a1860d2be8608a6c3c031ec6831083eafa161eff6c377bacbba3246841ab77"
+        },
+        "mesh_coordinates_sha256": "c9b91bee643e11c9082ee062e3b5d1e3db4bf64aeac5886537dfb8e920891f27",
+        "cell_connectivity_sha256": "c21534f1fed8dab5a5a02d08a1b1a96ecd84c558b649797f371698c5b97a456c",
+        "wind_samples_sha256": "8a99255d3c8b76a4d9b389e54b5627e3414deb8f0641e3308f0e702a7f6bd551",
+        "diffusivity_samples_sha256": "f4e2a93ffd004fca0c36dac74a61b5a5fc5a1e872f1d653f1c1506abd516549f",
+        "source_cell_integrals_sha256": "f51cba20318a813719d77f322e237c4b817acd0adb9d183f62688e8e1150ca6f",
+        "objective_csr_sha256": {
+          "indptr": "ecefdd44358721a50ef34857604ee45fdfbf373d9e7d5c6655b56fc76ecfd9c2",
+          "indices": "ae87cbb296c1b17ac58e120a51acf43d5fb93e5adb25d22c3185ea4dfe5ccc43",
+          "data": "cf3a1a56de5a9b4714f2297c3d4fbfc93cdc5177cf154dd203107b0436500c95"
+        },
+        "constraint_csr_sha256": {
+          "indptr": "64eba0635cd7d877f75fd44db3463f07d3d21450ff093eb14ca4c7a969db9426",
+          "indices": "65828fec7276712769c4d1e73f3b42535a26a15abef79ac7d2d2c5a167e1bfb0",
+          "data": "ebacc2cc97cc321b5ab8bbfe80f76ea9e8e03d3bea9c565cb90a32bfd4945850"
+        },
+        "objective_linear_sha256": "4e6f4c2054e0468adcac598db795816637f9e19aa63ca9da758b4efca144f066",
+        "fixed_ids_sha256": "fe9431cbc982b991846475852b5922678af110b8a7da1c411cf7359adaf89132",
+        "fixed_values_sha256": "dd20415b20e2c10364a4f337ad876b0e5d5bba68bd18b4b6516d7fcecd78ef52",
+        "boundary_assignment_sha256": "c0aed99ca7a864ae1cd3dca51e8a18f0d4748a2ac931fffbdc1adf21ccbf5377"
+      }
+    },
+    "baseline_sha256": {
+      "accepted-wind.npz": "50dc96723fa1c2c97cc1570228c560ab87c11b24930e4872603321b4ec259323",
+      "mixed-state.npz": "8a0c82b448c5f47830d81d98f6e33631ce28700f2232048aa0864ab89d221dd4"
+    },
+    "github_pushed": false,
+    "runtime": "serial real Float64 DOLFINx0.11"
+  },
+  "wheel_smoke": {
+    "passed": true,
+    "installed_module": "/scratch/sahakyan/advection-diffusion-20261126/output/verification/bounded-backend/wheel-site/dtcc_sim/advection_diffusion/bounded_solver.py",
+    "maximum_affine_error": 7.771561172376096e-16,
+    "verification_imports_blocked": true,
+    "diagnostics": {
+      "iterations": 1,
+      "relative_kkt_residual": 1.609620579212289e-15,
+      "relative_balance_residual": 3.7546886758834464e-17,
+      "bound_violation": 0.0,
+      "active_lower": 0,
+      "active_upper": 0,
+      "algebraic_converged": true,
+      "constraint_residual_normalization": "rhs L2; max(1,row throughput L2) for homogeneous reduced rhs",
+      "formulation": "bounded_mixed_cg1_bdm1",
+      "cells": 48,
+      "concentration_dofs": 27,
+      "flux_dofs": 360,
+      "concentration_min": 1.0,
+      "concentration_max": 2.0,
+      "source_total": 0.0,
+      "source_quadrature_error": 0.0,
+      "source_quadrature_relative_error": 0.0,
+      "maximum_cell_balance_error": 1.1164670255081923e-17,
+      "sum_absolute_cell_balance_errors": 1.877255538528329e-16,
+      "geometric_divergence_balance_error": 1.040834085586084e-17,
+      "flux_by_boundary": {
+        "concentration": -7.656608897487203e-17,
+        "closed": 0.0,
+        "outflow": 0.0
+      },
+      "global_budget_error": 7.656608897487203e-17,
+      "closed_wall_normal_flux_max": 0.0,
+      "maximum_outlet_moment_residual": 0.0,
+      "diffusivity_min": 0.2,
+      "diffusivity_max": 0.2,
+      "objective_quadrature_degree": 10,
+      "source_quadrature_degree": 10,
+      "source_audit_quadrature_degree": 18,
+      "boundary_conditions": [
+        {
+          "kind": "concentration",
+          "tags": [],
+          "facets": 48
+        }
+      ],
+      "parameters": {
+        "diffusivity": 0.01,
+        "lower_bound": 0.0,
+        "upper_bound": null,
+        "quadrature_degree": 10,
+        "source_quadrature_degree": null,
+        "max_iterations": 100
+      },
+      "checks": {
+        "bounds": true,
+        "kkt": true,
+        "constraints": true,
+        "source": true,
+        "local_conservation": true,
+        "global_conservation": true,
+        "geometric_divergence": true,
+        "closed_walls": true,
+        "outlet_moments": true
+      },
+      "passed": true,
+      "provenance": {
+        "reference": "https://arxiv.org/abs/1506.06099v2",
+        "formulation": "weighted primitive Type-2 CG1/BDM1 adaptation; not stabilized section4.3",
+        "dolfinx": "0.11.0",
+        "scipy": "1.18.1",
+        "numpy": "2.5.5",
+        "petsc": [
+          3,
+          25,
+          6
+        ],
+        "scalar": "float64",
+        "mpi_ranks": 1,
+        "numerical_source_sha256": {
+          "_bounded_assembly.py": "d37b1f7a2c8ee04fac76cb6df4aac4b2dd1b8c1f4ea325e1d55d8ede19b970c7",
+          "_bounded_kernel.py": "b518670fba98450c090fc28a9bd7bdc68b52457e07cc173910b32d247c9ab41c",
+          "_bounded_qp.py": "bf15f55e618b54ddc1eb9a2433774d719b2cd531997aaced5f2ca2a6af1d150c",
+          "_bounded_coefficients.py": "343000957a0451351fe0374b17bb513e444dc636b860bffa3b71d85f4dab04b3",
+          "parameters.py": "74093f137fd8008c00d38c7ccd8626d3468ebc18e72cd5fe125f645451ae8cf3",
+          "boundaries.py": "b52e1f925ab057640bcbecd6fe9180d476903d052482023e8fcd54571fa635d4",
+          "bounded_solver.py": "f3a1860d2be8608a6c3c031ec6831083eafa161eff6c377bacbba3246841ab77"
+        },
+        "mesh_coordinates_sha256": "a7209f2d7f466ba3893c062cbe38070015c42ee78396ac67b3886dad6922c9a6",
+        "cell_connectivity_sha256": "37728c6743fcd4af0b22c3870fe9cf50f9cd06fe2421d04fb5f999f1c1aed87f",
+        "wind_samples_sha256": "ff2dabb2f33bf8b6d4de5eebee0a7a0940f5b0f57833313896c6d147255f5fbf",
+        "diffusivity_samples_sha256": "99908a4788dcd1c91427ec3e9da8499111cfed429548d5b6c304173e2026c099",
+        "source_cell_integrals_sha256": "a1a4f5721c1c4610af7f71078f3a68c330536d679803b0e0507ee8dc10c5dfca",
+        "objective_csr_sha256": {
+          "indptr": "582a6642ed1af993ba97d74fbb77230e384036f0c58988b2fb782c1594dc6df2",
+          "indices": "0c4519838d939dec7988969245a150555b78e7a1fc2eca3c8135b23ea67ce316",
+          "data": "3190fe25698446ae719d09b111f5f4499d8afcba7b75118b2ccf59061674c0c7"
+        },
+        "constraint_csr_sha256": {
+          "indptr": "c3e38429c75eb9869eed9d96fe36dbf87334db12442b74c87df5efde00d6466f",
+          "indices": "6cebfdd5aea413f823c6e2a5c12c2fad012681df1cfc126ff86e3d2d4b8c3709",
+          "data": "92b393e1a0aedc846b13a1ed696dc2a5e6ea7460d8b1f3e1c9e140d0f6c920cb"
+        },
+        "objective_linear_sha256": "9077a7b633be5045840169c6b10fbec400fe3dcb1ffe071fc12c7a5a915fa592",
+        "fixed_ids_sha256": "74512d053831fa4c5c24dcbcbe19c2596ce7ee654518c9aa9e22fb06f80d25ad",
+        "fixed_values_sha256": "745b758ffc5c0af4047279282b7c1721e903c776c740f519b8132604ea454ab3",
+        "boundary_assignment_sha256": "1b6549bb43b631d7fb0296c8fb8f6e21a3c132663f4a494072402018b976883b"
+      }
+    }
+  },
+  "mpi_guard": {
+    "ranks": 2,
+    "early_rejection_passed": true,
+    "numerical_solve_started": false
+  },
+  "doc_example_passed": true,
+  "extracted_kernels_ast_sha256": {
+    "rule": "19ed9e21b4073ea9252922df1fd83b303b611b47d1d074d6e7ce51f89130c670",
+    "samples": "b585c2b97ee16d2740d5a058791633569676a29783be3e80b0c96372fb231347",
+    "geometry": "3b34644579239d21ca989a014a2edd1fc48298bbffb9c3b9e43b11a5c6d6f86b",
+    "mumps_solve": "8148033f11791ec2ebdaf18cabe927484a52c15183263457f07881b5cb9014a6"
+  },
+  "qp_change": "Only homogeneous equality residual normalization; rhs=0 uses max(1,row-throughput norm), with strict independent absolute cell/global checks retained",
+  "existing_primal_solver_source_unchanged": true,
+  "no_library_verification_imports": true,
+  "standalone_wheel_numerics_verified": true,
+  "native_core_adapter_implemented": false,
+  "mpi_solving_supported": false,
+  "github_pushed": false,
+  "sha256": {
+    "docs/bounded-advection-diffusion.md": "3722b2a3252db536afe9603beda126de0aa19969b3554c98cab4a8c40593e4e1",
+    "docs/solvers.md": "512b057f73edfd2b8db11b672622ea0d912661617398a6a7b07f0a31a3069c75",
+    "dtcc_sim/advection_diffusion/__init__.py": "8cd25c125f6081c39a4188a2c66e17f3343f43182d8e59b401472f0efc47fb3b",
+    "dtcc_sim/advection_diffusion/_bounded_assembly.py": "d37b1f7a2c8ee04fac76cb6df4aac4b2dd1b8c1f4ea325e1d55d8ede19b970c7",
+    "dtcc_sim/advection_diffusion/_bounded_coefficients.py": "343000957a0451351fe0374b17bb513e444dc636b860bffa3b71d85f4dab04b3",
+    "dtcc_sim/advection_diffusion/_bounded_kernel.py": "b518670fba98450c090fc28a9bd7bdc68b52457e07cc173910b32d247c9ab41c",
+    "dtcc_sim/advection_diffusion/_bounded_qp.py": "bf15f55e618b54ddc1eb9a2433774d719b2cd531997aaced5f2ca2a6af1d150c",
+    "dtcc_sim/advection_diffusion/boundaries.py": "b52e1f925ab057640bcbecd6fe9180d476903d052482023e8fcd54571fa635d4",
+    "dtcc_sim/advection_diffusion/bounded_solver.py": "f3a1860d2be8608a6c3c031ec6831083eafa161eff6c377bacbba3246841ab77",
+    "dtcc_sim/advection_diffusion/parameters.py": "74093f137fd8008c00d38c7ccd8626d3468ebc18e72cd5fe125f645451ae8cf3",
+    "dtcc_sim/advection_diffusion/solver.py": "2c7668f5efb7a9138705709358ca7afd731d9aa55a46e71b77917937f4c2b8fb",
+    "output/verification/advection-diffusion-constrained-refinement/n4/accepted-wind.npz": "50dc96723fa1c2c97cc1570228c560ab87c11b24930e4872603321b4ec259323",
+    "output/verification/advection-diffusion-constrained-refinement/n4/mixed-state.npz": "8a0c82b448c5f47830d81d98f6e33631ce28700f2232048aa0864ab89d221dd4",
+    "output/verification/bounded-backend/build/.gitignore": "684888c0ebb17f374298b65ee2807526c066094c701bcc7ebbe1c1095f494fc1",
+    "output/verification/bounded-backend/build/dtcc_sim-0.1.0-py3-none-any.whl": "c06e849ac701f4c73f80de527c326516f05d053397c4809dbbee6a80ba1f595b",
+    "output/verification/bounded-backend/build/dtcc_sim-0.1.0.tar.gz": "993010714871528fc084392ae9ee188bb0d93c3f97394cc5fe92f45f4bc8d268",
+    "output/verification/bounded-backend/library-n4/concentration.h5": "c0202c45690e1c39429631da77c85d0fd26502952f7bf07c3be0fbd6a46cd90d",
+    "output/verification/bounded-backend/library-n4/concentration.xdmf": "8adcfa1f4f694e0c8253d295e9d098c8eb1525dd36e61a6ba449525805b7f603",
+    "output/verification/bounded-backend/library-n4/diagnostics.json": "a50da52a8484e50450c2e63016300f8eb753b35cfb9ae754938e5d187a655f4d",
+    "output/verification/bounded-backend/library-n4/independent-audit.json": "4724529fa305a095ed8ecce0a34e07070dd1b299817767ad7d45d8f41b5d804e",
+    "output/verification/bounded-backend/library-n4/mixed-state.npz": "4393d34ee102efdb94d37343b9db409c426f1d8aa19311cb0d224fb1456efc93",
+    "output/verification/bounded-backend/mpi-guard.json": "ff5183d432ccdeecb58727629abec58c5ae0dc8990fa3933af337216c6fc5250",
+    "output/verification/bounded-backend/summary.json": "e5852a97c763f7eb307a7367e440c7707e7f92b58ccf2c562dd69b9442377afa",
+    "output/verification/bounded-backend/wheel-smoke.json": "33003130ef03660307b03d03bd2dc02644bc6303c6013db496057e9774e24552",
+    "output/verification/bounded-backend/wind/city.coordinates.json": "daa15ae205713c2d7d9eb2d1cbeb23419831b8c484b5d7109296a5cb719cb37b",
+    "output/verification/bounded-backend/wind/city.vtu": "93eda96e96852cb83a8d9dd7a8498cec5264e311a8b65ad1467fb54a44ca75e0",
+    "output/verification/bounded-backend/wind/solution.coordinates.json": "daa15ae205713c2d7d9eb2d1cbeb23419831b8c484b5d7109296a5cb719cb37b",
+    "output/verification/bounded-backend/wind/solution_pressure.h5": "1b5bb91758685c6bc6cd55e105f64c0401a26b740a10d90ad4506cc111afb6ac",
+    "output/verification/bounded-backend/wind/solution_pressure.xdmf": "28accbeb93cd097079ba484afe72f7eaef5ce29b07c4b1ec063a0f7628aae9ef",
+    "output/verification/bounded-backend/wind/solution_velocity.h5": "a290e8abf867cc95386ccc80c5fd8aa23ad0ab694f9015f604314a1f00dfea08",
+    "output/verification/bounded-backend/wind/solution_velocity.xdmf": "ffbbf339d31ed30c9e98e69252150809bdc9a77d4f7c3d93f1a1fd3b845e97d5",
+    "output/verification/bounded-backend/wind/timings.json": "3d29b1de7148a3af59a58a493664c60d9cff19f3ecbb04c967c9d259699e7c30",
+    "pyproject.toml": "627e39f581ce1da9bd0f40f0abd63cac6e1653bdda459ebd6210e16f911dc05a",
+    "tests/test_bounded_advection_diffusion.py": "68514f9d51f30d3d363da9902bf6f5b10609779cb3da1bf3657fa14a3de6f266",
+    "tests/test_bounded_transport_imports.py": "977feefa90b171b522b68265040213b11c2aa8448c3593e45fd3e5f7d736b6bc",
+    "tools/verification/advection_diffusion_bounded_backend.py": "917cd7393bda54dbf9afed20f69ee5abab72e3e7650ebc3e310e0ce568d34f86",
+    "tools/verification/advection_diffusion_constrained.py": "3aef5e6143eb70f39f47539ea08410a7760de656565b68bda2f57650aa652074",
+    "tools/verification/advection_diffusion_constrained_building.py": "2182ca970983b5330c70aa9a1dda1345ce546abd1f645f8ca3107b10f4b2d4c8",
+    "uv.lock": "6b5ad8910e073cbce2f78fe7f68b9217da060f04c1c4ef513ccc2f67b37cc51d"
+  },
+  "archive": "/scratch/sahakyan/advection-diffusion-bounded-backend-evidence-20261128.tar.gz"
+}

@@ -1,0 +1,51 @@
+name: Air-quality transport runtime
+
+on:
+  push:
+    branches: [develop, main]
+    paths: ['dtcc_sim/**', 'tests/**', 'fenicsx-env.yml', 'pyproject.toml', '.github/workflows/air-quality-runtime.yml']
+  pull_request:
+    paths: ['dtcc_sim/**', 'tests/**', 'fenicsx-env.yml', 'pyproject.toml', '.github/workflows/air-quality-runtime.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  real-transport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      UCX_TLS: self,sm,tcp
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create the supported real runtime
+        run: |
+          "$CONDA/bin/conda" env create --prefix "$RUNNER_TEMP/air-quality-env" --file fenicsx-env.yml
+          "$CONDA/bin/conda" run --no-capture-output -p "$RUNNER_TEMP/air-quality-env" \
+            uv pip install --python "$RUNNER_TEMP/air-quality-env/bin/python" -e ".[test,advection-diffusion]"
+      - name: Require compatible DOLFINx and MUMPS
+        run: |
+          "$CONDA/bin/conda" run --no-capture-output -p "$RUNNER_TEMP/air-quality-env" \
+            python -c \
+            'from dtcc_sim.advection_diffusion._computed_wind import validate_runtime; validate_runtime()'
+      - name: Run real transport and public API regressions
+        run: |
+          "$CONDA/bin/conda" run --no-capture-output -p "$RUNNER_TEMP/air-quality-env" \
+            python -m pytest -q \
+            --junitxml=air-quality-tests.xml \
+            tests/test_bounded_advection_diffusion.py::test_rotated_translated_affine_solution_with_variable_diffusion \
+            tests/test_bounded_open_boundary.py tests/test_emissions.py tests/test_air_quality_review.py
+      - name: Preserve numerical test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: air-quality-numerical-tests
+          path: air-quality-tests.xml
+          retention-days: 7
+          if-no-files-found: ignore

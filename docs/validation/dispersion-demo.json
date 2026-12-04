@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-01",
+  "demo": "demos/dataset_urban_dispersion.py",
+  "status": "passed",
+  "offline": true,
+  "arguments_required": false,
+  "runtime": "serial real Float64 DOLFINx 0.11, PETSc MUMPS, Core 530fc78c3344b17f061f7441e63e9bec20b5e6cf",
+  "mesh_cells": 8832,
+  "domain_m": [
+    6,
+    2,
+    2
+  ],
+  "source_center_m": [
+    1,
+    1,
+    0.5
+  ],
+  "source_sigma_m": 0.5,
+  "source_peak_kg_m3_s": 1e-06,
+  "physical_status": "idealized box and assumed Gaussian release; viscous low-Reynolds-number demonstration, not calibrated city meteorology",
+  "wind_accepted": true,
+  "wind_dimensionless_divergence": 0.07495119942127354,
+  "wind_divergence_tolerance": 0.1,
+  "transport_accepted": true,
+  "transport_checks": {
+    "bounds": true,
+    "kkt": true,
+    "constraints": true,
+    "source": true,
+    "local_conservation": true,
+    "global_conservation": true,
+    "geometric_divergence": true,
+    "closed_walls": true,
+    "outlet_moments": true,
+    "open_boundary_quadrature": true
+  },
+  "full_same_mesh_P2_wind": true,
+  "pilot_elapsed_s": 88.10191044956446,
+  "hardware_dependent_timing": true,
+  "real_demo_test": {
+    "repetitions": 2,
+    "passed": true,
+    "plot_called_with_real_result": true,
+    "unrelated_files_preserved": true,
+    "package_reload_identical": true,
+    "preview_without_numerical_runtime": true
+  },
+  "slice_checks": {
+    "independent_geometry_and_affine_cases": 11,
+    "passed": true,
+    "triangle_means_exact_for_CG1": true,
+    "building_cut_area_m2": 11.0,
+    "saved_vtu_triangles": 352,
+    "tangent_only_components_excluded_from_extent": true,
+    "final_slice_geometry_and_values_identical_to_executed_demo": true
+  },
+  "catalog_and_import_checks": {
+    "passed": true,
+    "total_fast_selection_including_slice_cases": 33
+  },
+  "numerical_solver_or_tolerances_changed": false,
+  "coarse_trial": {
+    "accepted": false,
+    "dimensionless_divergence": 0.1968604860139227,
+    "limit": 0.1,
+    "outcome": "Rejected by unchanged wind quality criterion; retained established finer bluff-body mesh"
+  },
+  "sources": {
+    "numerical": "https://arxiv.org/abs/1506.06099v2",
+    "geometry": "existing public bluff_body_mesh; synthetic obstruction",
+    "emissions": "assumed test peak; no inventory"
+  },
+  "screenshot": "demos/images/dispersion.png",
+  "screenshot_sha256": "b8a683461698fb9d0dfa9ef7e5ecab58756fc23b62b7e64c9ed79bd8180907f7",
+  "source_sha256": {
+    "demos/dataset_urban_dispersion.py": "3bcc72f6ab42aeb89f73edebc988bccd17574417f6dc1a3b8f2d3a8ce82d8c34",
+    "dtcc_sim/advection_diffusion/visualization.py": "4eef46c3341c810638ab5a319cb251fe738d34a89776a2fd8fdc2f4fd1612605",
+    "tests/test_dispersion_demo.py": "dd52be78d9fc1b373ad5543b5efd1ddb069422fa423acbf2da518dd49c60f955",
+    "tests/test_dispersion_visualization.py": "68220e7a61a61e5bad89ab02861d3c415ae8ec722f0f997001dc2e91786a9e0d"
+  },
+  "raw_logs": [
+    "/scratch/sahakyan/dispersion-demo-pilot-20261201.log",
+    "/scratch/sahakyan/dispersion-demo-pilot-fine-20261201.log",
+    "/scratch/sahakyan/dispersion-demo-tests-20261201.log",
+    "/scratch/sahakyan/dispersion-demo-final-geometry-20261201.log"
+  ]
+}

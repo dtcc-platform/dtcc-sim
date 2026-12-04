@@ -1,0 +1,207 @@
+{
+  "date": "2026-11-26",
+  "purpose": "Building-conforming low-Reynolds-number computed-wind/transport coupling",
+  "base_commit": "1fd9ad045d55b2f13c511e15c21d770a2d84f24a",
+  "runtime": {
+    "dolfinx": "0.11.0",
+    "petsc": [
+      3,
+      25,
+      6
+    ],
+    "mpi_ranks": 1
+  },
+  "core_direct_url": {
+    "url": "https://github.com/dtcc-platform/dtcc-core.git",
+    "vcs_info": {
+      "vcs": "git",
+      "commit_id": "350a2faefdc2977588d67156a6a86062333fa2a5",
+      "requested_revision": "350a2faefdc2977588d67156a6a86062333fa2a5"
+    }
+  },
+  "checks": {
+    "conforming_geometry": true,
+    "full_quadratic_wind": true,
+    "wind_accepted": true,
+    "wind_deflects": true,
+    "source_normalized": true,
+    "no_solid_advection": true,
+    "no_outlet_backflow": true,
+    "flux_refinement": true,
+    "finest_flux": true
+  },
+  "cases": [
+    {
+      "n": 4,
+      "fluid_volume": 23.00000000002966,
+      "building_surface_area": 4.999999999999961,
+      "cells": 8832,
+      "velocity_degree": 2,
+      "wind_stop_reason": "converged",
+      "wind_convergence": {
+        "residual_norm": 3.4510912871204774e-15,
+        "initial_residual_norm": 0.05910850822168817,
+        "residual_normalization": 1.0,
+        "residual_limit": 1e-08,
+        "pressure_compatibility_residual": 0.0,
+        "divergence_rms": 0.11269659733612573,
+        "dimensionless_divergence": 0.060010751335849294,
+        "divergence_tolerance": 0.1,
+        "net_boundary_flux": -3.263188330659972e-14,
+        "absolute_boundary_flux": 5.333333333333307,
+        "flux_imbalance": 6.118478119987477e-15,
+        "flux_imbalance_tolerance": 0.0001,
+        "wall_normal_velocity_rms": 0.0,
+        "slip_normal_velocity_rms": 0.0,
+        "inflow_flux": 2.6666666666666683,
+        "ground_leakage_flux": 0.0,
+        "ground_normal_velocity_rms": 0.0,
+        "ground_leakage_fraction": 0.0,
+        "ground_facet_flux": 0.0,
+        "ground_leakage_tolerance": 0.02,
+        "building_leakage_flux": 0.0,
+        "building_normal_velocity_rms": 0.0,
+        "building_leakage_fraction": 0.0,
+        "building_facet_flux": 0.0,
+        "building_leakage_tolerance": 0.02,
+        "finite_fields": true
+      },
+      "transverse_wind_l2": 0.3869659978164157,
+      "emission_rate": 1.0000000000001141,
+      "boundary_condition_flux_estimate": 1.0005358554073773,
+      "relative_flux_defect": 0.000535855407263136,
+      "raw_all_boundary_gradient_flux": 1.1576785452215292,
+      "raw_all_boundary_relative_defect": 0.15767854522139713,
+      "solid_advective_leakage": 0.0,
+      "building_raw_gradient_diffusive_flux": -0.020672640549858637,
+      "inflow_volume_flux": 2.666666666666658,
+      "outlet_backflow_fraction": 0.0,
+      "molecular_viscosity": 0.5,
+      "eddy_viscosity": 0.03,
+      "molecular_diffusivity": 0.01,
+      "turbulent_schmidt": 0.7,
+      "transport": {
+        "stabilization": "supg",
+        "diffusivity": 0.05285714285714286,
+        "ksp_reason": 4,
+        "absolute_algebraic_residual": 1.2899087512597153e-15,
+        "relative_algebraic_residual": 7.725507097094745e-15,
+        "concentration_min": -0.0032748200360485425,
+        "concentration_max": 3.6464000405903763,
+        "finite": true,
+        "dolfinx": "0.11.0",
+        "petsc": [
+          3,
+          25,
+          6
+        ],
+        "scalar_type": "float64"
+      }
+    },
+    {
+      "n": 6,
+      "fluid_volume": 23.00000000019192,
+      "building_surface_area": 5.000000000000243,
+      "cells": 29808,
+      "velocity_degree": 2,
+      "wind_stop_reason": "converged",
+      "wind_convergence": {
+        "residual_norm": 3.749281917526103e-15,
+        "initial_residual_norm": 0.033051436786949676,
+        "residual_normalization": 1.0,
+        "residual_limit": 1e-08,
+        "pressure_compatibility_residual": 0.0,
+        "divergence_rms": 0.09017418623212523,
+        "dimensionless_divergence": 0.03200323869542048,
+        "divergence_tolerance": 0.1,
+        "net_boundary_flux": -4.43239195346834e-14,
+        "absolute_boundary_flux": 5.333333333333293,
+        "flux_imbalance": 8.3107349127532e-15,
+        "flux_imbalance_tolerance": 0.0001,
+        "wall_normal_velocity_rms": 0.0,
+        "slip_normal_velocity_rms": 0.0,
+        "inflow_flux": 2.666666666666665,
+        "ground_leakage_flux": 0.0,
+        "ground_normal_velocity_rms": 0.0,
+        "ground_leakage_fraction": 0.0,
+        "ground_facet_flux": 0.0,
+        "ground_leakage_tolerance": 0.02,
+        "building_leakage_flux": 0.0,
+        "building_normal_velocity_rms": 0.0,
+        "building_leakage_fraction": 0.0,
+        "building_facet_flux": 0.0,
+        "building_leakage_tolerance": 0.02,
+        "finite_fields": true
+      },
+      "transverse_wind_l2": 0.3872110779527863,
+      "emission_rate": 1.0000000000003022,
+      "boundary_condition_flux_estimate": 1.0001779207154484,
+      "relative_flux_defect": 0.00017792071514616432,
+      "raw_all_boundary_gradient_flux": 1.1151005582290132,
+      "raw_all_boundary_relative_defect": 0.11510055822867624,
+      "solid_advective_leakage": 0.0,
+      "building_raw_gradient_diffusive_flux": -0.010145820942380876,
+      "inflow_volume_flux": 2.666666666666682,
+      "outlet_backflow_fraction": 0.0,
+      "molecular_viscosity": 0.5,
+      "eddy_viscosity": 0.03,
+      "molecular_diffusivity": 0.01,
+      "turbulent_schmidt": 0.7,
+      "transport": {
+        "stabilization": "supg",
+        "diffusivity": 0.05285714285714286,
+        "ksp_reason": 4,
+        "absolute_algebraic_residual": 1.5705536946592379e-15,
+        "relative_algebraic_residual": 1.6016536471463247e-14,
+        "concentration_min": 0.0,
+        "concentration_max": 3.6644019222096667,
+        "finite": true,
+        "dolfinx": "0.11.0",
+        "petsc": [
+          3,
+          25,
+          6
+        ],
+        "scalar_type": "float64"
+      }
+    }
+  ],
+  "rejected_coarse_case": {
+    "n": 2,
+    "dimensionless_divergence": 0.17500280917272934,
+    "limit": 0.1,
+    "action": "Refined mesh; preserved all flow acceptance limits",
+    "log": ".agent/work/obstacle/rejected-n2.log"
+  },
+  "tests": {
+    "serial_passed": 16,
+    "mpi_ranks": 2,
+    "building_tests_passed_per_rank": 4
+  },
+  "source_sha256": {
+    "tools/verification/advection_diffusion_obstacle.py": "3546164e98078d245ad1148a26372293736a23851cfdd9772c7e8dd2ff3f93d5",
+    "tests/test_advection_diffusion_obstacle.py": "60a5420acb4a1dd2dc7b5148573655df31aae35bff52c0e47671545b04179f9b",
+    "dtcc_sim/advection_diffusion/solver.py": "f15601e61cdcda71ce078b1319cc219f9b02d23bd579c3e97dfdc16ee356ddda",
+    "dtcc_sim/advection_diffusion/parameters.py": "db9fa6414e362435e7863644891aedf14cad5c1b10a3be594377558f1e8c2954",
+    "dtcc_sim/_flow/solver.py": "dc203d49653eba17a64d146867606d7046074b3f3ca2a9f2243275719a52c732",
+    "dtcc_sim/_flow/parameters.py": "8f88d375881421a7a4b7620feea929c2ee932d347180ba7401fc9305e6b21085",
+    "docs/advection-diffusion-obstacle.md": "ac0f6ce8a22790558be5c39eee7e0f445cff45de4975f982302a1f6f14160350",
+    "docs/advection-diffusion.md": "3f7ed8bfd6b1224f59b4f52d0a6b1b216ed5095dd128f34094715aaeb8393f35",
+    "tools/verification/README.md": "cb500ce1bc4093331045f66859ca848b57f4b3e7a71c1e7b487df548f3bbcc4c"
+  },
+  "evidence_sha256": {
+    "output/verification/advection-diffusion-obstacle/summary.json": "c9015147cdad82b193da92e990daade57e6c3a3b34a3304ff1f7863d06c554ca",
+    ".agent/work/obstacle/tests.xml": "cd56a42c98a49a88a35f9f4369d4ebc60b4f8419269237c0be65942f36e314eb",
+    ".agent/work/obstacle/mpi-tests.log": "74a5e55d1c76dcc9330300fe0da39b2f64d0152b07953904343ce30397c56a7b",
+    ".agent/work/obstacle/rejected-n2.log": "8a8c15dc1351a6954f08bd261f9cf3e9ebdf6ae4d3172f1548441a7297c002a9"
+  },
+  "evidence_directory": "/scratch/sahakyan/advection-diffusion-20261126/output/verification/advection-diffusion-obstacle",
+  "archive": "/scratch/sahakyan/advection-diffusion-obstacle-evidence-20261126.tar.gz",
+  "limitations": [
+    "Controlled constant-viscosity low-Reynolds-number flow, not calibrated urban turbulence.",
+    "Two accepted meshes check sensitivity, not an independent convergence order.",
+    "SUPG is not positivity preserving; coarse negative concentrations are retained.",
+    "Raw P1 boundary-gradient flux remains inaccurate; no exact flux reconstruction.",
+    "Spatially varying eddy viscosity, native Core/dataset API and observed-data validation remain."
+  ]
+}

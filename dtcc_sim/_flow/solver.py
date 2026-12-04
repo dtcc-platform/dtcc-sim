@@ -989,6 +989,19 @@ class _MixedFlowSystem:
             self.nu_t = (1 - self.stage) * equilibrium + self.stage * length**2 * shear
         self.nu = params.nu + self.nu_t
 
+    def accepted_eddy_viscosity(self, velocity):
+        """Retain the accepted closure without mutable mixed-solver state."""
+        if self.params.turbulence_model == "constant":
+            return Constant(self.mesh, PETSc.ScalarType(self.params.nu_t))
+        frozen_velocity = velocity.copy()
+        frozen_velocity.name = "closure_velocity"
+        coefficient = ufl.replace(self.nu_t, {
+            self.u: frozen_velocity, self.stage: ufl.as_ufl(1.),
+        })
+        if self.w in ufl.algorithms.extract_coefficients(coefficient):
+            raise RuntimeError("Accepted closure still depends on the mixed solver state")
+        return coefficient
+
     def stress(self, u):
         """Viscous stress: gradient form for constant viscosity, symmetric otherwise."""
         if self.symmetric:
@@ -1254,6 +1267,7 @@ class _FlowSolver:
         self.num_buildings: int = 0
         self.category_markers: Optional[dolfinx.mesh.MeshTags] = None
         self.diagnostics: Dict[str, Any] = {}
+        self.eddy_viscosity = None
 
     def _validate_parameters(self):
         if not isinstance(self.params, self.parameter_type):
@@ -1624,6 +1638,7 @@ class _FlowSolver:
     @timed_run
     def simulate(self, *, output_path: Optional[str] = None) -> Any:
         """Solve stationary incompressible flow and export only accepted fields."""
+        self.eddy_viscosity = None
         self._validate_parameters()
         self._validate_runtime()
         output_path = _solution_path(
@@ -1831,6 +1846,7 @@ class _FlowSolver:
             })
             if not accepted:
                 raise RuntimeError(f"Stationary flow quality checks failed: {convergence}")
+            self.eddy_viscosity = system.accepted_eddy_viscosity(u)
             info(f"Stationary flow converged: residual={residual:.6e} dimensionless_divergence={dimensionless_divergence:.6e} flux_imbalance={flux_imbalance:.6e} elapsed={timings['total_s']:.3f}s")
         except Exception as exc:
             snes = system.problem.solver if system.problem else None
