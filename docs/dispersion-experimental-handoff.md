@@ -110,5 +110,7 @@ study archives remain separately identified by path and hash. Check the
 external artifact manifest for archive completion and integrity rather
 than inferring it from a planned path in an older validation record.
 
-No GitHub publication, pull request or Slack message is part of this local
-handoff. Review the recorded test results and limitations before publishing.
+The original server-only handoff predates the public pull request. Use the
+[current workflow](air-quality-simulation.md) and its validation records for
+maintained usage and review status. The historical artifact identities above
+remain evidence for their captured source versions.

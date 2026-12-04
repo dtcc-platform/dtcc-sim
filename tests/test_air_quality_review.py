@@ -177,3 +177,25 @@ def test_temporary_outputs_are_cleaned_when_build_fails(tmp_path, monkeypatch, s
     assert created and all(not path.exists() for path in created)
     assert args._run_metadata is None
     assert source.is_file()
+
+
+@pytest.mark.parametrize("problem", ["coordinate_object", "coordinate_overflow", "rate_overflow"])
+def test_malformed_emissions_report_validation_errors(problem):
+    from pydantic import ValidationError
+    from dtcc_sim.advection_diffusion.dataset import UrbanAirQualitySimulationArgs
+    from test_emissions import inventory
+    from test_dispersion_dataset import arguments
+
+    data = inventory()
+    feature = data["features"][0]
+    if problem == "coordinate_object":
+        feature["geometry"]["coordinates"] = {}
+    elif problem == "coordinate_overflow":
+        feature["geometry"]["coordinates"] = [10**400, 0, 0]
+    else:
+        feature["properties"]["rate"] = 10**400
+    kw = arguments(None)
+    for name in ("source_center", "source_sigma", "source_strength"):
+        kw.pop(name)
+    with pytest.raises(ValidationError, match="coordinates|finite"):
+        UrbanAirQualitySimulationArgs(**kw, emissions=data)

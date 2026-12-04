@@ -52,11 +52,14 @@ DOLFINx/MUMPS compatibility before running numerical checks:
 The last two broader selections can be run locally in the same real runtime.
 The CI selection intentionally uses small independent cases.
 
-The [current review record](validation/air-quality-review.json) records the
+The [review record](validation/air-quality-review.json) records the
 executed selections, source hashes and the completed 43,246-cell Johanneberg
 example. That city run took about 646 seconds on sahakyan, including geometry
 preparation; this is a runtime measurement for that mesh, not a city-scale
-speedup claim. Its package was reopened and its filled slice inspected.
+speedup claim. Its package was reopened and its filled slice inspected. A separate
+[follow-up audit](validation/air-quality-recheck.json) records finite-input and
+normalization checks, malformed-request validation, installed-package tests and
+source equivalence on the saved city mesh.
 
 ## Historical studies and remaining scope
 

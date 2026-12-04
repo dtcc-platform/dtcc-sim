@@ -9,7 +9,11 @@ import numpy as np
 
 
 def _positive(value, name, *, zero=False):
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0 or (not zero and value == 0):
+    try:
+        finite = not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+    except OverflowError:
+        finite = False
+    if not finite or value < 0 or (not zero and value == 0):
         raise ValueError(f"{name} must be finite and {'nonnegative' if zero else 'positive'}")
     return float(value)
 
@@ -17,7 +21,12 @@ def _positive(value, name, *, zero=False):
 def _parse_emissions(raw):
     def invalid(value):
         raise ValueError(f"Nonfinite JSON constant {value} is not allowed")
-    data = json.loads(raw, parse_constant=invalid)
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            invalid(value)
+        return number
+    data = json.loads(raw, parse_constant=invalid, parse_float=finite_float)
     if not isinstance(data, dict):
         raise ValueError("Emissions must be a FeatureCollection object")
     return data
@@ -89,7 +98,10 @@ class EmissionInventory:
             if props.get("pollutant", pollutant) != pollutant:
                 raise ValueError("A transport run supports one consistently declared pollutant")
             sigma = _positive(props.get("sigma_m"), "sigma_m")
-            points = np.asarray(geom.get("coordinates"), dtype=float)
+            try:
+                points = np.asarray(geom.get("coordinates"), dtype=float)
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError("Emission coordinates must be finite numeric positions") from exc
             kind = geom.get("type")
             if kind == "Point":
                 if points.shape != (3,) or not np.isfinite(points).all():
@@ -109,14 +121,16 @@ class EmissionInventory:
                 rate = _positive(props.get("rate"), "rate", zero=True)
                 for a, b in zip(points[:-1], points[1:]):
                     length = float(np.linalg.norm(b-a))
-                    if length == 0:
-                        raise ValueError("Road segments must have positive length")
+                    if not math.isfinite(length) or length <= 0:
+                        raise ValueError("Road segments must have finite positive length")
                     self.kernels.append(("line", a.copy(), b.copy(), sigma, rate))
                     self.kernel_features.append(feature_index)
                     checkpoints.extend((a.copy(), (a+b)/2, b.copy()))
                     total += rate*length
             else:
                 raise ValueError("Emission geometry must be Point or LineString")
+        if not math.isfinite(total):
+            raise ValueError("Total declared emission must be finite")
         self.kernel_features = np.asarray(self.kernel_features, dtype=int)
         self.scales = np.ones(len(self.kernels))
         self.checkpoints = np.unique(np.asarray(checkpoints), axis=0)
@@ -177,14 +191,19 @@ class EmissionInventory:
         count = len(self.feature_ids)
         feature_raw = np.bincount(self.kernel_features, weights=raw, minlength=count)
         feature_target = np.bincount(self.kernel_features, weights=target, minlength=count)
-        if np.any((feature_target > 0) & (feature_raw <= 0)):
+        if (not np.isfinite(feature_raw).all() or not np.isfinite(feature_target).all()
+                or np.any((feature_target > 0) & (feature_raw <= 0))):
             raise ValueError("Emission feature is unresolved in the fluid mesh")
-        factors = np.divide(feature_target, feature_raw, out=np.ones_like(feature_raw), where=feature_raw > 0)
+        with np.errstate(over="ignore", invalid="ignore"):
+            factors = np.divide(feature_target, feature_raw, out=np.ones_like(feature_raw), where=feature_raw > 0)
+        if not np.isfinite(factors).all():
+            raise ValueError("Emission normalization is unresolved; widen the kernel or refine the mesh")
         higher_raw = np.bincount(self.kernel_features, weights=integrals(degree+4), minlength=count)
-        higher = higher_raw*factors
-        error = np.divide(abs(higher-feature_target), feature_target,
-                          out=np.zeros_like(feature_target), where=feature_target > 0)
-        if error.max(initial=0.) >= 1e-8:
+        with np.errstate(over="ignore", invalid="ignore"):
+            higher = higher_raw*factors
+            error = np.divide(abs(higher-feature_target), feature_target,
+                              out=np.zeros_like(feature_target), where=feature_target > 0)
+        if not np.isfinite(higher).all() or not np.isfinite(error).all() or error.max(initial=0.) >= 1e-8:
             raise ValueError("Emission normalization quadrature is unresolved; widen the kernel or refine the mesh")
         self.scales = factors[self.kernel_features]
         self.report.update(normalization="one factor per point/road feature; independent of collinear segmentation; no concentration clipping",

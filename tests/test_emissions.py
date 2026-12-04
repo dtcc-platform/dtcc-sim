@@ -142,9 +142,50 @@ def test_inline_inventory_rejects_nonmetric_crs(crs):
         EmissionInventory(data, crs=crs)
 
 
-def test_load_emissions_rejects_nonfinite_json(tmp_path):
+@pytest.mark.parametrize("number", ["NaN", "Infinity", "-Infinity", "1e999", "-1e999"])
+def test_load_emissions_rejects_nonfinite_json(tmp_path, number):
     from dtcc_sim.advection_diffusion import load_emissions
     path = tmp_path/"bad.json"
-    path.write_text('{"value": NaN}')
+    path.write_text('{"value": '+number+'}')
     with pytest.raises(ValueError, match="Nonfinite"):
         load_emissions(path)
+
+
+@pytest.mark.simulation
+def test_unresolved_point_normalization_rejects_nonfinite_factor():
+    pytest.importorskip("basix")
+    from dtcc_core import BoxMesh
+
+    data = inventory()
+    data["features"] = data["features"][:1]
+    feature = data["features"][0]
+    feature["geometry"]["coordinates"] = [
+        .592169227782303, .8211743527249135, .13809495219337373]
+    feature["properties"]["sigma_m"] = .00011893639003967895
+    source = EmissionInventory(data, crs="EPSG:3006")
+    # This release is inside the unit cube but far narrower than its cells.
+    with np.errstate(over="ignore", invalid="ignore"):
+        with pytest.raises(ValueError, match="unresolved"):
+            source.normalize_on_mesh(BoxMesh(1, 1, 1))
+    np.testing.assert_array_equal(source.scales, [1.])
+    assert "normalization_factors" not in source.report
+
+
+def test_inventory_rejects_overflowing_declared_total():
+    data = inventory()
+    point = data["features"][0]
+    point["properties"]["rate"] = 1.e308
+    second = deepcopy(point)
+    second["id"] = "second-stack"
+    data["features"] = [point, second]
+    with pytest.raises(ValueError, match="finite"):
+        EmissionInventory(data, crs="EPSG:3006")
+
+
+def test_inventory_rejects_overflowing_road_length():
+    data = inventory()
+    data["features"] = data["features"][1:]
+    data["features"][0]["geometry"]["coordinates"] = [[-1.e200, 0., 0.], [1.e200, 0., 0.]]
+    with np.errstate(over="ignore"):
+        with pytest.raises(ValueError, match="finite"):
+            EmissionInventory(data, crs="EPSG:3006")

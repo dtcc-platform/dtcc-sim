@@ -82,7 +82,9 @@ so adding collinear vertices does not change the normalized source density.
 The report retains the unnormalized fluid fractions,
 normalization factors and input-mesh hashes. An independent higher quadrature
 rule must verify each normalization to relative error below 1e-8. The transport
-source quadrature audit remains active; unresolved inputs raise.
+source quadrature audit remains active; unresolved inputs raise. Nonfinite
+normalization factors or audit results are rejected before changing the source.
+Overflowing input numbers, road lengths and declared totals are invalid.
 
 full_space_emission_kg_s records the nominal total of the original unbounded
 kernels, also the declared target for fluid normalization. fluid_emission_kg_s

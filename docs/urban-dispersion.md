@@ -112,7 +112,7 @@ Repeated runs replace owned outputs and preserve unrelated files. The inline emi
 After runtime preflight succeeds, prior completion artifacts are removed before
 preparing the run; subsequent build failures, including package or formatted-return
 export failures, remove completion artifacts and reset completed-run metadata.
-Intermediate numerical/debug files can remain for diagnosis. Invalid requests and
+Intermediate numerical/debug files can remain for diagnosis. Requests rejected by argument validation and
 unsupported runtimes fail before clearing existing outputs. Do not use solution.dtcc in the output directory as input.
 
 ## Validation and limits
