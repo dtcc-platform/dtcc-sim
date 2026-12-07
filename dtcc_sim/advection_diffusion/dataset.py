@@ -16,9 +16,11 @@ from ..timing import phase, timed_run
 from .parameters import BoundedAdvectionDiffusionParameters
 
 
-def _wind_defaults():
-    return NavierStokesParameters(turbulence_model="mixing_length", inlet_profile="log_law",
-                                 wall_model="log_law", side_top_boundary="slip")
+class _AirQualityWindParameters(NavierStokesParameters):
+    turbulence_model: Literal["constant", "abl", "mixing_length"] = "mixing_length"
+    inlet_profile: Literal["uniform", "power_law", "log_law"] = "log_law"
+    wall_model: Literal["noslip", "friction", "log_law"] = "log_law"
+    side_top_boundary: Literal["open", "slip"] = "slip"
 
 
 class UrbanAirQualitySimulationArgs(DatasetBaseArgs):
@@ -37,7 +39,7 @@ class UrbanAirQualitySimulationArgs(DatasetBaseArgs):
     background_concentration: float = Field(0., ge=0, allow_inf_nan=False)
     concentration_unit: str = Field("1", min_length=1, pattern=r"\S")
     turbulent_schmidt: float = Field(.7, gt=0, allow_inf_nan=False)
-    wind_parameters: NavierStokesParameters = Field(default_factory=_wind_defaults)
+    wind_parameters: _AirQualityWindParameters = Field(default_factory=_AirQualityWindParameters)
     parameters: BoundedAdvectionDiffusionParameters = Field(default_factory=BoundedAdvectionDiffusionParameters)
     format: Literal["dtccpkg", "dtcc", "vtu"] | None = None
     _run_metadata: dict | None = PrivateAttr(default=None)
@@ -46,6 +48,13 @@ class UrbanAirQualitySimulationArgs(DatasetBaseArgs):
     @classmethod
     def output_directory(cls, value):
         return _output_directory(value)
+
+    @field_validator("wind_parameters", mode="before")
+    @classmethod
+    def wind_settings(cls, value):
+        if isinstance(value, NavierStokesParameters) and not isinstance(value, _AirQualityWindParameters):
+            return value.model_dump()
+        return value
 
     @model_validator(mode="after")
     def scenario(self):
@@ -173,6 +182,7 @@ class UrbanAirQualitySimulationDataset(DatasetDescriptor):
             actual = np.r_[p[:, :2].min(axis=0), p[:, :2].max(axis=0)]
             if not np.allclose(actual, args.bounds, atol=1e-8, rtol=0):
                 raise ValueError("Requested bounds must match the supplied/generated mesh horizontal extent")
+        gaussian_width = None
         if args.emissions is not None:
             from .emissions import EmissionInventory
             from ..coordinates import input_crs
@@ -184,8 +194,16 @@ class UrbanAirQualitySimulationDataset(DatasetDescriptor):
             source_metadata = source.report
         else:
             center = np.asarray(args.source_center)[:, None]
+            if args.source_strength > 0.:
+                gaussian_width = args.source_sigma
+
             def source(points):
-                return args.source_strength*np.exp(-np.sum((points-center)**2, axis=0)/args.source_sigma**2)
+                if gaussian_width is None:
+                    return 0.
+                with np.errstate(over="ignore"):
+                    radial = (points - center) / gaussian_width
+                    return args.source_strength * np.exp(-np.sum(radial**2, axis=0))
+
             source_points = args.source_center
             source_metadata = {
                 "type": "Gaussian", "center": list(args.source_center), "sigma_m": args.source_sigma,
@@ -195,7 +213,10 @@ class UrbanAirQualitySimulationDataset(DatasetDescriptor):
         result, solver, wind = solve(mesh, source=source, source_center=source_points,
             wind_parameters=args.wind_parameters, parameters=args.parameters,
             turbulent_schmidt=args.turbulent_schmidt, background_concentration=args.background_concentration,
-            concentration_unit=args.concentration_unit, mesh_crs=crs, output_dir=output_dir, outlet_policy=args.outlet_policy)
+            concentration_unit=args.concentration_unit, mesh_crs=crs, output_dir=output_dir,
+            outlet_policy=args.outlet_policy, gaussian_width=gaussian_width)
+        if gaussian_width is not None and solver.diagnostics["source_total"] <= 0.:
+            raise ValueError("Gaussian source has no representable integrated mass; check the peak rate and width")
         from . import _computed_wind
         import sys
         from .._flow import solver as flow_backend

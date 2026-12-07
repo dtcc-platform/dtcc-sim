@@ -59,9 +59,55 @@ def test_public_schema_is_usable_without_worker_paths():
     assert "urban_dispersion_simulation" not in datasets.list()
 
 
+def test_partial_wind_settings_preserve_air_quality_defaults():
+    from dtcc_sim.advection_diffusion.dataset import UrbanAirQualitySimulationArgs
+    from dtcc_sim.navierstokes import NavierStokesParameters
+    from test_dispersion_dataset import arguments
+
+    request = arguments(None)
+    request.pop("wind_parameters")
+    defaults = UrbanAirQualitySimulationArgs(**request).wind_parameters
+    wind = UrbanAirQualitySimulationArgs(
+        **request, wind_parameters={"wind_speed": 3.0}
+    ).wind_parameters
+
+    assert wind.wind_speed == 3.0
+    assert wind.model_dump(exclude={"wind_speed"}) == defaults.model_dump(exclude={"wind_speed"})
+    schema = UrbanAirQualitySimulationArgs.model_json_schema()
+    wind_schema_name = schema["properties"]["wind_parameters"]["$ref"].rsplit("/", 1)[-1]
+    fields = schema["$defs"][wind_schema_name]["properties"]
+    for name in ("turbulence_model", "inlet_profile", "wall_model", "side_top_boundary"):
+        assert fields[name]["default"] == getattr(defaults, name)
+
+    settings = NavierStokesParameters(wind_speed=3.0, side_top_boundary="slip")
+    explicit = UrbanAirQualitySimulationArgs(**request, wind_parameters=settings).wind_parameters
+    assert explicit.model_dump() == settings.model_dump()
+
+
 @pytest.mark.fenics
 @pytest.mark.simulation
-@pytest.mark.parametrize("source_mode", ["gaussian", "inline"])
+def test_unresolved_positive_gaussian_is_rejected_before_wind(tmp_path, monkeypatch):
+    pytest.importorskip("dolfinx")
+    from dtcc_core import datasets
+    from dtcc_sim.navierstokes import NavierStokesSolver
+    from test_dispersion_dataset import arguments, box
+
+    path = tmp_path / "input.dtcc"
+    box().save(path)
+    request = arguments(None)
+    request.update(mesh_path=path, source_sigma=1.e-4, source_strength=1.e5)
+
+    def no_wind(*args, **kwargs):
+        pytest.fail("An unresolved Gaussian reached the wind solve")
+
+    monkeypatch.setattr(NavierStokesSolver, "simulate", no_wind)
+    with pytest.raises(ValueError, match="Gaussian source is unresolved"):
+        datasets.urban_air_quality_simulation(**request)
+
+
+@pytest.mark.fenics
+@pytest.mark.simulation
+@pytest.mark.parametrize("source_mode", ["gaussian", "zero_gaussian", "inline"])
 def test_temporary_outputs_are_cleaned_and_result_remains_exportable(tmp_path, monkeypatch, source_mode):
     from pathlib import Path
     import tempfile
@@ -83,6 +129,8 @@ def test_temporary_outputs_are_cleaned_and_result_remains_exportable(tmp_path, m
         data["features"] = data["features"][:1]
         data["features"][0]["geometry"]["coordinates"] = (ORIGIN+[.6, .5, .5]).tolist()
         kw["emissions"] = data
+    elif source_mode == "zero_gaussian":
+        kw.update(source_sigma=1.e-4, source_strength=0.)
     created = []
     actual = tempfile.TemporaryDirectory
     def track(*args, **kwargs):
@@ -96,6 +144,8 @@ def test_temporary_outputs_are_cleaned_and_result_remains_exportable(tmp_path, m
     assert created and all(not p.exists() for p in created)
     assert args.output_dir is None
     assert result.simulation_diagnostics["passed"]
+    if source_mode == "zero_gaussian":
+        assert result.simulation_diagnostics["source_total"] == 0.
     assert result.dataset_context.request.parameters.get("output_dir") is None
     result.export(tmp_path/"after-cleanup.dtccpkg", canonical=True)
     reopened = load_model_package(tmp_path/"after-cleanup.dtccpkg")

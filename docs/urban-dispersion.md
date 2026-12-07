@@ -39,10 +39,12 @@ centre must lie in fluid, outside buildings. Its source is
     source_strength * exp(-|x-source_center|^2 / source_sigma^2)
 
 source_strength is a **peak volumetric rate**, in concentration per second.
-It is not a total emission rate. The Gaussian is truncated by the fluid domain;
-there is no renormalization. Diagnostics report its integrated source and audit
-quadrature sensitivity. Source width and mesh resolution must resolve it; failed
-source audits raise rather than changing the source or relaxing checks.
+The peak rate stays fixed, and the integral covers the part of the Gaussian
+inside the fluid domain.
+Diagnostics report its integrated source and audit quadrature sensitivity.
+For a positive release, the assembly quadrature must sample within one source
+width of the centre before wind is computed. An unresolved source requires a
+wider kernel, a finer mesh or a higher source quadrature degree.
 
 ## Generated geometry and wind controls
 
@@ -52,9 +54,10 @@ for city examples. Source elevation and position must be chosen from the actual
 terrain and buildings; the illustrative position above is not a verified live
 city source location.
 
-wind_parameters accepts NavierStokesParameters. The dataset defaults to
-mixing-length viscosity, equilibrium log-law inlet, log-law walls and slip
-side/top boundaries. Geometry/cache settings live in the same wind_parameters,
+wind_parameters accepts NavierStokesParameters or a dictionary of overrides.
+Dictionary settings inherit the dataset defaults of mixing-length viscosity,
+equilibrium log-law inlet, log-law walls and slip side/top boundaries.
+Geometry and cache settings live in the same wind_parameters,
 including mesh_max_mesh_size, mesh_domain_height and mesh_cache_dir.
 For the common city setup, set mesh_max_mesh_size=12.5, mesh_domain_height=80.,
 mesh_lod="lod2" and mesh_cache_dir="output/city-mesh-cache".

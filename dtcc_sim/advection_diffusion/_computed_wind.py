@@ -22,9 +22,29 @@ def validate_runtime():
         raise RuntimeError("Dispersion requires PETSc MUMPS and dtcc-sim[advection-diffusion]")
 
 
+def _check_gaussian_resolution(adapter, center, width, degree):
+    """Require the assembly rule to sample the Gaussian's e-folding radius."""
+    from ._bounded_kernel import rule
+
+    _, barycentric, weights = rule(degree)
+    barycentric = barycentric[weights > 0.]
+    points = adapter.template.vertices[adapter.dof_to_native]
+    cells = adapter.space.dofmap.list
+    for start in range(0, len(cells), 512):
+        offsets = points[cells[start:start + 512]] - center
+        nearby = ((offsets.min(axis=1) <= width) & (offsets.max(axis=1) >= -width)).all(axis=1)
+        samples = np.einsum("qv,tva->tqa", barycentric, offsets[nearby])
+        if np.any(np.linalg.norm(samples, axis=-1) <= width):
+            return
+    raise ValueError(
+        "Gaussian source is unresolved by the source quadrature; widen the source, "
+        "refine the mesh or increase source_quadrature_degree"
+    )
+
+
 def solve(mesh, *, source, source_center, wind_parameters, parameters,
           turbulent_schmidt, background_concentration, concentration_unit,
-          mesh_crs=None, output_dir=None, outlet_policy="open"):
+          mesh_crs=None, output_dir=None, outlet_policy="open", gaussian_width=None):
     """Use full accepted P2 velocity and closure on one private numerical mesh."""
     validate_runtime()
     from dolfinx import geometry
@@ -43,6 +63,9 @@ def solve(mesh, *, source, source_center, wind_parameters, parameters,
     containing = geometry.compute_colliding_cells(domain, candidates, point)
     if any(not len(containing.links(i)) for i in range(len(point))):
         raise ValueError("source_center must lie in the fluid volume, outside buildings")
+    if gaussian_width is not None:
+        degree = parameters.source_quadrature_degree or parameters.quadrature_degree
+        _check_gaussian_resolution(adapter, point[0], gaussian_width, degree)
     wind = NavierStokesSolver(mesh=domain, markers=adapter.tags, params=wind_parameters,
                               mesh_crs=adapter.frame.crs,
                               output_dir=Path(output_dir)/"wind" if output_dir else None)
