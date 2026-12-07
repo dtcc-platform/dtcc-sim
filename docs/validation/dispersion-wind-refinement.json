@@ -1,0 +1,1440 @@
+{
+  "date": "2026-11-30",
+  "baseline_commit": "75170e65ff27793fbe81bd6a9e6922e8906156b2",
+  "passed": true,
+  "numerical_acceptance_passed": true,
+  "independent_norm_audits_passed": true,
+  "focused_tests_passed": 70,
+  "input_and_backend_hashes_verified": true,
+  "wind_levels": [
+    18537,
+    35951,
+    169218
+  ],
+  "transport_cells": 169218,
+  "geometry_unchanged": true,
+  "source_unchanged": true,
+  "transport_formulation_unchanged": true,
+  "numerical_linear_accuracy_changed": true,
+  "acceptance_thresholds_unchanged": true,
+  "all_three_transport_fields_recomputed": true,
+  "original_failure": {
+    "passed": false,
+    "status": "fine_transport_rejected",
+    "new_wind_passed": true,
+    "middle_transport_passed": true,
+    "message": "Active-set cycle at iteration6; relative KKT2.051945370000884e-10 exceeds unchanged1e-10; balance1.7791614046563945e-13; bounds0",
+    "failed_log": "/scratch/sahakyan/dispersion-wind-refinement-fine-20261130.log",
+    "numerical_comparison_completed": false,
+    "original_qp_sha256": "bf15f55e618b54ddc1eb9a2433774d719b2cd531997aaced5f2ca2a6af1d150c",
+    "recovery_output": "output/verification/dispersion-wind-refinement-corrected"
+  },
+  "new_wind_solved": true,
+  "new_wind_acceptance_checks": {
+    "converged": true,
+    "finite_fields": true,
+    "residual": true,
+    "divergence": true,
+    "boundary_flux": true,
+    "ground_leakage": true,
+    "building_leakage": true
+  },
+  "same_scalar_mesh_at_all_wind_levels": true,
+  "asymptotic_convergence_established": false,
+  "city_accuracy_established": false,
+  "transport_resolution_for_new_winds_established": false,
+  "retrospective_mesh_selection": true,
+  "study": {
+    "passed": true,
+    "status": "completed",
+    "preparation": {
+      "passed": true,
+      "input_sha256": {
+        "output/verification/dispersion-separation/summary.json": "bcec323fdacc67a63c923929f242fa116735490ed0184d91320923948ff2ed49",
+        "output/verification/dispersion-separation/base-phase.json": "4aeab3d0eabf65cd22d857bfe835a9fdc7fa5918c4a4a1fc384612bf62e59ac9",
+        "output/verification/dispersion-separation/coarse-wind.npz": "c163b227ee36ba4a7b93bbc34d3119f048c03b0303c0bbed2a88cd9bb56d2eed",
+        "output/verification/dispersion-separation/refined-wind.npz": "9b6588275bcecb4768988469668517d01d6845a496712c953c13c23a4aa34319",
+        "output/verification/dispersion-plume-refinement/summary.json": "7d898b1e31520def23e2fca69bf069812bbda44965d09572e3d9146e58986448",
+        "output/verification/dispersion-plume-refinement/geometry.npz": "241b6dd86556c85489275d819070b362834731a9d7235a7ad5f9133570c53b4b",
+        "output/verification/dispersion-plume-refinement/state.npz": "53af078addddec0c2dcc3d6801c694f75ef739aa4bf7924cb7634002acacd471",
+        "output/verification/dispersion-plume-refinement/preparation.json": "abb32f016ee3432aa4fe39c451c9ebe78012351ba2c6a67b44493764d836604a",
+        "output/verification/dispersion-city/point-scenario.json": "9b5a696dea0a8dad8ea15b8d088d3eaa03e7460b5ebf4017c2a9c82ce15e5c2f",
+        "output/verification/dispersion-city/inventory-h25/dispersion.dtccpkg": "d7212ef12d5957a8cf788ea4e34c129ce813b628a24953f3387357c5580f2b2b",
+        "dtcc_sim/advection_diffusion/_bounded_assembly.py": "21cf05b27c3130dc5c92ad1f94271b171e09faf9eb9f5b4fcfef8cba442657be",
+        "dtcc_sim/advection_diffusion/_bounded_kernel.py": "b518670fba98450c090fc28a9bd7bdc68b52457e07cc173910b32d247c9ab41c",
+        "dtcc_sim/advection_diffusion/_bounded_qp.py": "7303b9fa5d9577caaf0366e704531f872003360b8f780fffbc366302f94147bf",
+        "dtcc_sim/advection_diffusion/_bounded_coefficients.py": "343000957a0451351fe0374b17bb513e444dc636b860bffa3b71d85f4dab04b3",
+        "dtcc_sim/advection_diffusion/parameters.py": "6714243951d800c47f8e6c5906ca786f3fd4f85f3c6fdd689d38aee665401bd0",
+        "dtcc_sim/advection_diffusion/boundaries.py": "bf18fa87386a7cd2159d69fb663485ce5658bb56705acf6d76c380a48dc8c378",
+        "dtcc_sim/advection_diffusion/bounded_solver.py": "c1ab2927ce9b796f93311d8870ae70e4afdf6d4469d3cb20b72dee354cf20302",
+        "dtcc_sim/_flow/solver.py": "53ad697faa18eceff95d8241071967c5d25ae8703a3dceafc54d29aa5de3166a",
+        "dtcc_sim/_flow/__init__.py": "3e13bbbfa13818e9ea3c2cdb095c6dd02e8ceb251e24476edd940706077b8bb9",
+        "dtcc_sim/_flow/parameters.py": "8f88d375881421a7a4b7620feea929c2ee932d347180ba7401fc9305e6b21085",
+        "dtcc_sim/navierstokes/domains.py": "021229cc82b13f95da9323ec3bfc65f890555157b2ef597852e24b196b8acdf6",
+        "dtcc_sim/navierstokes/solver.py": "f697997972cf9a0fd45461bac4344f7a62496fc93fbccf9fa0c59e5e7e2894f7",
+        "dtcc_sim/navierstokes/__init__.py": "dc296e3891cabd730f021efedd62365b6582dc5278958783215a6265d39b7dc5",
+        "dtcc_sim/navierstokes/parameters.py": "da7bcb6ce7a04619c54cf77b20a8fab7c82caac21c731b9ccc9ec9c72b5dabd2",
+        "dtcc_sim/coordinates.py": "8658c53912e559be7e65f17155dc6ba7fa764f9ba245c9f2eb1252b5c4186fb2",
+        "output/verification/dispersion-wind-refinement/preparation.json": "4a3e1b07c2a237780a97fc5787a29c26bd7c187df2ceb9a0ec1a6fed18b82f56",
+        "output/verification/dispersion-wind-refinement/middle-summary.json": "a26741d91e6227f18e2ef239f883d453bf9aca87a97cee4309cb7674451847a5",
+        "output/verification/dispersion-wind-refinement/middle-state.npz": "ab478e20e23790d311ad4f9bf5c6beb96b687b33075cd8dfbfdbca8716b2cbdd",
+        "output/verification/dispersion-wind-refinement/wind-summary.json": "52960da24fae4bfb7e1511fd498c4d72946d8456f7c3f8dd5272852089c13385",
+        "output/verification/dispersion-wind-refinement/fine-wind.npz": "1fcffe0119c3435704565394207e5521789cba6d7f033183192ce6b1075942ea"
+      },
+      "geometry_sha256": "498e300a98c5cec5fdc86b1a74c57263a575b621a13192af7292969337b0b823",
+      "wind_cells": [
+        18537,
+        35951,
+        169218
+      ],
+      "transport_cells": 169218,
+      "nesting": {
+        "coarse_containment": 3.240074875066057e-12,
+        "coarse_volume": 6.2669884936748145e-12,
+        "middle_containment": 6.139089236967266e-12,
+        "middle_volume": 7.55844040487171e-12
+      },
+      "boundary_areas": {
+        "-6": 17627.627858328902,
+        "-5": 18676.24840431192,
+        "-4": 17690.76413420753,
+        "-3": 18229.51255664663,
+        "-2": 62500.0,
+        "-1": 48510.87692450336,
+        "0": 1143.1959618678723,
+        "1": 798.9079006434238,
+        "2": 40.49863798792614,
+        "3": 281.3807036544246,
+        "4": 97.20409311336442,
+        "5": 1077.0041801232321,
+        "6": 723.6301390204352,
+        "7": 121.21005525818452,
+        "8": 46.1922566677829,
+        "9": 1866.4099993062955,
+        "10": 246.02900112546743,
+        "11": 246.03955909823856,
+        "14": 1081.8897915266373,
+        "15": 734.3913301638938,
+        "16": 784.1872733848205,
+        "17": 299.9655775687732,
+        "18": 628.9630766142267,
+        "19": 339.6226113691268,
+        "20": 1261.867011324256,
+        "21": 885.5325836001533,
+        "22": 81.69923513385672,
+        "23": 25.9779902534207,
+        "24": 109.88659531097304,
+        "25": 698.4756804852364,
+        "26": 1910.796391729836,
+        "27": 89.84547450998267,
+        "28": 90.1965588280553,
+        "29": 69.70950910026014,
+        "30": 33.46592562859582,
+        "31": 70.14540695707873,
+        "32": 185.78222921581775,
+        "33": 98.88354747505687,
+        "34": 2327.6217503248354,
+        "35": 142.12088120894026,
+        "36": 1893.7487604881662,
+        "37": 118.93754251766444,
+        "38": 120.62496972541533,
+        "39": 8357.296266781204,
+        "40": 313.77632348992074,
+        "41": 357.3118199006233,
+        "42": 357.2824381094058,
+        "43": 15.421980998503741,
+        "44": 109.46937972139551,
+        "45": 109.46937971953042,
+        "46": 281.5069903766801,
+        "47": 281.58534267519417,
+        "48": 73.03433850364353,
+        "49": 15.685833001727818,
+        "50": 459.76168050043805,
+        "51": 90.10910679830573,
+        "52": 90.1331617333546,
+        "53": 40.17408497027957,
+        "54": 40.12296464206614,
+        "55": 325.8435199554563,
+        "56": 325.86065625166736,
+        "57": 188.02845949791615,
+        "58": 18.464258999690347,
+        "59": 249.93297499275997,
+        "60": 57.88673607315419,
+        "61": 422.20373480467094,
+        "62": 423.8764119336539,
+        "63": 46.24574005565732,
+        "64": 11.63423398249033,
+        "65": 30.545582038291286,
+        "66": 454.98343452126403,
+        "67": 966.9524072836297,
+        "68": 19.688289250926697,
+        "69": 19.387659906467395,
+        "70": 292.4480471776705,
+        "71": 292.4803630986911,
+        "72": 52.1271550081469,
+        "73": 67.26537589607958,
+        "74": 35.99267578392701,
+        "75": 1901.1577148401504,
+        "76": 12.8857421875,
+        "77": 671.8718672197938,
+        "78": 52.6156979120635,
+        "79": 54.29957598172564,
+        "80": 6014.714763655393,
+        "81": 246.96787223312154
+      },
+      "origin": [
+        319845.0,
+        6397785.0,
+        46.30681072713608
+      ],
+      "baseline_mapping": {
+        "bijective_mapping": true,
+        "maximum_relative_trace_error": 1.0339757656912846e-25,
+        "full_affine_flux_preserved": true,
+        "raw_face_indices_reused": false
+      },
+      "scalar_parameters": {
+        "diffusivity": 0.01,
+        "lower_bound": 0.0,
+        "upper_bound": null,
+        "quadrature_degree": 10,
+        "source_quadrature_degree": null,
+        "max_iterations": 100,
+        "open_quadrature_degree": 12
+      },
+      "wind_parameters": {
+        "mesh_max_mesh_size": 25.0,
+        "mesh_domain_height": 80.0,
+        "mesh_min_building_detail": 0.5,
+        "mesh_raster_cell_size": 2.0,
+        "mesh_raster_radius": 3.0,
+        "mesh_lod": "lod1",
+        "mesh_lod2_method": "catalogue",
+        "mesh_flat_ground": false,
+        "mesh_repair_boundary_corners": true,
+        "mesh_cache_dir": null,
+        "rho": 1.2,
+        "nu": 1.5e-05,
+        "nu_t": 0.0,
+        "turbulence_model": "mixing_length",
+        "mixing_length_limit": null,
+        "abl_top_shear": true,
+        "use_weather": false,
+        "weather_aggregation": "nearest",
+        "wind_speed": 5.0,
+        "wind_dir_deg": 270.0,
+        "mesh_refinement_levels": 0,
+        "velocity_degree": 2,
+        "pressure_degree": 1,
+        "side_top_boundary": "slip",
+        "wall_model": "log_law",
+        "beta_wall": 0.5,
+        "wall_function_height": 2.0,
+        "gamma_normal": null,
+        "nitsche_penalty": 100.0,
+        "inlet_profile": "log_law",
+        "z0": 0.5,
+        "u_ref_height": 10.0,
+        "power_law_alpha": 0.2,
+        "inlet_marker": null,
+        "outlet_marker": null,
+        "closed_cavity": false,
+        "grad_div_gamma": 1.0,
+        "residual_rtol": 1e-08,
+        "residual_atol": 1e-09,
+        "divergence_tolerance": 0.1,
+        "flux_imbalance_tolerance": 0.0001,
+        "ground_leakage_tolerance": 0.02,
+        "building_leakage_tolerance": 0.02,
+        "equations": "navier_stokes",
+        "nonlinear_rtol": 1e-09,
+        "nonlinear_atol": 1e-10,
+        "nonlinear_max_it": 40,
+        "backflow_beta": 2.0,
+        "petsc_options": null
+      },
+      "molecular": 0.01,
+      "schmidt": 0.7,
+      "selection": "Existing retrospective plume mesh; no prospective wind-error-estimator claim",
+      "linear_solver_recovery": {
+        "previous_study_root": "output/verification/dispersion-wind-refinement",
+        "changed_file": "dtcc_sim/advection_diffusion/_bounded_qp.py",
+        "previous_sha256": "bf15f55e618b54ddc1eb9a2433774d719b2cd531997aaced5f2ca2a6af1d150c",
+        "current_sha256": "7303b9fa5d9577caaf0366e704531f872003360b8f780fffbc366302f94147bf",
+        "modification": "MUMPS factor reuse for three extended-residual corrections",
+        "equations_changed": false,
+        "acceptance_thresholds_changed": false,
+        "all_three_scalar_levels_recomputed": true,
+        "control_relative_l2_tolerance": 1e-08
+      }
+    },
+    "wind": {
+      "passed": true,
+      "diagnostics": {
+        "equations": "navier_stokes",
+        "stop_reason": "converged",
+        "coordinate_frame": {
+          "local_to_input_translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "input_crs": null,
+          "computation_coordinates": "local",
+          "output_coordinates": "input"
+        },
+        "linear_solver_options": {
+          "ksp_type": "fgmres",
+          "ksp_rtol": 1e-10,
+          "ksp_atol": 1e-13,
+          "ksp_max_it": 500,
+          "ksp_gmres_restart": 100,
+          "pc_type": "fieldsplit",
+          "pc_fieldsplit_type": "schur",
+          "pc_fieldsplit_schur_fact_type": "lower",
+          "pc_fieldsplit_schur_precondition": "selfp",
+          "pc_use_amat": true,
+          "fieldsplit_u_ksp_type": "preonly",
+          "fieldsplit_u_pc_type": "asm",
+          "fieldsplit_u_pc_asm_overlap": 1,
+          "fieldsplit_u_sub_ksp_type": "preonly",
+          "fieldsplit_u_sub_pc_type": "ilu",
+          "fieldsplit_u_sub_pc_factor_levels": 1,
+          "fieldsplit_p_ksp_type": "preonly",
+          "fieldsplit_p_pc_type": "hypre",
+          "fieldsplit_p_pc_hypre_type": "boomeramg",
+          "fieldsplit_u_sub_pc_factor_mat_ordering_type": "rcm",
+          "snes_type": "newtonls",
+          "snes_linesearch_type": "bt",
+          "snes_ksp_ew": true,
+          "snes_ksp_ew_version": 2,
+          "snes_ksp_ew_rtol0": 0.1,
+          "snes_ksp_ew_rtolmax": 0.1,
+          "snes_rtol": 1e-09,
+          "snes_atol": 1e-10,
+          "snes_max_it": 40
+        },
+        "initialization": {
+          "snes_reason": 3,
+          "nonlinear_iterations": 1,
+          "linear_iterations": 216,
+          "linear_reason": 2,
+          "residual_norm": 3.7834720129849214e-06
+        },
+        "scheme": "mixed_stationary",
+        "nonlinear_iterations": 12,
+        "snes_reason": 3,
+        "wind_speed": 5.0,
+        "wind_dir_deg": 270.0,
+        "wind_vector_xy": [
+          1.0,
+          0.0
+        ],
+        "inlet_scale": 1.0,
+        "convection_scale": 1.0,
+        "inlet_marker": -3,
+        "outlet_marker": -4,
+        "inlet_markers": [
+          -3
+        ],
+        "outlet_markers": [
+          -4
+        ],
+        "closed_cavity": false,
+        "wall_model": "log_law",
+        "side_top_boundary": "slip",
+        "inlet_profile": "log_law",
+        "rho": 1.2,
+        "nu": 1.5e-05,
+        "nu_t": 0.0,
+        "nu_eff": null,
+        "num_buildings": 41,
+        "mesh_hmin": 0.0948610365885194,
+        "turbulence": {
+          "turbulence_model": "mixing_length",
+          "wall_model": "log_law",
+          "viscous_form": "symmetric",
+          "von_karman": 0.41,
+          "roughness_length": 0.5,
+          "friction_velocity": 0.636868307923602,
+          "wall_offset": 2.5,
+          "top_shear_stress": 0.405601241637472,
+          "terrain_relative_inlet": true,
+          "wall_function_height": 2.0,
+          "drag_coefficient": 0.06489619866199552,
+          "mixing_length_limit": null,
+          "wall_distance_m": {
+            "min": 0.010145214549711793,
+            "max": 68.20698544044797,
+            "mean": 28.696763598405255
+          },
+          "eddy_viscosity_m2_s": {
+            "min": 0.024632825906791604,
+            "max": 43.94761791512935,
+            "mean": 15.529491805883804
+          }
+        },
+        "pressure_gauge": "traction_determined",
+        "degrees_of_freedom": {
+          "velocity": 741012,
+          "pressure": 33657
+        },
+        "boundary_category_counts": {
+          "wall": 9644,
+          "roof": 3532,
+          "ground": 5791,
+          "inlet": 245,
+          "outlet": 306,
+          "top": 1050,
+          "side": 378
+        },
+        "fields": {
+          "velocity": {
+            "dim": 3,
+            "unit": "m/s",
+            "finite": true,
+            "min": -9.074171685119065,
+            "max": 10.535356817196474,
+            "l2_norm": 2594.1997387495285
+          },
+          "pressure": {
+            "dim": 1,
+            "unit": "m^2/s^2",
+            "finite": true,
+            "min": -139.95735086364968,
+            "max": 293.4090191031092,
+            "l2_norm": 3036.409231194853
+          },
+          "speed": {
+            "dim": 1,
+            "unit": "m/s"
+          }
+        },
+        "convergence": {
+          "residual_norm": 9.347476908881661e-06,
+          "initial_residual_norm": 15459.861046770751,
+          "residual_normalization": 15459.861046770751,
+          "residual_limit": 0.0001545986104677075,
+          "pressure_compatibility_residual": 0.0,
+          "divergence_rms": 0.0878573388022919,
+          "dimensionless_divergence": 0.0010979128803563646,
+          "divergence_tolerance": 0.1,
+          "net_boundary_flux": 2.364889086689594,
+          "absolute_boundary_flux": 238955.13407945447,
+          "flux_imbalance": 9.89679127757619e-06,
+          "flux_imbalance_tolerance": 0.0001,
+          "wall_normal_velocity_rms": 0.028795368240804566,
+          "slip_normal_velocity_rms": 2.3650958431441154e-16,
+          "inflow_flux": 117799.68307524562,
+          "ground_leakage_flux": 223.65518934834267,
+          "ground_normal_velocity_rms": 0.015866263080010927,
+          "ground_leakage_fraction": 0.0018986060361935006,
+          "ground_facet_flux": 2690.4747236164408,
+          "ground_leakage_tolerance": 0.02,
+          "building_leakage_flux": 555.6024297514482,
+          "building_normal_velocity_rms": 0.03809691989549778,
+          "building_leakage_fraction": 0.004716501906007269,
+          "building_facet_flux": 933.2226190108847,
+          "building_leakage_tolerance": 0.02,
+          "finite_fields": true
+        },
+        "linear_solves": {
+          "mixed": {
+            "converged_reason": 2,
+            "iterations": 41,
+            "residual_norm": 8.79034148794868e-06,
+            "pc_failed_reason": 0
+          }
+        },
+        "timings": {
+          "setup_s": 89.17918154597282,
+          "initialization_s": 246.74811962246895,
+          "nonlinear_s": 904.8938918635249,
+          "total_s": 1258.5120013132691
+        },
+        "nonlinear_history": [
+          {
+            "iteration": 0,
+            "residual": 39636.05613985965,
+            "linear_iterations": 0,
+            "linear_rtol": 1e-10,
+            "convection": 0.0
+          },
+          {
+            "iteration": 1,
+            "residual": 3.7834720129849214e-06,
+            "linear_iterations": 216,
+            "linear_rtol": 1e-10,
+            "convection": 0.0
+          },
+          {
+            "iteration": 0,
+            "residual": 15459.861046770751,
+            "linear_iterations": 0,
+            "linear_rtol": 1e-10,
+            "convection": 1.0
+          },
+          {
+            "iteration": 1,
+            "residual": 4260.14654537179,
+            "linear_iterations": 19,
+            "linear_rtol": 0.1,
+            "convection": 1.0
+          },
+          {
+            "iteration": 2,
+            "residual": 622.5134775597712,
+            "linear_iterations": 37,
+            "linear_rtol": 0.1,
+            "convection": 1.0
+          },
+          {
+            "iteration": 3,
+            "residual": 89.81889235567905,
+            "linear_iterations": 83,
+            "linear_rtol": 0.044513874551450776,
+            "convection": 1.0
+          },
+          {
+            "iteration": 4,
+            "residual": 12.779183912163091,
+            "linear_iterations": 123,
+            "linear_rtol": 0.04361015822116534,
+            "convection": 1.0
+          },
+          {
+            "iteration": 5,
+            "residual": 2.88375179945066,
+            "linear_iterations": 157,
+            "linear_rtol": 0.04263284687097584,
+            "convection": 1.0
+          },
+          {
+            "iteration": 6,
+            "residual": 0.7521081311945603,
+            "linear_iterations": 170,
+            "linear_rtol": 0.08992238631465838,
+            "convection": 1.0
+          },
+          {
+            "iteration": 7,
+            "residual": 0.1910944644166058,
+            "linear_iterations": 196,
+            "linear_rtol": 0.1,
+            "convection": 1.0
+          },
+          {
+            "iteration": 8,
+            "residual": 0.04460339225575772,
+            "linear_iterations": 218,
+            "linear_rtol": 0.1,
+            "convection": 1.0
+          },
+          {
+            "iteration": 9,
+            "residual": 0.01011233935587961,
+            "linear_iterations": 241,
+            "linear_rtol": 0.09497216362889152,
+            "convection": 1.0
+          },
+          {
+            "iteration": 10,
+            "residual": 0.002194406710963637,
+            "linear_iterations": 270,
+            "linear_rtol": 0.09060471411985173,
+            "convection": 1.0
+          },
+          {
+            "iteration": 11,
+            "residual": 0.00027042822893709467,
+            "linear_iterations": 293,
+            "linear_rtol": 0.08440702737989786,
+            "convection": 1.0
+          },
+          {
+            "iteration": 12,
+            "residual": 9.347476908881661e-06,
+            "linear_iterations": 334,
+            "linear_rtol": 0.033789219905300955,
+            "convection": 1.0
+          }
+        ],
+        "run_timings": {
+          "name": "NavierStokesSolver.simulate",
+          "status": "completed",
+          "clock": "wall",
+          "aggregation": "local",
+          "ranks": 1,
+          "total_s": 1362.1281671077013,
+          "core_phases": true,
+          "stages": [
+            {
+              "path": [
+                "mesh_preparation"
+              ],
+              "elapsed_s": 2.1159648895263672e-05,
+              "self_s": 2.1159648895263672e-05,
+              "calls": 1,
+              "failures": 0
+            },
+            {
+              "path": [
+                "solver"
+              ],
+              "elapsed_s": 1361.8733963519335,
+              "self_s": 160.2510642260313,
+              "calls": 1,
+              "failures": 0
+            },
+            {
+              "path": [
+                "solver",
+                "data_acquisition"
+              ],
+              "elapsed_s": 5.416572093963623e-06,
+              "self_s": 5.416572093963623e-06,
+              "calls": 1,
+              "failures": 0
+            },
+            {
+              "path": [
+                "solver",
+                "assembly_and_preconditioner_setup"
+              ],
+              "elapsed_s": 48.21298399567604,
+              "self_s": 48.21298399567604,
+              "calls": 1,
+              "failures": 0
+            },
+            {
+              "path": [
+                "solver",
+                "linear_or_nonlinear_solve"
+              ],
+              "elapsed_s": 1146.2625613957644,
+              "self_s": 1146.2625613957644,
+              "calls": 2,
+              "failures": 0
+            },
+            {
+              "path": [
+                "solver",
+                "validation"
+              ],
+              "elapsed_s": 7.14678131788969,
+              "self_s": 7.14678131788969,
+              "calls": 1,
+              "failures": 0
+            },
+            {
+              "path": [
+                "postprocessing"
+              ],
+              "elapsed_s": 0.10839419811964035,
+              "self_s": 0.00010681897401809692,
+              "calls": 1,
+              "failures": 0
+            },
+            {
+              "path": [
+                "postprocessing",
+                "export_preparation"
+              ],
+              "elapsed_s": 0.10828737914562225,
+              "self_s": 0.10828737914562225,
+              "calls": 1,
+              "failures": 0
+            },
+            {
+              "path": [
+                "export"
+              ],
+              "elapsed_s": 0.1407783403992653,
+              "self_s": 0.05234584957361221,
+              "calls": 1,
+              "failures": 0
+            },
+            {
+              "path": [
+                "export",
+                "city_surface"
+              ],
+              "elapsed_s": 0.08843249082565308,
+              "self_s": 0.08843249082565308,
+              "calls": 1,
+              "failures": 0
+            }
+          ]
+        }
+      },
+      "checkpoint": {
+        "schema": "dtcc-wind-p2-mixing-v1",
+        "params": {
+          "mesh_max_mesh_size": 25.0,
+          "mesh_domain_height": 80.0,
+          "mesh_min_building_detail": 0.5,
+          "mesh_raster_cell_size": 2.0,
+          "mesh_raster_radius": 3.0,
+          "mesh_lod": "lod1",
+          "mesh_lod2_method": "catalogue",
+          "mesh_flat_ground": false,
+          "mesh_repair_boundary_corners": true,
+          "mesh_cache_dir": null,
+          "rho": 1.2,
+          "nu": 1.5e-05,
+          "nu_t": 0.0,
+          "turbulence_model": "mixing_length",
+          "mixing_length_limit": null,
+          "abl_top_shear": true,
+          "use_weather": false,
+          "weather_aggregation": "nearest",
+          "wind_speed": 5.0,
+          "wind_dir_deg": 270.0,
+          "mesh_refinement_levels": 0,
+          "velocity_degree": 2,
+          "pressure_degree": 1,
+          "side_top_boundary": "slip",
+          "wall_model": "log_law",
+          "beta_wall": 0.5,
+          "wall_function_height": 2.0,
+          "gamma_normal": null,
+          "nitsche_penalty": 100.0,
+          "inlet_profile": "log_law",
+          "z0": 0.5,
+          "u_ref_height": 10.0,
+          "power_law_alpha": 0.2,
+          "inlet_marker": null,
+          "outlet_marker": null,
+          "closed_cavity": false,
+          "grad_div_gamma": 1.0,
+          "residual_rtol": 1e-08,
+          "residual_atol": 1e-09,
+          "divergence_tolerance": 0.1,
+          "flux_imbalance_tolerance": 0.0001,
+          "ground_leakage_tolerance": 0.02,
+          "building_leakage_tolerance": 0.02,
+          "equations": "navier_stokes",
+          "nonlinear_rtol": 1e-09,
+          "nonlinear_atol": 1e-10,
+          "nonlinear_max_it": 40,
+          "backflow_beta": 2.0,
+          "petsc_options": null
+        },
+        "origin": [
+          319845.0,
+          6397785.0,
+          46.30681072713608
+        ],
+        "scalar": "float64",
+        "molecular": 0.01,
+        "schmidt": 0.7,
+        "scale": 250.0,
+        "closure_rebuild_error": 0.0,
+        "velocity_sha256": "c6cb535c6770401fcbfea17997cc893bb776c3af44c650812701591857254518",
+        "potential_sha256": "a7972860cd85c1b5c8e1767ec6627a6043b940809002dc8e09a36ae3a06183ec",
+        "note": "Full continuous P2 coefficients; potential is Poisson phi, not wall distance"
+      },
+      "checkpoint_sha256": "1fcffe0119c3435704565394207e5521789cba6d7f033183192ce6b1075942ea",
+      "elapsed_s": 1416.2843769565225,
+      "peak_rss_kib": 7593700
+    },
+    "scalar_reports": [
+      {
+        "passed": true,
+        "diagnostics": {
+          "iterations": 6,
+          "relative_kkt_residual": 8.855630030726873e-14,
+          "relative_balance_residual": 1.0863691416035447e-14,
+          "bound_violation": 0.0,
+          "active_lower": 751,
+          "active_upper": 0,
+          "algebraic_converged": true,
+          "constraint_residual_normalization": "rhs L2; max(1,row throughput L2) for homogeneous reduced rhs",
+          "formulation": "bounded_mixed_cg1_bdm1",
+          "cells": 169218,
+          "concentration_dofs": 33657,
+          "flux_dofs": 1046727,
+          "concentration_min": 0.0,
+          "concentration_max": 4.206988291330799e-10,
+          "source_total": 9.999999999999697e-07,
+          "source_quadrature_error": 1.9671813778243234e-18,
+          "source_quadrature_relative_error": 1.9671813778243065e-12,
+          "maximum_cell_balance_error": 3.582846684395755e-24,
+          "sum_absolute_cell_balance_errors": 8.739012963239401e-21,
+          "geometric_divergence_balance_error": 6.726844654709889e-24,
+          "flux_by_boundary": {
+            "concentration": 5.949248330224185e-08,
+            "closed": 0.0,
+            "outflow": 0.0,
+            "open": 9.405075166977281e-07
+          },
+          "global_budget_error": 2.117582368135751e-22,
+          "closed_wall_normal_flux_max": 0.0,
+          "maximum_outlet_moment_residual": 8.271806125530277e-25,
+          "diffusivity_min": 0.019016364928972556,
+          "diffusivity_max": 226.62804511004384,
+          "objective_quadrature_degree": 10,
+          "source_quadrature_degree": 10,
+          "open_boundary_quadrature_degree": 12,
+          "source_audit_quadrature_degree": 18,
+          "boundary_conditions": [
+            {
+              "kind": "concentration",
+              "tags": [
+                4
+              ],
+              "facets": 245
+            },
+            {
+              "kind": "open",
+              "tags": [
+                5
+              ],
+              "facets": 306
+            },
+            {
+              "kind": "closed",
+              "tags": [
+                1,
+                2,
+                3,
+                6,
+                7
+              ],
+              "facets": 20395
+            }
+          ],
+          "open_boundary_audit": {
+            "audit_degree": 20,
+            "sum_absolute_moment_error": 2.8925634879284783e-12,
+            "relative_moment_error": 1.5377674451237167e-06,
+            "incoming_faces": 14,
+            "mixed_direction_faces": 14,
+            "minimum_normal_velocity": -1.6254993777646665,
+            "passed": true
+          },
+          "parameters": {
+            "diffusivity": 0.01,
+            "lower_bound": 0.0,
+            "upper_bound": null,
+            "quadrature_degree": 10,
+            "source_quadrature_degree": null,
+            "max_iterations": 100,
+            "open_quadrature_degree": 12
+          },
+          "checks": {
+            "bounds": true,
+            "kkt": true,
+            "constraints": true,
+            "source": true,
+            "local_conservation": true,
+            "global_conservation": true,
+            "geometric_divergence": true,
+            "closed_walls": true,
+            "outlet_moments": true,
+            "open_boundary_quadrature": true
+          },
+          "passed": true,
+          "provenance": {
+            "reference": "https://arxiv.org/abs/1506.06099v2",
+            "formulation": "weighted primitive Type-2 CG1/BDM1 adaptation; not stabilized section4.3",
+            "dolfinx": "0.11.0",
+            "scipy": "1.18.1",
+            "numpy": "2.5.5",
+            "petsc": [
+              3,
+              25,
+              6
+            ],
+            "scalar": "float64",
+            "mpi_ranks": 1,
+            "numerical_source_sha256": {
+              "_bounded_assembly.py": "21cf05b27c3130dc5c92ad1f94271b171e09faf9eb9f5b4fcfef8cba442657be",
+              "_bounded_kernel.py": "b518670fba98450c090fc28a9bd7bdc68b52457e07cc173910b32d247c9ab41c",
+              "_bounded_qp.py": "7303b9fa5d9577caaf0366e704531f872003360b8f780fffbc366302f94147bf",
+              "_bounded_coefficients.py": "343000957a0451351fe0374b17bb513e444dc636b860bffa3b71d85f4dab04b3",
+              "parameters.py": "6714243951d800c47f8e6c5906ca786f3fd4f85f3c6fdd689d38aee665401bd0",
+              "boundaries.py": "bf18fa87386a7cd2159d69fb663485ce5658bb56705acf6d76c380a48dc8c378",
+              "bounded_solver.py": "c1ab2927ce9b796f93311d8870ae70e4afdf6d4469d3cb20b72dee354cf20302"
+            },
+            "mesh_coordinates_sha256": "f44bed64f6944d6e9f067be6145f2e5e752a274c199f3280a5c4f35dcec29ee8",
+            "cell_connectivity_sha256": "f74d2f3a07e098909e7469b6ebf0056cf43a8284af8f06a3ddc85f53d96e2c63",
+            "wind_samples_sha256": "4a4f81bc9dc6eca74de7664ce0a03f635203a82aa25f1fa8b7b65690976474e1",
+            "diffusivity_samples_sha256": "e22aec087044c2654368032678362a0449470620f6265ed4dc73c680f91bfd80",
+            "source_cell_integrals_sha256": "b08f824e67693a38ef9d51380db1c2ff42ac8b5f0fa129ee5da28d30a7821303",
+            "objective_csr_sha256": {
+              "indptr": "1c8bf06cc0afad6b90edff05c02e9228a4425e2432b5564be3ca55563dcd09db",
+              "indices": "78ac1288b8e1af16e2fc8c6bd5e66bbcda0b750580bc5c644e13875a14123964",
+              "data": "1d3962f7fbe3e0e4eb22e3d933a644e4497c8a6ac8dcb451c1ff8634103dd13f"
+            },
+            "constraint_csr_sha256": {
+              "indptr": "80b4526d184d2e430c936d5a0a42a271cc57bbb427785691305666112bc4ba89",
+              "indices": "2aac86300d1894607f17d7942eebbad4735a2b9a24e0f4208fb4ec54aeb67f91",
+              "data": "efb4f6b5613a47f246e5026e2697358dc68a6aed4fe81658ca321d370993dede"
+            },
+            "objective_linear_sha256": "233370803ac29367f8d9d8e7d1005b5fd04b9dc31efdb8d774098a13f36cb7d6",
+            "fixed_ids_sha256": "f1991998c6863c9adc65209236acae0f238b40bce6074bcb4eda53d69f889508",
+            "fixed_values_sha256": "01b98e3c8fa4973649271bc5a493e25fe3c4509ca4899c93da1c1de9d38f5afd",
+            "boundary_assignment_sha256": "a6b2f04b0efbc90fc58b8f8e2a4935f8ca013c6b3bf4aa53efcc252d76e9217d"
+          }
+        },
+        "transfer": {
+          "maximum_errors": {
+            "velocity": 1.3409551247178797e-12,
+            "velocity_gradient": 1.1593925819397555e-10,
+            "diffusivity": 1.7767476379049185e-10,
+            "wall_potential": 5.342570830180193e-11,
+            "wall_potential_gradient": 1.5688186749684974e-08,
+            "native_closure_formula": 2.842170943040401e-14
+          },
+          "reference_scales": {
+            "velocity": 10.632579659231862,
+            "velocity_gradient": 20.462969117529706,
+            "diffusivity": 191.08082766413116,
+            "wall_potential": 2511.2511013220987,
+            "wall_potential_gradient": 1041.3814559533798,
+            "native_closure_formula": 1.0
+          },
+          "absolute_tolerance": 1e-10,
+          "relative_tolerance": 1e-10,
+          "quadrature_degree": 6,
+          "target_cells": 169218,
+          "closure_expression_preserved": true,
+          "old_gradient_representation": "exact DG1 derivative of accepted P2 velocity",
+          "mixing_formula": "independent Poisson-potential distance; .41*(distance+offset), strain norm, optional Blackadar limit; molecular .01 and Schmidt .7"
+        },
+        "containment_violation": 4.433786671143025e-12,
+        "parent_volume_relative_error": 7.02379955511649e-12,
+        "solve_elapsed_s": 1223.5643189623952,
+        "elapsed_s": 1340.2474860846996,
+        "peak_rss_kib": 9967684
+      },
+      {
+        "passed": true,
+        "diagnostics": {
+          "iterations": 6,
+          "relative_kkt_residual": 1.1017578999256173e-13,
+          "relative_balance_residual": 1.1163821281251823e-14,
+          "bound_violation": 0.0,
+          "active_lower": 681,
+          "active_upper": 0,
+          "algebraic_converged": true,
+          "constraint_residual_normalization": "rhs L2; max(1,row throughput L2) for homogeneous reduced rhs",
+          "formulation": "bounded_mixed_cg1_bdm1",
+          "cells": 169218,
+          "concentration_dofs": 33657,
+          "flux_dofs": 1046727,
+          "concentration_min": 0.0,
+          "concentration_max": 3.2550384188499894e-10,
+          "source_total": 9.999999999999697e-07,
+          "source_quadrature_error": 1.9671813778243234e-18,
+          "source_quadrature_relative_error": 1.9671813778243065e-12,
+          "maximum_cell_balance_error": 3.783009794188679e-24,
+          "sum_absolute_cell_balance_errors": 9.006756572577062e-21,
+          "geometric_divergence_balance_error": 7.865097437441919e-24,
+          "flux_by_boundary": {
+            "concentration": 4.9936495155199756e-08,
+            "closed": 0.0,
+            "outflow": 0.0,
+            "open": 9.500635048447706e-07
+          },
+          "global_budget_error": 6.352747104407253e-22,
+          "closed_wall_normal_flux_max": 0.0,
+          "maximum_outlet_moment_residual": 9.305781891221561e-25,
+          "diffusivity_min": 0.016846770068266327,
+          "diffusivity_max": 221.14054630275058,
+          "objective_quadrature_degree": 10,
+          "source_quadrature_degree": 10,
+          "open_boundary_quadrature_degree": 12,
+          "source_audit_quadrature_degree": 18,
+          "boundary_conditions": [
+            {
+              "kind": "concentration",
+              "tags": [
+                4
+              ],
+              "facets": 245
+            },
+            {
+              "kind": "open",
+              "tags": [
+                5
+              ],
+              "facets": 306
+            },
+            {
+              "kind": "closed",
+              "tags": [
+                1,
+                2,
+                3,
+                6,
+                7
+              ],
+              "facets": 20395
+            }
+          ],
+          "open_boundary_audit": {
+            "audit_degree": 20,
+            "sum_absolute_moment_error": 3.3489492986854575e-12,
+            "relative_moment_error": 1.762487369971298e-06,
+            "incoming_faces": 14,
+            "mixed_direction_faces": 14,
+            "minimum_normal_velocity": -1.6346226734905387,
+            "passed": true
+          },
+          "parameters": {
+            "diffusivity": 0.01,
+            "lower_bound": 0.0,
+            "upper_bound": null,
+            "quadrature_degree": 10,
+            "source_quadrature_degree": null,
+            "max_iterations": 100,
+            "open_quadrature_degree": 12
+          },
+          "checks": {
+            "bounds": true,
+            "kkt": true,
+            "constraints": true,
+            "source": true,
+            "local_conservation": true,
+            "global_conservation": true,
+            "geometric_divergence": true,
+            "closed_walls": true,
+            "outlet_moments": true,
+            "open_boundary_quadrature": true
+          },
+          "passed": true,
+          "provenance": {
+            "reference": "https://arxiv.org/abs/1506.06099v2",
+            "formulation": "weighted primitive Type-2 CG1/BDM1 adaptation; not stabilized section4.3",
+            "dolfinx": "0.11.0",
+            "scipy": "1.18.1",
+            "numpy": "2.5.5",
+            "petsc": [
+              3,
+              25,
+              6
+            ],
+            "scalar": "float64",
+            "mpi_ranks": 1,
+            "numerical_source_sha256": {
+              "_bounded_assembly.py": "21cf05b27c3130dc5c92ad1f94271b171e09faf9eb9f5b4fcfef8cba442657be",
+              "_bounded_kernel.py": "b518670fba98450c090fc28a9bd7bdc68b52457e07cc173910b32d247c9ab41c",
+              "_bounded_qp.py": "7303b9fa5d9577caaf0366e704531f872003360b8f780fffbc366302f94147bf",
+              "_bounded_coefficients.py": "343000957a0451351fe0374b17bb513e444dc636b860bffa3b71d85f4dab04b3",
+              "parameters.py": "6714243951d800c47f8e6c5906ca786f3fd4f85f3c6fdd689d38aee665401bd0",
+              "boundaries.py": "bf18fa87386a7cd2159d69fb663485ce5658bb56705acf6d76c380a48dc8c378",
+              "bounded_solver.py": "c1ab2927ce9b796f93311d8870ae70e4afdf6d4469d3cb20b72dee354cf20302"
+            },
+            "mesh_coordinates_sha256": "f44bed64f6944d6e9f067be6145f2e5e752a274c199f3280a5c4f35dcec29ee8",
+            "cell_connectivity_sha256": "f74d2f3a07e098909e7469b6ebf0056cf43a8284af8f06a3ddc85f53d96e2c63",
+            "wind_samples_sha256": "16ef716222cb658c71352acdaab8702cd0f69177f2a5c0ddb51fc8769fa245e4",
+            "diffusivity_samples_sha256": "d5132118c1b4c24d5018c1d12dcd7735bc67573c6e91eb865bf80dbeedaf83ed",
+            "source_cell_integrals_sha256": "b08f824e67693a38ef9d51380db1c2ff42ac8b5f0fa129ee5da28d30a7821303",
+            "objective_csr_sha256": {
+              "indptr": "1c8bf06cc0afad6b90edff05c02e9228a4425e2432b5564be3ca55563dcd09db",
+              "indices": "78ac1288b8e1af16e2fc8c6bd5e66bbcda0b750580bc5c644e13875a14123964",
+              "data": "68001c4b7bf689dd8006f9ffb20dab76c9b661c5d0b1f863b1417b553f93eb21"
+            },
+            "constraint_csr_sha256": {
+              "indptr": "80b4526d184d2e430c936d5a0a42a271cc57bbb427785691305666112bc4ba89",
+              "indices": "2aac86300d1894607f17d7942eebbad4735a2b9a24e0f4208fb4ec54aeb67f91",
+              "data": "71bee14d2db465fb076afb5fa31239c3c96e0bb796326fcd287f47c9bb6fa081"
+            },
+            "objective_linear_sha256": "233370803ac29367f8d9d8e7d1005b5fd04b9dc31efdb8d774098a13f36cb7d6",
+            "fixed_ids_sha256": "f1991998c6863c9adc65209236acae0f238b40bce6074bcb4eda53d69f889508",
+            "fixed_values_sha256": "01b98e3c8fa4973649271bc5a493e25fe3c4509ca4899c93da1c1de9d38f5afd",
+            "boundary_assignment_sha256": "a6b2f04b0efbc90fc58b8f8e2a4935f8ca013c6b3bf4aa53efcc252d76e9217d"
+          }
+        },
+        "transfer": {
+          "maximum_errors": {
+            "velocity": 1.6203149932891847e-12,
+            "velocity_gradient": 1.1652856457544658e-10,
+            "diffusivity": 1.800639637394852e-10,
+            "wall_potential": 8.79758488281368e-11,
+            "wall_potential_gradient": 8.901729131594038e-09,
+            "native_closure_formula": 2.842170943040401e-14
+          },
+          "reference_scales": {
+            "velocity": 10.567352615725763,
+            "velocity_gradient": 21.431402999152443,
+            "diffusivity": 196.2233193244577,
+            "wall_potential": 2516.7773375960887,
+            "wall_potential_gradient": 1041.5905229990558,
+            "native_closure_formula": 1.0
+          },
+          "absolute_tolerance": 1e-10,
+          "relative_tolerance": 1e-10,
+          "quadrature_degree": 6,
+          "target_cells": 169218,
+          "closure_expression_preserved": true,
+          "old_gradient_representation": "exact DG1 derivative of accepted P2 velocity",
+          "mixing_formula": "independent Poisson-potential distance; .41*(distance+offset), strain norm, optional Blackadar limit; molecular .01 and Schmidt .7"
+        },
+        "containment_violation": 4.547473508864641e-12,
+        "parent_volume_relative_error": 4.469120530047893e-12,
+        "solve_elapsed_s": 1200.549355328083,
+        "elapsed_s": 1328.6888983473182,
+        "peak_rss_kib": 9968312
+      },
+      {
+        "passed": true,
+        "diagnostics": {
+          "iterations": 6,
+          "relative_kkt_residual": 2.2366349613006388e-13,
+          "relative_balance_residual": 1.1504058461973856e-14,
+          "bound_violation": 0.0,
+          "active_lower": 478,
+          "active_upper": 0,
+          "algebraic_converged": true,
+          "constraint_residual_normalization": "rhs L2; max(1,row throughput L2) for homogeneous reduced rhs",
+          "formulation": "bounded_mixed_cg1_bdm1",
+          "cells": 169218,
+          "concentration_dofs": 33657,
+          "flux_dofs": 1046727,
+          "concentration_min": 0.0,
+          "concentration_max": 3.1822089816573086e-10,
+          "source_total": 9.999999999999697e-07,
+          "source_quadrature_error": 1.96711160300104e-18,
+          "source_quadrature_relative_error": 1.9671116030013128e-12,
+          "maximum_cell_balance_error": 4.134458066802e-24,
+          "sum_absolute_cell_balance_errors": 9.24971260960583e-21,
+          "geometric_divergence_balance_error": 7.683488991474875e-24,
+          "flux_by_boundary": {
+            "concentration": 3.4592126424478065e-08,
+            "closed": 0.0,
+            "outflow": 0.0,
+            "open": 9.654078735754917e-07
+          },
+          "global_budget_error": 2.117582368135751e-22,
+          "closed_wall_normal_flux_max": 0.0,
+          "maximum_outlet_moment_residual": 6.203854594147708e-25,
+          "diffusivity_min": 0.020832173958700143,
+          "diffusivity_max": 250.69257953207446,
+          "objective_quadrature_degree": 10,
+          "source_quadrature_degree": 10,
+          "open_boundary_quadrature_degree": 12,
+          "source_audit_quadrature_degree": 18,
+          "boundary_conditions": [
+            {
+              "kind": "concentration",
+              "tags": [
+                4
+              ],
+              "facets": 245
+            },
+            {
+              "kind": "open",
+              "tags": [
+                5
+              ],
+              "facets": 306
+            },
+            {
+              "kind": "closed",
+              "tags": [
+                1,
+                2,
+                3,
+                6,
+                7
+              ],
+              "facets": 20395
+            }
+          ],
+          "open_boundary_audit": {
+            "audit_degree": 20,
+            "sum_absolute_moment_error": 2.8835388229542715e-12,
+            "relative_moment_error": 1.4934310477087216e-06,
+            "incoming_faces": 12,
+            "mixed_direction_faces": 12,
+            "minimum_normal_velocity": -1.468667727796938,
+            "passed": true
+          },
+          "parameters": {
+            "diffusivity": 0.01,
+            "lower_bound": 0.0,
+            "upper_bound": null,
+            "quadrature_degree": 10,
+            "source_quadrature_degree": null,
+            "max_iterations": 100,
+            "open_quadrature_degree": 12
+          },
+          "checks": {
+            "bounds": true,
+            "kkt": true,
+            "constraints": true,
+            "source": true,
+            "local_conservation": true,
+            "global_conservation": true,
+            "geometric_divergence": true,
+            "closed_walls": true,
+            "outlet_moments": true,
+            "open_boundary_quadrature": true
+          },
+          "passed": true,
+          "provenance": {
+            "reference": "https://arxiv.org/abs/1506.06099v2",
+            "formulation": "weighted primitive Type-2 CG1/BDM1 adaptation; not stabilized section4.3",
+            "dolfinx": "0.11.0",
+            "scipy": "1.18.1",
+            "numpy": "2.5.5",
+            "petsc": [
+              3,
+              25,
+              6
+            ],
+            "scalar": "float64",
+            "mpi_ranks": 1,
+            "numerical_source_sha256": {
+              "_bounded_assembly.py": "21cf05b27c3130dc5c92ad1f94271b171e09faf9eb9f5b4fcfef8cba442657be",
+              "_bounded_kernel.py": "b518670fba98450c090fc28a9bd7bdc68b52457e07cc173910b32d247c9ab41c",
+              "_bounded_qp.py": "7303b9fa5d9577caaf0366e704531f872003360b8f780fffbc366302f94147bf",
+              "_bounded_coefficients.py": "343000957a0451351fe0374b17bb513e444dc636b860bffa3b71d85f4dab04b3",
+              "parameters.py": "6714243951d800c47f8e6c5906ca786f3fd4f85f3c6fdd689d38aee665401bd0",
+              "boundaries.py": "bf18fa87386a7cd2159d69fb663485ce5658bb56705acf6d76c380a48dc8c378",
+              "bounded_solver.py": "c1ab2927ce9b796f93311d8870ae70e4afdf6d4469d3cb20b72dee354cf20302"
+            },
+            "mesh_coordinates_sha256": "acffdc4cae1594ca09ff623c2d41b5a45f892a9e90811e422b2eea9cab88e161",
+            "cell_connectivity_sha256": "d232c98d82b9e802cff8f74202fdee47505f2157a45ea17d69262491f1334633",
+            "wind_samples_sha256": "c560896457641596fab1b90b19ae483dd96cd75f710340a1ac0c8ee7c2eb55f6",
+            "diffusivity_samples_sha256": "3e83f22ac640d52789d55c5ec5ff9f6a929904b9e2ce3992ddf83b023dcb5405",
+            "source_cell_integrals_sha256": "7f86cda58870fe70e2accffaaa22e10fdbfb40ba4b3c37ec959531c06312516b",
+            "objective_csr_sha256": {
+              "indptr": "bcb811ecf62094d61e14500b6539e92c982edba2b8087e52402d18d099ef8fe5",
+              "indices": "7349a74d4c3efac1f990f91e2344413a6981c8dd908617529d5443a081750173",
+              "data": "fbd5a750886dae533df6786f3a2158784304b3e7c86368a063b45f18c6af3862"
+            },
+            "constraint_csr_sha256": {
+              "indptr": "80b4526d184d2e430c936d5a0a42a271cc57bbb427785691305666112bc4ba89",
+              "indices": "200d00039e36af5c7cd7f27053960954aa17c162781cbd5db8334d561750f4de",
+              "data": "99a246bd612332723ba355bdd2f2be7546961c4a2c8ed3c8234618443aa9eebb"
+            },
+            "objective_linear_sha256": "3df844a035ee29e1803830a62ba3fdba7a48206f5e23fd8455b3b694f7b56b9e",
+            "fixed_ids_sha256": "04f6066b5016f77e52dc48e7804ec9cbec1e512804fa7af2289195e7d70736a7",
+            "fixed_values_sha256": "01b98e3c8fa4973649271bc5a493e25fe3c4509ca4899c93da1c1de9d38f5afd",
+            "boundary_assignment_sha256": "e0feb8b014d3bfc05fdcd4e6f2370995f519f182121dca0306d8468fcb6608a7"
+          }
+        },
+        "transfer": {
+          "checkpoint_replay": {
+            "metadata": {
+              "schema": "dtcc-wind-p2-mixing-v1",
+              "params": {
+                "mesh_max_mesh_size": 25.0,
+                "mesh_domain_height": 80.0,
+                "mesh_min_building_detail": 0.5,
+                "mesh_raster_cell_size": 2.0,
+                "mesh_raster_radius": 3.0,
+                "mesh_lod": "lod1",
+                "mesh_lod2_method": "catalogue",
+                "mesh_flat_ground": false,
+                "mesh_repair_boundary_corners": true,
+                "mesh_cache_dir": null,
+                "rho": 1.2,
+                "nu": 1.5e-05,
+                "nu_t": 0.0,
+                "turbulence_model": "mixing_length",
+                "mixing_length_limit": null,
+                "abl_top_shear": true,
+                "use_weather": false,
+                "weather_aggregation": "nearest",
+                "wind_speed": 5.0,
+                "wind_dir_deg": 270.0,
+                "mesh_refinement_levels": 0,
+                "velocity_degree": 2,
+                "pressure_degree": 1,
+                "side_top_boundary": "slip",
+                "wall_model": "log_law",
+                "beta_wall": 0.5,
+                "wall_function_height": 2.0,
+                "gamma_normal": null,
+                "nitsche_penalty": 100.0,
+                "inlet_profile": "log_law",
+                "z0": 0.5,
+                "u_ref_height": 10.0,
+                "power_law_alpha": 0.2,
+                "inlet_marker": null,
+                "outlet_marker": null,
+                "closed_cavity": false,
+                "grad_div_gamma": 1.0,
+                "residual_rtol": 1e-08,
+                "residual_atol": 1e-09,
+                "divergence_tolerance": 0.1,
+                "flux_imbalance_tolerance": 0.0001,
+                "ground_leakage_tolerance": 0.02,
+                "building_leakage_tolerance": 0.02,
+                "equations": "navier_stokes",
+                "nonlinear_rtol": 1e-09,
+                "nonlinear_atol": 1e-10,
+                "nonlinear_max_it": 40,
+                "backflow_beta": 2.0,
+                "petsc_options": null
+              },
+              "origin": [
+                319845.0,
+                6397785.0,
+                46.30681072713608
+              ],
+              "scalar": "float64",
+              "molecular": 0.01,
+              "schmidt": 0.7,
+              "scale": 250.0,
+              "closure_rebuild_error": 0.0,
+              "velocity_sha256": "c6cb535c6770401fcbfea17997cc893bb776c3af44c650812701591857254518",
+              "potential_sha256": "a7972860cd85c1b5c8e1767ec6627a6043b940809002dc8e09a36ae3a06183ec",
+              "note": "Full continuous P2 coefficients; potential is Poisson phi, not wall distance"
+            },
+            "maximum_replay_errors": {
+              "velocity": 0.0,
+              "velocity_gradient": 0.0,
+              "potential": 0.0,
+              "potential_gradient": 0.0,
+              "diffusivity": 0.0
+            },
+            "passed": true
+          }
+        },
+        "containment_violation": 6.139089236967266e-12,
+        "parent_volume_relative_error": 7.023799555067156e-12,
+        "solve_elapsed_s": 1229.7529568225145,
+        "elapsed_s": 1292.903903707862,
+        "peak_rss_kib": 10013356
+      }
+    ],
+    "mapping": [
+      {
+        "bijective_mapping": true,
+        "maximum_relative_trace_error": 1.0339757656912846e-25,
+        "full_affine_flux_preserved": true,
+        "raw_face_indices_reused": false
+      },
+      {
+        "bijective_mapping": true,
+        "maximum_relative_trace_error": 7.754818242684634e-26,
+        "full_affine_flux_preserved": true,
+        "raw_face_indices_reused": false
+      },
+      {
+        "bijective_mapping": true,
+        "maximum_relative_trace_error": 2.481541837659083e-24,
+        "full_affine_flux_preserved": true,
+        "raw_face_indices_reused": false
+      }
+    ],
+    "wind_levels": [
+      18537,
+      35951,
+      169218
+    ],
+    "transport_cells": 169218,
+    "numerical_solver_changed": true,
+    "geometry_changed": false,
+    "source_changed": false,
+    "true_error_established": false,
+    "mesh_convergence_established": false,
+    "city_accuracy_established": false,
+    "concentration": {
+      "first_increment_relative_l2": 0.1312927920343412,
+      "second_increment_relative_l2": 0.08123115959840206,
+      "new_to_coarse_relative_l2": 0.18006534323724183,
+      "second_to_first_increment_ratio": 0.6187023547884876,
+      "increments_contract": true,
+      "reference": "fixed original-wind field on the common fine transport mesh",
+      "independent_cubature_maximum_relative_disagreement": 1.143995392739063e-16
+    },
+    "source_region_concentration": {
+      "first_increment_relative_l2": 0.1384172801140008,
+      "second_increment_relative_l2": 0.06265113354562345,
+      "new_to_coarse_relative_l2": 0.16906464648829983,
+      "second_to_first_increment_ratio": 0.4526250876626374,
+      "increments_contract": true,
+      "reference": "fixed original-wind field on the common fine transport mesh",
+      "independent_cubature_maximum_relative_disagreement": 1.2019443393295785e-16
+    },
+    "flux": {
+      "first_increment_relative_l2": 0.11120672034178508,
+      "second_increment_relative_l2": 0.0760828434260578,
+      "new_to_coarse_relative_l2": 0.16466408048355932,
+      "second_to_first_increment_ratio": 0.6841568854132484,
+      "increments_contract": true,
+      "reference": "fixed original-wind field on the common fine transport mesh",
+      "independent_cubature_maximum_relative_disagreement": 0.0
+    },
+    "source_region_flux": {
+      "first_increment_relative_l2": 0.136936006146039,
+      "second_increment_relative_l2": 0.0703725468000288,
+      "new_to_coarse_relative_l2": 0.17685895486784012,
+      "second_to_first_increment_ratio": 0.5139082757019957,
+      "increments_contract": true,
+      "reference": "fixed original-wind field on the common fine transport mesh",
+      "independent_cubature_maximum_relative_disagreement": 1.1140080113684826e-16
+    },
+    "linear_recovery_controls": {
+      "original": {
+        "concentration": {
+          "relative_l2_difference": 1.4121903747529314e-12,
+          "absolute_l2_difference": 5.670732815335173e-20,
+          "reference_l2_norm": 4.015558324653849e-08,
+          "independent_squared_norm_relative_disagreement": 1.2230622610281108e-16,
+          "normalization": "same solved common-mesh reference field L2 norm",
+          "true_error_estimate": false
+        },
+        "flux": {
+          "relative_l2_difference": 1.5227365617233213e-11,
+          "absolute_l2_difference": 3.1955461220826854e-18,
+          "reference_l2_norm": 2.0985548008817765e-07,
+          "independent_squared_norm_relative_disagreement": 2.617402711828019e-16,
+          "normalization": "same solved common-mesh reference field L2 norm",
+          "true_error_estimate": false
+        }
+      },
+      "middle": {
+        "concentration": {
+          "relative_l2_difference": 1.2704220899848628e-12,
+          "absolute_l2_difference": 5.1486674488881884e-20,
+          "reference_l2_norm": 4.052721917760053e-08,
+          "independent_squared_norm_relative_disagreement": 0.0,
+          "normalization": "same solved common-mesh reference field L2 norm",
+          "true_error_estimate": false
+        },
+        "flux": {
+          "relative_l2_difference": 1.0567090877819221e-11,
+          "absolute_l2_difference": 2.2872494175565186e-18,
+          "reference_l2_norm": 2.1645024576797703e-07,
+          "independent_squared_norm_relative_disagreement": 2.5544869092730247e-16,
+          "normalization": "same solved common-mesh reference field L2 norm",
+          "true_error_estimate": false
+        }
+      }
+    },
+    "linear_recovery_controls_passed": true,
+    "contraction_screens": {
+      "concentration": true,
+      "flux": true,
+      "source_region_concentration": true,
+      "source_region_flux": true
+    },
+    "all_contraction_screens_passed": true
+  },
+  "verification_source_sha256": {
+    "tools/verification/dispersion_wind_refinement.py": "ec939ea828dd50a6eae9d268ab22b8d722f3fd39fe116a39120119c90744df34",
+    "tools/verification/dispersion_wind_state.py": "9f16383c17a8e780fc5755a050bca1c4958e7d3317f0dea451b266c038769f09",
+    "tools/verification/dispersion_frozen_refinement.py": "d0ab214341eeab3d67ccefbd0cad2c4f120f96faa4d8c99365e66848808d961e",
+    "tools/verification/dispersion_wind_mixing.py": "93f96d47c3655ca34d5274da8c9d7618d181909b30985d7ba72ba221ec05628d",
+    "tools/verification/advection_diffusion_constrained_wake.py": "eb863f95397e4e78c8a31da6193dcd38c9bedc50e08dd213c0193569ab84f3c0"
+  },
+  "generated_sha256": {
+    "geometry.npz": "498e300a98c5cec5fdc86b1a74c57263a575b621a13192af7292969337b0b823",
+    "fine-wind.npz": "1fcffe0119c3435704565394207e5521789cba6d7f033183192ce6b1075942ea",
+    "fine-state.npz": "588f89c4eaf138bf3cd6d1151aa8cc36d00703ec31651c742b156f6233ae53ca",
+    "middle-state.npz": "1e022780881f60479211517ff16b005c00929a451c828706ce59d8243511e51c",
+    "original-state.npz": "56685a7e57b30b7b665b872c80c7c7d34955b35be82dcfdb714515925a9d6fe5"
+  },
+  "evidence": "output/verification/dispersion-wind-refinement-corrected",
+  "archive": "/scratch/sahakyan/advection-diffusion-wind-refinement-evidence-20261130.tar.gz",
+  "scientific_runs": "sahakyan only",
+  "github_pushed": false
+}

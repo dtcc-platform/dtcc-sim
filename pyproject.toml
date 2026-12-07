@@ -25,6 +25,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+advection-diffusion = ["scipy>=1.12"]
 helmholtz = ["scipy>=1.12", "pymetis", "threadpoolctl>=3.1"]
 helmholtz-mesh = ["dtcc-core[volume] @ git+https://github.com/dtcc-platform/dtcc-core.git@530fc78c3344b17f061f7441e63e9bec20b5e6cf"]
 test = ["pytest"]

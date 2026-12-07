@@ -1,0 +1,269 @@
+{
+  "date": "2026-11-26",
+  "base_commit": "7af4a0cf854b16dc9cecba8dd539b1aea5c653fc",
+  "scope": "One direct P1 coarse-to-fine starting-state test on the original n32 problem",
+  "finer_case_resolved": false,
+  "n64_run": false,
+  "study_exit_code": 1,
+  "maintained_numerical_equation_unchanged": true,
+  "maintained_supg_solver_unchanged": true,
+  "runtime": {
+    "python": "3.12.16",
+    "dolfinx": "0.11.0",
+    "petsc": [
+      3,
+      25,
+      6
+    ],
+    "scalar_type": "float64",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2",
+    "mpi_ranks": 1
+  },
+  "core_direct_url": {
+    "url": "https://github.com/dtcc-platform/dtcc-core.git",
+    "vcs_info": {
+      "vcs": "git",
+      "commit_id": "350a2faefdc2977588d67156a6a86062333fa2a5",
+      "requested_revision": "350a2faefdc2977588d67156a6a86062333fa2a5"
+    }
+  },
+  "thread_limits": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "reference": {
+    "exact": "sin(pi*x)**4*sin(pi*y)**4",
+    "velocity": [
+      1.0,
+      0.4
+    ],
+    "diffusivity": ".003+.004*x+.002*y",
+    "source_identity": "Same independently expanded signed source as the capacity and initialization studies",
+    "source_integral": 0.0,
+    "dirichlet": 0.0,
+    "bounds": [
+      0.0,
+      1.0
+    ],
+    "n": 32,
+    "mesh": "Alternating triangles, jitter +-0.18/n, seed1729+n",
+    "relaxation": 0.45,
+    "residual_target": 1e-10,
+    "max_iterations": 50000,
+    "state_tolerance": 1e-12
+  },
+  "accepted_coarse": {
+    "path": "output/verification/advection-diffusion-initialization/refinement/initial-0.75/sharp-jitter-n16-w0.45-b0.xdmf",
+    "n": 16,
+    "initial_fraction": 0.75,
+    "relaxation": 0.45,
+    "actual_relative_residual": 9.481723894728182e-11,
+    "numerical_budget_normalized_error": 1.9255133053767934e-11,
+    "l2_error": 0.005287891542422252,
+    "origin_audit": "docs/validation/advection-diffusion-initialization.json",
+    "input_hashes_verified_against_origin": true
+  },
+  "interpolation": {
+    "method": "P1 barycentric interpolation on stored triangles",
+    "retriangulation": false,
+    "extrapolation": false,
+    "nearest_node_substitution": false,
+    "clipping": false,
+    "blending": false,
+    "dirichlet_trace_preserved": true,
+    "bounds_checked_by_unchanged_solver": true,
+    "transfer": {
+      "minimum_weight": 2.7292100638577416e-05,
+      "maximum_weight": 0.9902968310964576,
+      "partition_error": 2.220446049250313e-16,
+      "interpolation_min": -1.8358631618538806e-18,
+      "interpolation_max": 0.9883634013953827,
+      "target_count": 961,
+      "target_coordinates_match_baseline": true,
+      "assembled_source_matches_baseline": true
+    }
+  },
+  "saved_initial_field": {
+    "minimum": -1.8358631618538806e-18,
+    "maximum": 0.9883634013953827,
+    "maximum_absolute_boundary_value": 2.2492794056899427e-64,
+    "xdmf_extrema_match_actual_values": true,
+    "interpretation": "Initial vector only, not an accepted fine solution"
+  },
+  "experiment": {
+    "coarse_input": "output/verification/advection-diffusion-initialization/refinement/initial-0.75/sharp-jitter-n16-w0.45-b0.xdmf",
+    "input_sha256": {
+      "/scratch/sahakyan/advection-diffusion-20261126/output/verification/advection-diffusion-initialization/refinement/initial-0.75/sharp-jitter-n16-w0.45-b0.h5": "3455d52716b3de6730636dc37f97f96e0069fef305601e6d2d8c15c70d9de63a",
+      "/scratch/sahakyan/advection-diffusion-20261126/output/verification/advection-diffusion-initialization/refinement/initial-0.75/sharp-jitter-n16-w0.45-b0.xdmf": "2699abbef025420892c2cfbc15676693c4b6c25e24ed188e0548fa5f832090bf",
+      "output/verification/advection-diffusion-capacity/state-coordinates.npy": "187a1db5cac92352b819c16c4b5fa2a6e69a84e414ac810d96a9c011517f0857",
+      "output/verification/advection-diffusion-capacity/failed-state.npz": "792b7a4efc56cffeb3d98358222a26ceb03dbad9ddf1befabe658199b28b07ca"
+    },
+    "case": {
+      "n": 32,
+      "profile": "sharp",
+      "power": 4,
+      "background": 0.0,
+      "diffusivity_scale": 0.1,
+      "distorted": true,
+      "initial_fraction": null,
+      "initial_profile": "custom",
+      "initial_builder_supplied": true,
+      "max_iterations": 50000,
+      "geometry": {
+        "seed": 1761,
+        "jitter_fraction": 0.18,
+        "cell_count": 2048,
+        "h_max": 0.057729873900149,
+        "minimum_quality": 0.5049693305220833,
+        "minimum_area": 0.00021554139965134132,
+        "inverted_cells": 0
+      },
+      "source_total": -2.0325792617079388e-16,
+      "source_l1": 0.8228286866462943,
+      "exact_source_total": 0.0,
+      "assembled_source": 8.282263763703668e-14,
+      "source_quadrature_normalized_error": 1.0090301530638958e-13,
+      "exact_source_normalized_error": 2.4702338344478193e-16,
+      "low_order": {
+        "concentration_min": -0.04234489226655519,
+        "concentration_max": 0.9642454558772001,
+        "relative_algebraic_residual": 1.618480475955174e-15,
+        "modified_edges": 2229,
+        "maximum_free_offdiagonal": 0.0,
+        "minimum_free_column_sum": -2.42861286636753e-17,
+        "minimum_reduced_rhs": -0.005445732148831732,
+        "graph_row_sum_max": 8.673617379884035e-18,
+        "graph_column_sum_max": 7.806255641895632e-18,
+        "graph_energy": 0.02391610279154452,
+        "assembled_source": 8.282263763703668e-14,
+        "inlet_reaction_outward_flux": 8.283120283419931e-14,
+        "finite": true
+      },
+      "cases": [
+        {
+          "status": "failed",
+          "cfl": 0.45,
+          "error_type": "RuntimeError",
+          "error": "Source bound has no available neighbour capacity: lower, node=747, value=-2.53468805586e-23, numerator=-1.11949610215e-08, demand=1.11949610215e-08",
+          "failure_details": {
+            "iteration": 0,
+            "bound": "lower",
+            "node": 747,
+            "value": -2.534688055861622e-23,
+            "numerator": -1.1194961021543679e-08,
+            "demand": 1.1194961021543679e-08,
+            "available_capacity": 0.0,
+            "neighbour_indices": [
+              748,
+              763,
+              697,
+              729
+            ],
+            "neighbour_values": [
+              -4.499933063173714e-23,
+              -2.707182133243721e-23,
+              -2.570430772644447e-23,
+              0.0
+            ],
+            "neighbour_fixed": [
+              false,
+              false,
+              false,
+              true
+            ],
+            "minimum_free_concentration": -1.8358631618538806e-18,
+            "coordinates": [
+              0.9371606347448607,
+              0.0320385712647326,
+              0.0
+            ]
+          }
+        }
+      ],
+      "relaxation_l2_difference": null,
+      "mesh_start": {
+        "transfer": {
+          "minimum_weight": 2.7292100638577416e-05,
+          "maximum_weight": 0.9902968310964576,
+          "partition_error": 2.220446049250313e-16,
+          "interpolation_min": -1.8358631618538806e-18,
+          "interpolation_max": 0.9883634013953827,
+          "target_count": 961,
+          "target_coordinates_match_baseline": true,
+          "assembled_source_matches_baseline": true
+        },
+        "initial_min": -1.8358631618538806e-18,
+        "initial_max": 0.9883634013953827,
+        "trace_preserved": true,
+        "constructor": "Direct coarse P1 interpolation; no blending or clipping"
+      }
+    },
+    "numerical_checks_passed": false,
+    "accuracy_refinement_validated": false,
+    "n64_run": false
+  },
+  "tests": {
+    "passed": 28,
+    "selection": [
+      "tests/test_advection_diffusion_mesh_start.py",
+      "tests/test_advection_diffusion_initialization.py",
+      "tests/test_advection_diffusion_irregular.py",
+      "tests/test_advection_diffusion_source_bounds.py",
+      "tests/test_advection_diffusion_bounded.py"
+    ],
+    "log_sha256": "78a79ef0901faf9fe4d9b1779bd047e1f8e635a9d40c1959fbd997e012fca935",
+    "interpolation_checks": "Affine exactness including signed vertices, stored-diagonal P1 values, immutable inputs and outside-point rejection",
+    "interpretation": "Passing tests validate transfer and known failure reporting, not numerical acceptance of the fine case"
+  },
+  "file_sha256": {
+    "tools/verification/advection_diffusion_mesh_start.py": "c8e3c4cb11cfca94cbccac08e8305a48e269f49a9f1bdfbb925c390f68a5ce89",
+    "tools/verification/advection_diffusion_irregular.py": "edf2429a9ab6f6a5869ddfdf497321aaaa233bcf9841d6cf713fb5700411476e",
+    "tools/verification/advection_diffusion_limited.py": "2fdff46bdf586cf2379615ccc5836c78b45e9967daaf24790b37b6d25e323877",
+    "tools/verification/advection_diffusion_positivity.py": "50e39debd6da0087737679b88cbbf6c7ee1e573360edc70b1d39d1a5af35082e",
+    "tests/test_advection_diffusion_mesh_start.py": "3d37a34478317f8b71cecdfb532d16516b3074bf8384781bb88808e78a5dbcef",
+    "tests/test_advection_diffusion_initialization.py": "08cc31a8ff9182d958e0d37dc769bc71b2899d42a55c149796e893c698811527",
+    "tests/test_advection_diffusion_irregular.py": "ea18e2067c8d80eda137efb37bf180408a0df1db5fb76e2d727ee0f262e9b95c",
+    "tests/test_advection_diffusion_source_bounds.py": "c2710155c715d819523851d8962e94d6a5aef2ced889c444eb7cfacb6daced5b",
+    "tests/test_advection_diffusion_bounded.py": "a8aeb011fb8b3972798c505fc5e038619ae952cfab5aed720b8240fe2f6e1301",
+    "dtcc_sim/advection_diffusion/solver.py": "2c7668f5efb7a9138705709358ca7afd731d9aa55a46e71b77917937f4c2b8fb",
+    "dtcc_sim/advection_diffusion/parameters.py": "db9fa6414e362435e7863644891aedf14cad5c1b10a3be594377558f1e8c2954",
+    "docs/advection-diffusion-mesh-start.md": "baf699a7475a168aec2df1ff334836c52a834dd87b5cc26d7e0e63969896b022",
+    "docs/advection-diffusion-capacity.md": "0523324301d6a7b7702f4cd35c10590d91c8785ef8bbc3405e7049d9bcb23c20",
+    "tools/verification/README.md": "08c89997cbcd7ba2986893a9c838a6888f284d2bd8edaad3f3d48371663b91f9"
+  },
+  "input_sha256": {
+    "output/verification/advection-diffusion-initialization/refinement/initial-0.75/sharp-jitter-n16-w0.45-b0.h5": "3455d52716b3de6730636dc37f97f96e0069fef305601e6d2d8c15c70d9de63a",
+    "output/verification/advection-diffusion-initialization/refinement/initial-0.75/sharp-jitter-n16-w0.45-b0.xdmf": "2699abbef025420892c2cfbc15676693c4b6c25e24ed188e0548fa5f832090bf",
+    "output/verification/advection-diffusion-capacity/state-coordinates.npy": "187a1db5cac92352b819c16c4b5fa2a6e69a84e414ac810d96a9c011517f0857",
+    "output/verification/advection-diffusion-capacity/failed-state.npz": "792b7a4efc56cffeb3d98358222a26ceb03dbad9ddf1befabe658199b28b07ca",
+    "docs/validation/advection-diffusion-initialization.json": "04b0a9d1f72a0e2e9489c6b9f1bce2c170f3c95cf8b544b6d4f8ad67e5e03cb7",
+    "output/verification/advection-diffusion-initialization/refinement/n16.json": "37e6b82c52a5159392e941099810fa08f695a64134fa11a0ffd769176f481165",
+    "docs/validation/advection-diffusion-capacity.json": "55006dac965f629b97b176095ca05e763456e094657373991c1462ab362849e2"
+  },
+  "output_sha256": {
+    "output/verification/advection-diffusion-mesh-start/initial-n32.h5": "28071c98cbe5eb821db76c1322211faad0f3615583afa74d508711228574425c",
+    "output/verification/advection-diffusion-mesh-start/initial-n32.npz": "34c7e45831b926b4463f09fa08f25cb35c1f55be1312989ac0da6e949f05784d",
+    "output/verification/advection-diffusion-mesh-start/initial-n32.xdmf": "79927ae3997baa742f28aab733e386e76120019536cedcb3415fec14a7a946db",
+    "output/verification/advection-diffusion-mesh-start/summary.json": "3d6c4b62f4518d48c7f2354a4e98ad2e2b89c6284564463b945cfb4c126ac1f1"
+  },
+  "raw_evidence_sha256": {
+    ".agent/work/mesh-start/pilot-n32.json": "c8276877345160b913d3e48a5d3ce015bd7362e548cfd4b542043fa8af97d8c8",
+    ".agent/work/mesh-start/pytest.log": "78a79ef0901faf9fe4d9b1779bd047e1f8e635a9d40c1959fbd997e012fca935",
+    ".agent/work/mesh-start/study-final.log": "5b0471d46f7eecf35a0da337db5ca9c02b9f935b74e7cf6e204d87b2cec09a48",
+    ".agent/work/mesh-start/study.log": "b604f7ba95cb2514285ec1779ee945af6e84ba44dcb7fcede177085cf1d6a37b"
+  },
+  "archive": "/scratch/sahakyan/advection-diffusion-mesh-start-evidence-20261126.tar.gz",
+  "archive_sha256_sidecar": "/scratch/sahakyan/advection-diffusion-mesh-start-evidence-20261126.tar.gz.sha256",
+  "next": "Derive a source treatment or global steady iteration able to recover from source-incompatible near-zero patches, retaining the same problem and acceptance",
+  "limitations": [
+    "One specific coarse field tested",
+    "No accepted n32 solution",
+    "No n64 run",
+    "No new accuracy or convergence-rate claim",
+    "Serial research only"
+  ],
+  "github_writes": false
+}
