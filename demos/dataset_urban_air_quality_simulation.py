@@ -1,34 +1,33 @@
-"""Offline computed wind and an assumed pollutant release around one box."""
+"""Steady wind and passive pollutant dispersion over Chalmers Johanneberg."""
 
-from pathlib import Path
 from dtcc_core import datasets
 import dtcc_sim
-from dtcc_sim.navierstokes.domains import bluff_body_mesh
-from dtcc_sim.advection_diffusion import concentration_slice
+from dtcc_sim.advection_diffusion import concentration_slice, load_emissions
 
+center_x = 319970.0
+center_y = 6397910.0
+L = 250.0
+bounds = (center_x - L / 2, center_y - L / 2, center_x + L / 2, center_y + L / 2)
 output_dir = "output/dataset_urban_air_quality_simulation"
-mesh = bluff_body_mesh().repair_boundary_corners()
-mesh_path = Path(output_dir)/"input.dtcc"
-mesh.save(mesh_path)
+emissions = load_emissions("examples/emissions/johanneberg_point_scenario.json")
+height = emissions["features"][0]["geometry"]["coordinates"][2]
 
 result = datasets.urban_air_quality_simulation(
-    bounds=[0., 0., 6., 2.], mesh_path=mesh_path, output_dir=output_dir,
-    source_center=(1., 1., .5), source_sigma=.5, source_strength=1.e-6,
-    concentration_unit="kg/m^3", outlet_policy="open",
-    parameters={"diffusivity": .01},
+    bounds=bounds, mesh_crs="EPSG:3006", emissions=emissions,
+    concentration_unit="kg/m^3", output_dir=output_dir,
+    parameters={"diffusivity": 0.01},
     wind_parameters={
-        "nu": .5, "wind_speed": 1., "wind_dir_deg": 270.,
+        "mesh_domain_height": 80.0, "mesh_max_mesh_size": 12.5,
+        "mesh_lod": "lod2", "mesh_cache_dir": "output/city-mesh-cache",
+        "mesh_min_building_detail": 0.5, "wind_speed": 5.0, "wind_dir_deg": 270.0,
         "turbulence_model": "mixing_length", "inlet_profile": "log_law",
-        "wall_model": "log_law", "wall_function_height": .1, "z0": .05,
-        "u_ref_height": 1., "side_top_boundary": "slip",
-        "grad_div_gamma": 1., "backflow_beta": 2.,
-        "petsc_options": {"ksp_type": "preonly", "pc_type": "lu",
-                          "pc_factor_mat_solver_type": "mumps"},
+        "wall_model": "log_law", "side_top_boundary": "slip",
+        "grad_div_gamma": 1.0, "backflow_beta": 2.0,
     },
 )
 result.info()
-section = concentration_slice(result, height=.5)
-section.save(Path(output_dir)/"concentration_slice.vtu")
+section = concentration_slice(result, height=height)
+section.save(f"{output_dir}/concentration_slice.vtu")
 section.plot(field="concentration", projection="xy", coordinate_unit="m",
              scale_bar=True, theme="light",
-             title="Steady concentration at z = 0.5 m; wind +x; gap: building")
+             title=f"Johanneberg test tracer at z = {height:.2f} m")

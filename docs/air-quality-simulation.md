@@ -7,15 +7,11 @@ advection_diffusion.
 
 ## Run and inspect
 
-1. Install the real DOLFINx 0.11 runtime from fenicsx-env.yml, with PETSc MUMPS,
-   then install dtcc-sim[advection-diffusion].
-2. Run the [offline demo](../demos/dataset_urban_air_quality_simulation.py).
-   The [demo guide](dispersion-demo.md) explains the filled concentration slice,
-   output files and assumed source units.
-3. For real city geometry, use the optional
-   [Johanneberg example](../demos/dataset_urban_air_quality_johanneberg.py).
-   It downloads terrain/buildings or reuses the shared city cache. Rates are
-   explicitly assumed; it is not an observed pollution reconstruction.
+Use the real DOLFINx 0.11 runtime with PETSc MUMPS and the Core volume mesher.
+Run the [Johanneberg demo](../demos/dataset_urban_air_quality_simulation.py)
+from the repository root. It uses actual terrain and buildings from Core and
+shares the LOD2 mesh cache with the other city demos. The [demo guide](dispersion-demo.md)
+describes the assumed release, concentration slice and output files.
 
 The [dataset guide](urban-dispersion.md) covers supplied meshes, wind parameters,
 fields and provenance. The [emissions guide](dispersion-emissions.md) defines
@@ -47,7 +43,7 @@ DOLFINx/MUMPS compatibility before running numerical checks:
 - tests/test_bounded_advection_diffusion.py: variable-diffusion affine reference.
 - tests/test_dispersion_dataset.py: accepted same-mesh wind/closure coupling,
   native fields, failed-run cleanup and package provenance.
-- tests/test_dispersion_demo.py: the actual offline demo, plotting and repeat runs.
+- tests/test_dispersion_demo.py: repeated offline solves, plotting and package replay.
 
 The last two broader selections can be run locally in the same real runtime.
 The CI selection intentionally uses small independent cases.

@@ -162,7 +162,7 @@ def test_johanneberg_demo_uses_common_domain_and_valid_public_parameters():
     from dtcc_sim.advection_diffusion.dataset import UrbanAirQualitySimulationArgs
 
     root = Path(__file__).resolve().parents[1]
-    tree = ast.parse((root/"demos/dataset_urban_air_quality_johanneberg.py").read_text())
+    tree = ast.parse((root/"demos/dataset_urban_air_quality_simulation.py").read_text())
     values = {}
     for node in tree.body:
         if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
@@ -177,12 +177,16 @@ def test_johanneberg_demo_uses_common_domain_and_valid_public_parameters():
     call, = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
              and isinstance(node.func, ast.Attribute)
              and node.func.attr == "urban_air_quality_simulation"]
-    kwargs = {item.arg: ast.literal_eval(item.value) for item in call.keywords
-              if item.arg not in {"bounds", "emissions"}}
+    arguments = {item.arg: item.value for item in call.keywords}
+    assert isinstance(arguments["bounds"], ast.Name) and arguments["bounds"].id == "bounds"
+    kwargs = {name: ast.literal_eval(value) for name, value in arguments.items()
+              if name not in {"bounds", "emissions", "output_dir"}}
     args = UrbanAirQualitySimulationArgs(
         bounds=values["bounds"],
         emissions=load_emissions(root/"examples/emissions/johanneberg_point_scenario.json"),
         **kwargs)
+    assert args.mesh_path is None
+    assert args.mesh_crs == "EPSG:3006"
     wind = args.wind_parameters
     assert (wind.mesh_lod, wind.mesh_domain_height, wind.mesh_max_mesh_size,
             wind.mesh_min_building_detail) == ("lod2", 80., 12.5, .5)

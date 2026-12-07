@@ -285,5 +285,5 @@ retained without modifying the input. Buildings remain gaps in the fluid
 section. This is a filled preview of the 3D result, not a 2D numerical model.
 It can also be created from a reopened native package without FEniCSx.
 
-The [offline demo](dispersion-demo.md) computes wind and transport together
+The [Johanneberg demo](dispersion-demo.md) computes wind and transport together
 and saves a ParaView-readable slice using the same API.

@@ -7,9 +7,8 @@ and the frozen accepted eddy-viscosity expression enter transport without a
 projection. Effective diffusivity is parameters.diffusivity plus the accepted
 eddy viscosity divided by turbulent_schmidt (default 0.7).
 
-For a small offline example with a box obstruction, run
-[the standalone dispersion demo](dispersion-demo.md). It uses the public
-dataset API and needs no downloaded city mesh or saved research checkpoints.
+The [Johanneberg demo](dispersion-demo.md) uses the public dataset API with the
+shared city domain, real terrain and buildings, and an assumed point release.
 
 ## Supplied native geometry
 
