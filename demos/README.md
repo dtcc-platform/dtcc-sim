@@ -23,10 +23,12 @@ to continue where provided.
 | [dataset_urban_heat.py](dataset_urban_heat.py) | Heat through the dataset API | Real FEniCSx; city data |
 | [dataset_urban_wind.py](dataset_urban_wind.py) | Stationary Navier–Stokes wind through the dataset API | Real FEniCSx; city data |
 | [dataset_urban_wind_stokes.py](dataset_urban_wind_stokes.py) | Stokes wind through the dataset API | Real FEniCSx; city data |
+| [dataset_urban_air_quality_simulation.py](dataset_urban_air_quality_simulation.py) | Steady wind and passive pollutant dispersion over Johanneberg, with a horizontal concentration slice | Serial real FEniCSx 0.11, MUMPS, Core volume mesher, live or cached city data |
 | [dataset_air_quality_field.py](dataset_air_quality_field.py) | Air-quality field reconstruction through the dataset API | Real FEniCSx; live data |
 | [dataset_urban_noise.py](dataset_urban_noise.py) | City noise wave amplitude through the dataset API | Complex FEniCSx; city data |
 | [dataset_urban_flood.py](dataset_urban_flood.py) | Experimental shallow-water pulse over point-cloud-derived city terrain | Real FEniCSx 0.11; live city data |
 | [dataset_traffic.py](dataset_traffic.py) | Traffic assignment using road and population/employment data | Standard Python environment; live data |
+| [dataset_people.py](dataset_people.py) | Animated synthetic pedestrians on mapped streets around Chalmers | Standard Python environment; cached or live OpenStreetMap roads |
 
 ## Solver examples
 
@@ -44,6 +46,22 @@ to continue where provided.
 | [shallow_water_pulse.py](shallow_water_pulse.py) | Experimental wetting/drying pulse on a closed unit square | Real FEniCSx 0.11; offline |
 
 ## Requirements and limitations
+
+The air-quality simulation uses the shared Johanneberg LOD2 mesh and a supplied
+point-source scenario with an assumed emission rate. Run it in the real FEniCSx
+environment with PETSc MUMPS and the Core volume mesher.
+
+~~~bash
+conda activate fenicsx-env
+python demos/dataset_urban_air_quality_simulation.py
+~~~
+
+The plot shows a horizontal concentration slice at the release elevation.
+Results under `output/dataset_urban_air_quality_simulation` include wind and
+concentration fields, a city surface, a slice VTU and a native package. Allow
+several minutes and several GiB for the city solve. See the [demo guide](../docs/dispersion-demo.md)
+and [air-quality workflow](../docs/air-quality-simulation.md).
+
 
 The shallow-water examples use the retained experimental reference in the
 common real DOLFINx 0.11 environment. Activate `fenicsx-env`, unset
@@ -101,8 +119,8 @@ objects and solver diagnostics for custom scenarios.
 Geographic Gothenburg demos use a 250 × 250 m box centred on Chalmers Johanneberg
 (EPSG:3006: 319970, 6397910). Each script defines `center_x`,
 `center_y` and `L`, with bounds at centre ± `L / 2`, giving
-`(319845, 6397785, 320095, 6398035)`. The air-quality demo keeps
-its Stockholm domain and 100 m target size chosen for sensor coverage, using
+`(319845, 6397785, 320095, 6398035)`. The sensor-based air-quality field demo uses
+a Stockholm domain and 100 m target size chosen for station coverage, using
 LOD1 and the same cache infrastructure in a separate geometry entry.
 The Stockholm LOD2 volume currently fails inside TetGen; the demo selects LOD1
 explicitly. The Gothenburg LOD2 volume is supported.
@@ -119,9 +137,10 @@ Local geometry and quality constraints also affect actual element sizes.
 The noise source is at the domain centre, 2 m above sampled terrain.
 Traffic uses a road network rather than a volume mesh. The direct reconstruction
 example uses reproducible synthetic temperatures 5–15 m above sampled terrain;
-observations outside the air volume are excluded. The air-quality dataset example
-uses a 750 × 750 m Stockholm domain containing street stations; rooftop stations
-with missing elevations cannot be placed above the ground mesh. It requires
+observations outside the air volume are excluded. The air-quality field
+reconstruction example uses a 750 × 750 m Stockholm domain containing street
+stations. Rooftop stations with missing elevations cannot be placed above the
+ground mesh. The example requires
 finite NO2 observations and fails if none are available. The provider's latest
 available values may be historical; inspect station timestamps before interpreting
 the field as present conditions. It reconstructs concentrations, without modelling transport
@@ -175,3 +194,10 @@ wind-tunnel measurements around isolated buildings in the
 wakes, and is not validated for city areas. The
 cavity uses a smooth tangential lid that vanishes at its edges. Channel and
 bluff-body meshes use native Core geometry without Gmsh.
+
+### People
+
+The People example opens a Matplotlib animation of a small sample of
+synthetic walkers on the 250 × 250 m Johanneberg domain. The preview uses
+mapped streets and illustrative trips. The population, transit and package
+examples are in the [People guide](../docs/people.md).

@@ -3,6 +3,10 @@
 - Follow [DESIGN.md](DESIGN.md) for architecture and contracts,
   [CONTRIBUTING.md](CONTRIBUTING.md) for development and verification, and
   [demo guidelines](docs/demo-guidelines.md) when adding or revising demos.
+- Use actual city geometry for urban simulation demos. Use the shared Chalmers
+  Johanneberg bounds `(319845, 6397785, 320095, 6398035)` in EPSG:3006 unless
+  the workflow requires a documented data-coverage exception. Keep synthetic
+  verification of urban workflows in tests or verification tools.
 - Use the configured human Git identity. Before committing, check
   `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` against
   `git config user.name` and `git config user.email`. If missing or ambiguous,

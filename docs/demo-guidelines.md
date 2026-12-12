@@ -12,9 +12,11 @@ repeat another demo; prefer improving an existing example over adding one.
 - Name dataset examples `dataset_<name>.py`: request a model, call `.info()`,
   then plot or view the relevant result. Direct builder or solver examples
   should teach a distinct workflow. Use domain names for datasets.
-- Prefer small, offline inputs where possible. State environments, live-data
-  requirements, units and limitations in the [demo catalog](../demos/README.md).
-  Missing required dependencies or data must fail clearly, without fake results.
+- Run urban simulation demos on actual city data in the shared domain. Reuse
+  cached city inputs when available. Put synthetic verification cases for urban
+  workflows in tests or verification tools. State environments, data requirements,
+  units and limitations in the [demo catalog](../demos/README.md). Missing
+  required dependencies or data must fail clearly.
 - Use Core’s `object.plot(...)` as the main plotting entrypoint and show a useful
   visualization without a flag. Save only useful artifacts under
   `output/`; directory creation belongs in the library. Solvers handle
@@ -38,8 +40,10 @@ use `workers=1`: the parallel backend uses multiprocessing `spawn`, which
 re-executes top-level scripts. Teach parallel execution through the launcher.
 Helmholtz amplitude is not sound-pressure level or dB.
 
-City volume examples use the Chalmers Johanneberg domain and common LOD2/cache settings
-listed in the [demo catalog](../demos/README.md). The Stockholm sensor example
-keeps its coverage-driven bounds and resolution. Analytical equation demos keep
-their synthetic meshes. Keep changes to shared city settings consistent across
-heat, wind, reconstruction and noise examples.
+Use the 250 × 250 m Chalmers Johanneberg domain with bounds
+`(319845, 6397785, 320095, 6398035)` in EPSG:3006. City volume examples share
+the LOD2 geometry and mesh cache described in the [demo catalog](../demos/README.md).
+The Stockholm sensor example uses bounds and resolution chosen for station
+coverage. Standalone equation examples may use analytical reference domains.
+Keep shared city settings consistent across heat, wind, dispersion,
+reconstruction and noise examples.

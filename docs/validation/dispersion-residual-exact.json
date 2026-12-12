@@ -1,0 +1,599 @@
+{
+  "passed": true,
+  "date": "2026-11-30",
+  "baseline_commit": "7bf4b369f8b33da46449096c481717408b7f23d2",
+  "scope": "Known-exact-solution test of the unchanged coarse-only city marking rule",
+  "numerical_acceptance_passed": true,
+  "error_measurement_audits_passed": true,
+  "true_error_against_manufactured_solution": true,
+  "city_accuracy_established": false,
+  "general_estimator_guarantee_established": false,
+  "rule_changed": false,
+  "city_fine_fields_used": false,
+  "exact_errors_used_for_selection": false,
+  "exact_fixture_used_previously_for_backend": true,
+  "first_application_of_this_rule_to_fixture": true,
+  "selection": {
+    "target_cells": 29808,
+    "candidate_cells": 29938,
+    "marked_cells": 2024,
+    "trials": [
+      {
+        "marked_cells": 2944,
+        "cells": 37836
+      },
+      {
+        "marked_cells": 1472,
+        "cells": 24290
+      },
+      {
+        "marked_cells": 2208,
+        "cells": 31818
+      },
+      {
+        "marked_cells": 1840,
+        "cells": 27914
+      },
+      {
+        "marked_cells": 2024,
+        "cells": 29938
+      }
+    ],
+    "score_audit": {
+      "degree": 10,
+      "audit_degree": 14,
+      "relative_l1_score_difference": 2.5592098587879943e-16
+    },
+    "containment_violation": 7.105427357601002e-15,
+    "parent_volume_relative_error": 1.3156142841808124e-14,
+    "frozen_sha256": "8ee388b1fafa4107596bb9d91d7be7c37147f8074feff2cb49a6abaf8fdc8848",
+    "exact_errors_available_at_selection": false
+  },
+  "forcing_audit": {
+    "passed": true,
+    "maximum_absolute_difference": 2.4868995751603507e-14,
+    "relative_difference": 3.824403863980268e-15,
+    "method": "NumPy expanded source versus independently differentiated UFL total-flux divergence"
+  },
+  "exact_norm_audit": {
+    "analytic_concentration_squared_norm": 0.020444393157958984,
+    "passed": true,
+    "tensor_order32": {
+      "concentration_squared": 0.020444393157958915,
+      "flux_squared": 0.02640882554505638
+    },
+    "tensor_order48": {
+      "concentration_squared": 0.02044439315795872,
+      "flux_squared": 0.02640882554505613
+    }
+  },
+  "cases": {
+    "base": {
+      "passed": true,
+      "diagnostics": {
+        "iterations": 6,
+        "relative_kkt_residual": 2.744697637819103e-14,
+        "relative_balance_residual": 2.6030167189010245e-15,
+        "bound_violation": 0.0,
+        "active_lower": 514,
+        "active_upper": 0,
+        "algebraic_converged": true,
+        "constraint_residual_normalization": "rhs L2; max(1,row throughput L2) for homogeneous reduced rhs",
+        "formulation": "bounded_mixed_cg1_bdm1",
+        "cells": 8832,
+        "concentration_dofs": 1989,
+        "flux_dofs": 55872,
+        "concentration_min": 0.0,
+        "concentration_max": 0.7862788798914486,
+        "source_total": 0.0,
+        "source_quadrature_error": 5.469477822971617e-16,
+        "source_quadrature_relative_error": 1.538671973902924e-15,
+        "maximum_cell_balance_error": 7.721552347170202e-17,
+        "sum_absolute_cell_balance_errors": 5.895578081062065e-16,
+        "geometric_divergence_balance_error": 7.721326471717604e-17,
+        "flux_by_boundary": {
+          "concentration": -0.006789965477455551,
+          "closed": 0.0,
+          "outflow": 0.006789965477455334,
+          "open": 0.0
+        },
+        "global_budget_error": 2.1684043449710089e-16,
+        "closed_wall_normal_flux_max": 0.0,
+        "maximum_outlet_moment_residual": 6.098637220230962e-20,
+        "diffusivity_min": 0.03,
+        "diffusivity_max": 0.046,
+        "objective_quadrature_degree": 8,
+        "source_quadrature_degree": 18,
+        "open_boundary_quadrature_degree": 12,
+        "source_audit_quadrature_degree": 26,
+        "boundary_conditions": [
+          {
+            "kind": "concentration",
+            "tags": [],
+            "facets": 128
+          },
+          {
+            "kind": "outflow",
+            "tags": [],
+            "facets": 128
+          },
+          {
+            "kind": "closed",
+            "tags": [],
+            "facets": 1664
+          }
+        ],
+        "open_boundary_audit": {
+          "audit_degree": 20,
+          "sum_absolute_moment_error": 0.0,
+          "relative_moment_error": 0.0,
+          "incoming_faces": 0,
+          "mixed_direction_faces": 0,
+          "minimum_normal_velocity": 0.0,
+          "passed": true
+        },
+        "parameters": {
+          "diffusivity": 0.01,
+          "lower_bound": 0.0,
+          "upper_bound": 1.0,
+          "quadrature_degree": 8,
+          "source_quadrature_degree": 18,
+          "max_iterations": 100,
+          "open_quadrature_degree": 12
+        },
+        "checks": {
+          "bounds": true,
+          "kkt": true,
+          "constraints": true,
+          "source": true,
+          "local_conservation": true,
+          "global_conservation": true,
+          "geometric_divergence": true,
+          "closed_walls": true,
+          "outlet_moments": true,
+          "open_boundary_quadrature": true
+        },
+        "passed": true,
+        "provenance": {
+          "reference": "https://arxiv.org/abs/1506.06099v2",
+          "formulation": "weighted primitive Type-2 CG1/BDM1 adaptation; not stabilized section4.3",
+          "dolfinx": "0.11.0",
+          "scipy": "1.18.1",
+          "numpy": "2.5.5",
+          "petsc": [
+            3,
+            25,
+            6
+          ],
+          "scalar": "float64",
+          "mpi_ranks": 1,
+          "numerical_source_sha256": {
+            "_bounded_assembly.py": "21cf05b27c3130dc5c92ad1f94271b171e09faf9eb9f5b4fcfef8cba442657be",
+            "_bounded_kernel.py": "b518670fba98450c090fc28a9bd7bdc68b52457e07cc173910b32d247c9ab41c",
+            "_bounded_qp.py": "bf15f55e618b54ddc1eb9a2433774d719b2cd531997aaced5f2ca2a6af1d150c",
+            "_bounded_coefficients.py": "343000957a0451351fe0374b17bb513e444dc636b860bffa3b71d85f4dab04b3",
+            "parameters.py": "6714243951d800c47f8e6c5906ca786f3fd4f85f3c6fdd689d38aee665401bd0",
+            "boundaries.py": "bf18fa87386a7cd2159d69fb663485ce5658bb56705acf6d76c380a48dc8c378",
+            "bounded_solver.py": "c1ab2927ce9b796f93311d8870ae70e4afdf6d4469d3cb20b72dee354cf20302"
+          },
+          "mesh_coordinates_sha256": "c9b91bee643e11c9082ee062e3b5d1e3db4bf64aeac5886537dfb8e920891f27",
+          "cell_connectivity_sha256": "c21534f1fed8dab5a5a02d08a1b1a96ecd84c558b649797f371698c5b97a456c",
+          "wind_samples_sha256": "dbe7463378be5bbfc23c2caccf4a693c79eaba0b34b896a549338726e6e20ee5",
+          "diffusivity_samples_sha256": "72f2d2d7cc09fc349f83009200833327d09ee5e2ab0625cfc0e859880b20879d",
+          "source_cell_integrals_sha256": "b45536934d25235061524ccec7ce0c40376f3c95bac385de22b691b067b72872",
+          "objective_csr_sha256": {
+            "indptr": "ecefdd44358721a50ef34857604ee45fdfbf373d9e7d5c6655b56fc76ecfd9c2",
+            "indices": "ae87cbb296c1b17ac58e120a51acf43d5fb93e5adb25d22c3185ea4dfe5ccc43",
+            "data": "110832f2ee96732384ff7313c11f5177106ebc1dc7c0e7a75e659d3f5f168859"
+          },
+          "constraint_csr_sha256": {
+            "indptr": "64eba0635cd7d877f75fd44db3463f07d3d21450ff093eb14ca4c7a969db9426",
+            "indices": "65828fec7276712769c4d1e73f3b42535a26a15abef79ac7d2d2c5a167e1bfb0",
+            "data": "506df7922123308520c1142ab660eb3f83a3e9eb0219e407e66635519937b772"
+          },
+          "objective_linear_sha256": "ded073b734b4bd13228bd72d907fe11e205af4c0b3cd688a69784fef4b07aa98",
+          "fixed_ids_sha256": "fe9431cbc982b991846475852b5922678af110b8a7da1c411cf7359adaf89132",
+          "fixed_values_sha256": "dd20415b20e2c10364a4f337ad876b0e5d5bba68bd18b4b6516d7fcecd78ef52",
+          "boundary_assignment_sha256": "c0aed99ca7a864ae1cd3dca51e8a18f0d4748a2ac931fffbdc1adf21ccbf5377"
+        }
+      },
+      "elapsed_s": 50.16188073903322,
+      "geometry": {
+        "cells": 8832,
+        "vertices": 1989,
+        "fluid_volume": 22.999999999999986,
+        "core_cells": 384,
+        "core_volume": 0.9999999999999993,
+        "global_max_edge": 0.43301270189222085,
+        "core_max_edge": 0.4330127018922193,
+        "core_median_max_edge": 0.43301270189221924,
+        "minimum_quality": 0.7559526299369212,
+        "total_exterior_area": 60.0,
+        "building_area": 5.0,
+        "artificial_exterior_facets": 0
+      },
+      "exact_error": {
+        "relative_concentration_l2_error": 0.40827204900834074,
+        "relative_flux_l2_error": 0.374381734257816,
+        "exterior_concentration_l2_error": 0.009446173149573665,
+        "degree20": {
+          "concentration_squared_error": 0.0034077954672873654,
+          "flux_squared_error": 0.003701505433019391,
+          "exact_exterior_concentration_squared_error": 8.923018717172645e-05,
+          "quadrature_degree": 20,
+          "analytic_exterior_cells": 8448
+        },
+        "degree24": {
+          "concentration_squared_error": 0.003407795467287532,
+          "flux_squared_error": 0.003701505433019477,
+          "exact_exterior_concentration_squared_error": 8.923018717172645e-05,
+          "quadrature_degree": 24,
+          "analytic_exterior_cells": 8448
+        },
+        "relative_squared_error_quadrature_disagreement": 4.8868382886349515e-14,
+        "true_error_against_manufactured_solution": true
+      }
+    },
+    "residual": {
+      "passed": true,
+      "diagnostics": {
+        "iterations": 6,
+        "relative_kkt_residual": 4.8592458567598354e-11,
+        "relative_balance_residual": 8.111297647484444e-15,
+        "bound_violation": 0.0,
+        "active_lower": 1302,
+        "active_upper": 1,
+        "algebraic_converged": true,
+        "constraint_residual_normalization": "rhs L2; max(1,row throughput L2) for homogeneous reduced rhs",
+        "formulation": "bounded_mixed_cg1_bdm1",
+        "cells": 29938,
+        "concentration_dofs": 6038,
+        "flux_dofs": 184932,
+        "concentration_min": 0.0,
+        "concentration_max": 1.0,
+        "source_total": -2.4001525593397854e-17,
+        "source_quadrature_error": 2.0089322339679898e-16,
+        "source_quadrature_relative_error": 5.651536474185504e-16,
+        "maximum_cell_balance_error": 7.578847809637044e-17,
+        "sum_absolute_cell_balance_errors": 8.605373154276171e-16,
+        "geometric_divergence_balance_error": 7.578874141553185e-17,
+        "flux_by_boundary": {
+          "concentration": -0.0011614207480314933,
+          "closed": 0.0,
+          "outflow": 0.0011614207480315092,
+          "open": 0.0
+        },
+        "global_budget_error": 3.983087731168622e-17,
+        "closed_wall_normal_flux_max": 0.0,
+        "maximum_outlet_moment_residual": 4.817499887508833e-21,
+        "diffusivity_min": 0.03,
+        "diffusivity_max": 0.046,
+        "objective_quadrature_degree": 8,
+        "source_quadrature_degree": 18,
+        "open_boundary_quadrature_degree": 12,
+        "source_audit_quadrature_degree": 26,
+        "boundary_conditions": [
+          {
+            "kind": "concentration",
+            "tags": [],
+            "facets": 402
+          },
+          {
+            "kind": "outflow",
+            "tags": [],
+            "facets": 196
+          },
+          {
+            "kind": "closed",
+            "tags": [],
+            "facets": 2938
+          }
+        ],
+        "open_boundary_audit": {
+          "audit_degree": 20,
+          "sum_absolute_moment_error": 0.0,
+          "relative_moment_error": 0.0,
+          "incoming_faces": 0,
+          "mixed_direction_faces": 0,
+          "minimum_normal_velocity": 0.0,
+          "passed": true
+        },
+        "parameters": {
+          "diffusivity": 0.01,
+          "lower_bound": 0.0,
+          "upper_bound": 1.0,
+          "quadrature_degree": 8,
+          "source_quadrature_degree": 18,
+          "max_iterations": 100,
+          "open_quadrature_degree": 12
+        },
+        "checks": {
+          "bounds": true,
+          "kkt": true,
+          "constraints": true,
+          "source": true,
+          "local_conservation": true,
+          "global_conservation": true,
+          "geometric_divergence": true,
+          "closed_walls": true,
+          "outlet_moments": true,
+          "open_boundary_quadrature": true
+        },
+        "passed": true,
+        "provenance": {
+          "reference": "https://arxiv.org/abs/1506.06099v2",
+          "formulation": "weighted primitive Type-2 CG1/BDM1 adaptation; not stabilized section4.3",
+          "dolfinx": "0.11.0",
+          "scipy": "1.18.1",
+          "numpy": "2.5.5",
+          "petsc": [
+            3,
+            25,
+            6
+          ],
+          "scalar": "float64",
+          "mpi_ranks": 1,
+          "numerical_source_sha256": {
+            "_bounded_assembly.py": "21cf05b27c3130dc5c92ad1f94271b171e09faf9eb9f5b4fcfef8cba442657be",
+            "_bounded_kernel.py": "b518670fba98450c090fc28a9bd7bdc68b52457e07cc173910b32d247c9ab41c",
+            "_bounded_qp.py": "bf15f55e618b54ddc1eb9a2433774d719b2cd531997aaced5f2ca2a6af1d150c",
+            "_bounded_coefficients.py": "343000957a0451351fe0374b17bb513e444dc636b860bffa3b71d85f4dab04b3",
+            "parameters.py": "6714243951d800c47f8e6c5906ca786f3fd4f85f3c6fdd689d38aee665401bd0",
+            "boundaries.py": "bf18fa87386a7cd2159d69fb663485ce5658bb56705acf6d76c380a48dc8c378",
+            "bounded_solver.py": "c1ab2927ce9b796f93311d8870ae70e4afdf6d4469d3cb20b72dee354cf20302"
+          },
+          "mesh_coordinates_sha256": "6cbf9704bb74b77ef85ba47757bef30514bf9d2a0901d47d499e6fab41d45da5",
+          "cell_connectivity_sha256": "d6a1787e73672abcaf2256d69805711e9a71802843e85b0bd8f80c47f9cd4848",
+          "wind_samples_sha256": "95c1028b1d4a8f9d4831de364f2c334565d1b7caf0505e5b2ff5781199ac9535",
+          "diffusivity_samples_sha256": "cb2fe94503a38ee6cb2e3490efd6db74bf7f87c331152315fdb5a8e3c85416ce",
+          "source_cell_integrals_sha256": "f5793caf35d64166de5c9d00ce9b287897af5ce85b9c77573c3936d3631ab68e",
+          "objective_csr_sha256": {
+            "indptr": "91c1a8fd8760a5d469f382daf64a5f6a1da9e8e01c51ba32e431fdc9923af9b2",
+            "indices": "9c43ae92209f20dcb8eb55952d08928327b4ed5328ee7ed8a72425cf6dcf3c89",
+            "data": "126e88b033c041cb717db2eb46794679bbeb3025af67aef57102e7fe37ca2084"
+          },
+          "constraint_csr_sha256": {
+            "indptr": "bbaa137320455d7dd37d25f3f8bfa006e6f4e207fbf7dc6e7d8c8224b4ac91ba",
+            "indices": "9b63b134a0a922e81d0a1c1fa03a0e11f06bb649c0a262d89a677345b87954a1",
+            "data": "1c0a4fc5c0eaf0ba4e78113267f54260b9c4a78c9a558567c01153d18d77252e"
+          },
+          "objective_linear_sha256": "d9927e8f794c076483eb0a27af144ef2664ae8bc5cc8ecadfc4090c661ca6555",
+          "fixed_ids_sha256": "fdd6ae956eea9a6d4aec222cbdde6a8634afc1f6895ba926e9d00441919f0acd",
+          "fixed_values_sha256": "0ad3a9ae83ec76da62d921614662273823cc7626897bb7ec1f427552b46be183",
+          "boundary_assignment_sha256": "9285e2ba50bcabdd877da051dac05a8fe1d5449be1acde2417c95f4717837585"
+        }
+      },
+      "elapsed_s": 184.95447289198637,
+      "geometry": {
+        "cells": 29938,
+        "vertices": 6038,
+        "fluid_volume": 23.0,
+        "core_cells": 3072,
+        "core_volume": 1.0000000000000004,
+        "global_max_edge": 0.43301270189222085,
+        "core_max_edge": 0.21650635094611032,
+        "core_median_max_edge": 0.21650635094610962,
+        "minimum_quality": 0.7559526299369155,
+        "total_exterior_area": 60.0,
+        "building_area": 5.0,
+        "artificial_exterior_facets": 0
+      },
+      "exact_error": {
+        "relative_concentration_l2_error": 0.13768560724958512,
+        "relative_flux_l2_error": 0.126791389435312,
+        "exterior_concentration_l2_error": 0.0016777820778011846,
+        "degree20": {
+          "concentration_squared_error": 0.00038757103503850933,
+          "flux_squared_error": 0.00042454976984272654,
+          "exact_exterior_concentration_squared_error": 2.8149527005908606e-06,
+          "quadrature_degree": 20,
+          "analytic_exterior_cells": 26866
+        },
+        "degree24": {
+          "concentration_squared_error": 0.0003875710350385096,
+          "flux_squared_error": 0.0004245497698427269,
+          "exact_exterior_concentration_squared_error": 2.8149527005908606e-06,
+          "quadrature_degree": 24,
+          "analytic_exterior_cells": 26866
+        },
+        "relative_squared_error_quadrature_disagreement": 8.938192582473906e-16,
+        "true_error_against_manufactured_solution": true
+      }
+    },
+    "uniform": {
+      "passed": true,
+      "diagnostics": {
+        "iterations": 6,
+        "relative_kkt_residual": 1.4874381626146788e-13,
+        "relative_balance_residual": 1.4631388773841337e-14,
+        "bound_violation": 0.0,
+        "active_lower": 1460,
+        "active_upper": 0,
+        "algebraic_converged": true,
+        "constraint_residual_normalization": "rhs L2; max(1,row throughput L2) for homogeneous reduced rhs",
+        "formulation": "bounded_mixed_cg1_bdm1",
+        "cells": 29808,
+        "concentration_dofs": 6103,
+        "flux_dofs": 185328,
+        "concentration_min": 0.0,
+        "concentration_max": 0.9282133335487273,
+        "source_total": 2.7755575615628914e-17,
+        "source_quadrature_error": 2.0352761321900926e-16,
+        "source_quadrature_relative_error": 5.725714020821461e-16,
+        "maximum_cell_balance_error": 2.7289029868281245e-16,
+        "sum_absolute_cell_balance_errors": 1.1648355941087538e-15,
+        "geometric_divergence_balance_error": 2.728835224192344e-16,
+        "flux_by_boundary": {
+          "concentration": -0.0029215518869352385,
+          "closed": 0.0,
+          "outflow": 0.0029215518869346877,
+          "open": 0.0
+        },
+        "global_budget_error": 5.785302792382652e-16,
+        "closed_wall_normal_flux_max": 0.0,
+        "maximum_outlet_moment_residual": 1.1011428314305904e-20,
+        "diffusivity_min": 0.03,
+        "diffusivity_max": 0.046,
+        "objective_quadrature_degree": 8,
+        "source_quadrature_degree": 18,
+        "open_boundary_quadrature_degree": 12,
+        "source_audit_quadrature_degree": 26,
+        "boundary_conditions": [
+          {
+            "kind": "concentration",
+            "tags": [],
+            "facets": 288
+          },
+          {
+            "kind": "outflow",
+            "tags": [],
+            "facets": 288
+          },
+          {
+            "kind": "closed",
+            "tags": [],
+            "facets": 3744
+          }
+        ],
+        "open_boundary_audit": {
+          "audit_degree": 20,
+          "sum_absolute_moment_error": 0.0,
+          "relative_moment_error": 0.0,
+          "incoming_faces": 0,
+          "mixed_direction_faces": 0,
+          "minimum_normal_velocity": 0.0,
+          "passed": true
+        },
+        "parameters": {
+          "diffusivity": 0.01,
+          "lower_bound": 0.0,
+          "upper_bound": 1.0,
+          "quadrature_degree": 8,
+          "source_quadrature_degree": 18,
+          "max_iterations": 100,
+          "open_quadrature_degree": 12
+        },
+        "checks": {
+          "bounds": true,
+          "kkt": true,
+          "constraints": true,
+          "source": true,
+          "local_conservation": true,
+          "global_conservation": true,
+          "geometric_divergence": true,
+          "closed_walls": true,
+          "outlet_moments": true,
+          "open_boundary_quadrature": true
+        },
+        "passed": true,
+        "provenance": {
+          "reference": "https://arxiv.org/abs/1506.06099v2",
+          "formulation": "weighted primitive Type-2 CG1/BDM1 adaptation; not stabilized section4.3",
+          "dolfinx": "0.11.0",
+          "scipy": "1.18.1",
+          "numpy": "2.5.5",
+          "petsc": [
+            3,
+            25,
+            6
+          ],
+          "scalar": "float64",
+          "mpi_ranks": 1,
+          "numerical_source_sha256": {
+            "_bounded_assembly.py": "21cf05b27c3130dc5c92ad1f94271b171e09faf9eb9f5b4fcfef8cba442657be",
+            "_bounded_kernel.py": "b518670fba98450c090fc28a9bd7bdc68b52457e07cc173910b32d247c9ab41c",
+            "_bounded_qp.py": "bf15f55e618b54ddc1eb9a2433774d719b2cd531997aaced5f2ca2a6af1d150c",
+            "_bounded_coefficients.py": "343000957a0451351fe0374b17bb513e444dc636b860bffa3b71d85f4dab04b3",
+            "parameters.py": "6714243951d800c47f8e6c5906ca786f3fd4f85f3c6fdd689d38aee665401bd0",
+            "boundaries.py": "bf18fa87386a7cd2159d69fb663485ce5658bb56705acf6d76c380a48dc8c378",
+            "bounded_solver.py": "c1ab2927ce9b796f93311d8870ae70e4afdf6d4469d3cb20b72dee354cf20302"
+          },
+          "mesh_coordinates_sha256": "5b2fb5702d03e3009d41c00f63f2f0c285067d6b6c7667a1f7edf52db8550897",
+          "cell_connectivity_sha256": "80e5e075e2573ad800b264d4e543d67afee6a24b79a404d80055b97cf91e21e5",
+          "wind_samples_sha256": "c28c16e859edf61d33164d601374406a8dd78fd5e315fdb335543a4ebca89d80",
+          "diffusivity_samples_sha256": "7a4c6dcf212e351bb1dd4ad2d6156522329280e6efb14d5e27bb748a9af36de2",
+          "source_cell_integrals_sha256": "4390d0403e84035418e73c47b3ab974351b27056565dcf3d218619833d3f539d",
+          "objective_csr_sha256": {
+            "indptr": "0e2ba507bc158c997dbec4198d021480660657de46a9bf18f5a39d145a396cf3",
+            "indices": "9b2e52342568ea7e22f4ff365357cbb6e0dcf68f9f3160c570db79fbcdcc8eb5",
+            "data": "4ec18e488a50133c7cc04d6981a9b04f01664759c0b5540fa1b7c6554c577710"
+          },
+          "constraint_csr_sha256": {
+            "indptr": "6ef87ce98ae7e960954c804630fbc311b13c1d11dd8c8a38203f2081ad78d987",
+            "indices": "f2399949134b744221a80ef1527376410f1a34b806e588078ba2eb152441f022",
+            "data": "973683c6e364636a4b09e89eb9971668567adef416b1d618a8505e000b8d8064"
+          },
+          "objective_linear_sha256": "7bf70b7493c84b376f2d3a35e7683411fdeb1fe5c2dfb496b54316e9e557883e",
+          "fixed_ids_sha256": "2f2bb469248e8daeafc7591f3309e729338fe30be12f13cbe8687017e9488b64",
+          "fixed_values_sha256": "483aa1521b5b9f53c52bdf76504a725049110f94e95d499c02abc1afcdf21189",
+          "boundary_assignment_sha256": "a871478123bb68c39b9e10bd74a09c9ed8a74d8a028cb4c53f6f44df8e27c4b9"
+        }
+      },
+      "elapsed_s": 191.23311871290207,
+      "geometry": {
+        "cells": 29808,
+        "vertices": 6103,
+        "fluid_volume": 22.999999999999993,
+        "core_cells": 1296,
+        "core_volume": 0.9999999999999996,
+        "global_max_edge": 0.2886751345948147,
+        "core_max_edge": 0.28867513459481303,
+        "core_median_max_edge": 0.2886751345948128,
+        "minimum_quality": 0.7559526299369194,
+        "total_exterior_area": 60.0,
+        "building_area": 5.0,
+        "artificial_exterior_facets": 0
+      },
+      "exact_error": {
+        "relative_concentration_l2_error": 0.2321330655455275,
+        "relative_flux_l2_error": 0.2106072437374052,
+        "exterior_concentration_l2_error": 0.004265069144348874,
+        "degree20": {
+          "concentration_squared_error": 0.0011016616654998365,
+          "flux_squared_error": 0.0011713743141064784,
+          "exact_exterior_concentration_squared_error": 1.8190814806076834e-05,
+          "quadrature_degree": 20,
+          "analytic_exterior_cells": 28512
+        },
+        "degree24": {
+          "concentration_squared_error": 0.001101661665499837,
+          "flux_squared_error": 0.001171374314106479,
+          "exact_exterior_concentration_squared_error": 1.8190814806076834e-05,
+          "quadrature_degree": 24,
+          "analytic_exterior_cells": 28512
+        },
+        "relative_squared_error_quadrature_disagreement": 5.55348786171326e-16,
+        "true_error_against_manufactured_solution": true
+      }
+    }
+  },
+  "accuracy_screens": {
+    "candidate_improves_base": true,
+    "candidate_improves_matched_uniform": true
+  },
+  "all_accuracy_screens_passed": true,
+  "candidate_to_uniform_error_ratio": 0.593132249065919,
+  "candidate_relative_error_reduction_vs_uniform": 0.406867750934081,
+  "elapsed_s": 466.06478687375784,
+  "peak_rss_kib": 1964952,
+  "focused_tests_passed": 45,
+  "numerical_solver_changed": false,
+  "unchanged_rule_source_sha256": "be6a5c49135ca3bb6df629bc871c5ca691e77e9a08cb7c168d5fcf0912d835a4",
+  "exact_fixture_source_sha256": "1b43932a0c3ef047435a1385fc684a3f6b90b649eea7ef276e6fdd2435dff1bf",
+  "executed_driver_sha256": "f0d0b8a1ac376945f519f75fb3b2c50922245b2c69e8c8499889dfab23a34556",
+  "final_driver_sha256": "22a07480368560b670dcca5a98e9a4cf40ffd196882c9ac10e366c335c843bb5",
+  "metadata_label_correction": "Tensor rules use 32/48 Gauss points per axis; final code labels order rather than degree. Original run summary/source are preserved unchanged.",
+  "candidate_state_sha256": "3b0791ddafde3dd7c093d7a879d220b02adff35f8b96f24be3c02ae5670a1eb3",
+  "control_state_sha256": "c684c579c49dad71363b643243e4bfc681a9acf946a2882f3ba022d06aa757f2",
+  "base_state_sha256": "9fad9341d627084b3eb82f8a0e78100f01f8ecceca68238944d689515ddd5faf",
+  "evidence": "output/verification/dispersion-residual-exact",
+  "archive": "/scratch/sahakyan/advection-diffusion-residual-exact-evidence-20261130.tar.gz",
+  "scientific_runs": "sahakyan only",
+  "github_pushed": false,
+  "explicit_velocity_definition": "(1 + .1*y^2, .05*z^2, .02*x^2)",
+  "explicit_diffusivity_definition": ".03 + .002*x + .001*y + .001*z",
+  "parameters_diffusivity_is_unused_fallback": true,
+  "true_error_remains_material": true,
+  "error_tolerance_guarantee_established": false,
+  "interpretation": "The unchanged coarse-only score reduced true concentration L2 error from 23.21% on the 29,808-cell uniform control to 13.77% on 29,938 selected cells. This is 40.7% lower error at a 0.436% cell-budget difference. One known-solution benchmark supports refinement efficiency; no general error bound or city accuracy claim is established."
+}
