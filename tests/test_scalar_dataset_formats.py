@@ -1,6 +1,7 @@
 """Scalar dataset serialization without a FEniCSx runtime or live providers."""
 
 import sys
+import xml.etree.ElementTree as ET
 from types import ModuleType, SimpleNamespace
 
 import numpy as np
@@ -90,18 +91,29 @@ def test_native_scalar_dataset_rejects_ambiguous_field(scalar_dataset):
         dataset(bounds=(0., 0., 1., 1.), format="dtcc")
 
 
-def test_scalar_dataset_xdmf_keeps_solver_solution_path(scalar_dataset, monkeypatch):
-    dataset, _, simulator = scalar_dataset
-    solution = simulator.solution = object()
+def test_scalar_dataset_xdmf_is_exported_with_its_h5(scalar_dataset, tmp_path, monkeypatch):
+    dataset, mesh, _ = scalar_dataset
+    expected = mesh.fields[0]
 
-    def export(obj, fmt):
-        assert obj is solution
-        assert fmt == "xdmf"
-        return b"solver-xdmf"
+    # Core refuses a multi-file format as bytes before the Dataset builds anything.
+    with monkeypatch.context() as patch:
+        patch.setattr(dataset, "build", lambda *args, **kwargs: pytest.fail("built before refusing xdmf"))
+        with pytest.raises(ValueError, match="writes more than one file"):
+            dataset(bounds=(0., 0., 1., 1.), format="xdmf")
 
-    monkeypatch.setattr(dataset, "export_to_bytes", export)
-    assert dataset(bounds=(0., 0., 1., 1.), format="xdmf") == b"solver-xdmf"
+    result = dataset.export(tmp_path / "result.xdmf", format="xdmf", bounds=(0., 0., 1., 1.))
+    assert set(result.files) == {tmp_path / "result.xdmf", tmp_path / "result.h5"}
 
-    simulator.solution = None
-    with pytest.raises(RuntimeError, match="did not produce a FEniCS solution"):
-        dataset(bounds=(0., 0., 1., 1.), format="xdmf")
+    # The loader opens result.h5 by name, so check the .xdmf itself points there.
+    root = ET.parse(tmp_path / "result.xdmf").getroot()
+    hdf_files = {item.text.strip().split(":", 1)[0] for item in root.iter("DataItem") if item.get("Format") == "HDF"}
+    assert hdf_files == {"result.h5"}
+    [attribute] = [a for a in root.iter("Attribute") if a.get("Name") == expected.name]
+    assert attribute.get("Center") == "Node"
+
+    restored = io.load_volume_mesh(tmp_path / "result.xdmf")
+    np.testing.assert_allclose(restored.vertices, mesh.vertices)
+    np.testing.assert_array_equal(restored.cells, mesh.cells)
+    [field] = restored.fields
+    assert (field.name, field.unit) == (expected.name, expected.unit)
+    np.testing.assert_allclose(field.values, expected.values)
