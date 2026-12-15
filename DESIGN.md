@@ -51,15 +51,19 @@ declared CRS. Public source positions, observation points and spatial callbacks
 use input coordinates and are transformed consistently at the numerical boundary.
 Built-in wind profiles use height above the domain base.
 
-Stationary incompressible flow uses flexible GMRES with a velocity/pressure
-Schur split. The velocity preconditioner uses overlapping additive Schwarz
-with local ILU(0), or ILU(1) with reverse Cuthill–McKee ordering for
-eddy-viscosity closures; the algebraic pressure Schur approximation uses BoomerAMG
+Stationary incompressible flow uses flexible GMRES with reorthogonalization
+and a velocity/pressure Schur split. The velocity preconditioner uses
+overlapping additive Schwarz with local ILU(0) for constant viscosity,
+ILU(1) for equilibrium ABL viscosity, and ILU(2) for the mixing-length
+closure. Variable-viscosity blocks use reverse Cuthill–McKee ordering.
+The algebraic pressure Schur approximation uses BoomerAMG
 for traction-determined pressure. A verified constant-pressure nullspace uses
 diagonal pressure preconditioning to avoid amplifying the arbitrary gauge mode.
 Build these blocks from the actual Jacobian without assembling an unused
 auxiliary matrix. Navier–Stokes uses bounded Eisenstat–Walker tolerances during
 Newton iteration and a tight linear tolerance during Stokes initialization.
+The default mixing-length Newton solve ties the inner absolute tolerance to
+the stricter of the nonlinear and independent residual limits.
 Independent full residual, flux, divergence and wall-leakage checks determine
 acceptance. Lateral faces are classified from the wind direction: every face
 the wind enters through is an inflow and every face it leaves through an

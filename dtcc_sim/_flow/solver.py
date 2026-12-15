@@ -86,6 +86,7 @@ BBOX_MARKER_NORMALS: Dict[int, Tuple[float, float, float]] = {
 DEFAULT_STATIONARY_PETSC = {
     "ksp_type": "fgmres", "ksp_rtol": 1e-10, "ksp_atol": 1e-13,
     "ksp_max_it": 500, "ksp_gmres_restart": 100,
+    "ksp_gmres_cgs_refinement_type": "refine_always",
     "pc_type": "fieldsplit", "pc_fieldsplit_type": "schur",
     "pc_fieldsplit_schur_fact_type": "lower",
     "pc_fieldsplit_schur_precondition": "selfp", "pc_use_amat": True,
@@ -102,11 +103,9 @@ VARIABLE_VISCOSITY_PETSC = {
     "fieldsplit_u_sub_pc_factor_levels": 1,
     "fieldsplit_u_sub_pc_factor_mat_ordering_type": "rcm",
 }
-"""Velocity-block ILU(1) for spatially varying eddy viscosity.
+"""Local velocity-block defaults for spatially varying eddy viscosity.
 
-Reverse Cuthill–McKee ordering of each local block keeps the ILU(1) fill, and
-with it the factorization and triangular-solve cost, far below the natural
-ordering of the mixed space.
+Reverse Cuthill–McKee ordering limits fill and triangular-solve cost.
 """
 
 
@@ -1704,6 +1703,8 @@ class _FlowSolver:
             linear.update(DEFAULT_STATIONARY_PETSC)
             if params.turbulence_model != "constant":
                 linear.update(VARIABLE_VISCOSITY_PETSC)
+                if params.turbulence_model == "mixing_length":
+                    linear["fieldsplit_u_sub_pc_factor_levels"] = 2
         options = {
             **linear, "snes_type": "newtonls", "snes_linesearch_type": "bt",
             "snes_ksp_ew": is_nonlinear and override.get("ksp_type", linear["ksp_type"]) != "preonly",
@@ -1714,10 +1715,11 @@ class _FlowSolver:
             **override,
         }
         if options["ksp_type"] == "preonly":
-            for key in ("ksp_rtol", "ksp_atol", "ksp_max_it", "ksp_gmres_restart"):
+            for key in ("ksp_rtol", "ksp_atol", "ksp_max_it"):
                 options.pop(key, None)
-        elif options["ksp_type"] not in {"gmres", "fgmres"}:
+        if options["ksp_type"] not in {"gmres", "fgmres"}:
             options.pop("ksp_gmres_restart", None)
+            options.pop("ksp_gmres_cgs_refinement_type", None)
         if options["snes_type"] != "newtonls" or options["snes_linesearch_type"] != "bt":
             raise ValueError("Stationary flow requires SNES newtonls with bt line search")
         self.diagnostics["linear_solver_options"] = dict(options)
@@ -1756,6 +1758,17 @@ class _FlowSolver:
                 system.set_stage(1.)
                 initial, _ = system.residual()
                 limit = max(params.residual_atol, params.residual_rtol * max(initial, 1.))
+                if (
+                    system._adaptive_linear
+                    and params.turbulence_model == "mixing_length"
+                    and not override
+                    and np.isfinite(initial)
+                ):
+                    nonlinear_limit = max(params.nonlinear_atol, params.nonlinear_rtol * initial)
+                    ksp = system.problem.solver.getKSP()
+                    linear_atol = max(ksp.getTolerances()[1], 0.5 * min(nonlinear_limit, limit))
+                    ksp.setTolerances(atol=linear_atol)
+                    self.diagnostics["nonlinear_ksp_atol"] = linear_atol
                 info("Solving stationary Navier–Stokes with full convection")
                 stage_start = time.perf_counter()
                 final = system.solve(1.)
