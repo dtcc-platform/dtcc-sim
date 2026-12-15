@@ -71,8 +71,12 @@ outlet, so oblique winds keep their crosswind component. Weak walls impose no
 penetration along averaged vertex normals, keeping facet normals at sharp
 edges; boundary data that depend on neighbouring facets are assembled across
 MPI ranks so that results do not depend on the partition.
-Explicit PETSc overrides remain available, including LU; failed solves raise
-without changing methods or relaxing acceptance.
+Explicit PETSc overrides remain available, including LU. With
+`linear_recovery=True`, Navier–Stokes can resume once after a late linear
+iteration-limit failure using looser linear corrections. The resumed solve
+uses the remaining nonlinear iteration and function evaluation budgets and
+the original nonlinear residual target. All stationary solutions must pass
+the same independent acceptance checks.
 
 The default constant `nu_t` keeps the gradient viscous form. Atmospheric
 boundary-layer closures use the symmetric stress with spatially varying

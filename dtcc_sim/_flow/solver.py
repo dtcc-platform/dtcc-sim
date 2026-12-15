@@ -953,6 +953,7 @@ class _MixedFlowSystem:
         self.null_vector = None
         self.splits = []
         self.history = []
+        self.linear_recovery = None
         self.problem = None
 
     def _closure(self, categories, solids, abl_inlet):
@@ -1195,16 +1196,70 @@ class _MixedFlowSystem:
     @timed("linear_or_nonlinear_solve")
     def solve(self, convection):
         self.set_stage(convection)
-        self.problem.solver.setUseEW(self._adaptive_linear and bool(convection))
-        if not convection:
-            self.problem.solver.getKSP().setTolerances(rtol=self._linear_rtol)
-        self.problem.solve()
         snes = self.problem.solver
         ksp = snes.getKSP()
-        result = dict(snes_reason=int(snes.getConvergedReason()), nonlinear_iterations=snes.getIterationNumber(), linear_iterations=snes.getLinearSolveIterations(), linear_reason=int(ksp.getConvergedReason()))
-        if result['snes_reason'] <= 0 or (result['linear_iterations'] > 0 and result['linear_reason'] <= 0):
+        snes.setUseEW(self._adaptive_linear and bool(convection))
+        if not convection:
+            ksp.setTolerances(rtol=self._linear_rtol)
+        history_start = len(self.history)
+        self.problem.solve()
+        iterations, linear_iterations = 0, 0
+        if convection == 1. and getattr(self.params, "linear_recovery", False):
+            iterations, linear_iterations = self._retry_late_linear_failure(history_start)
+        result = dict(
+            snes_reason=int(snes.getConvergedReason()),
+            nonlinear_iterations=iterations + snes.getIterationNumber(),
+            linear_iterations=linear_iterations + snes.getLinearSolveIterations(),
+            linear_reason=int(ksp.getConvergedReason()),
+        )
+        if result["snes_reason"] <= 0 or (snes.getLinearSolveIterations() > 0 and result["linear_reason"] <= 0):
             raise RuntimeError(f"Stationary flow solve failed: {result}")
         return result
+
+    def _retry_late_linear_failure(self, history_start):
+        """Resume at the current iterate with looser linear corrections."""
+        snes = self.problem.solver
+        ksp = snes.getKSP()
+        if (snes.getConvergedReason() != PETSc.SNES.ConvergedReason.DIVERGED_LINEAR_SOLVE
+                or ksp.getConvergedReason() != PETSc.KSP.ConvergedReason.DIVERGED_MAX_IT):
+            return 0, 0
+
+        completed = snes.getIterationNumber()
+        rtol, atol, _, max_it = snes.getTolerances()
+        max_evaluations = snes.getMaxFunctionEvaluations()
+        remaining_evaluations = max_evaluations - snes.getFunctionEvaluations()
+        initial_norm = self.history[history_start]["residual"]
+        residual = snes.getFunctionNorm()
+        if (not 0 < completed < max_it or not np.isfinite(initial_norm)
+                or not 0 < residual <= 1e-4 * initial_norm
+                or (max_evaluations > 0 and remaining_evaluations < 1)):
+            return 0, 0
+
+        linear_iterations = snes.getLinearSolveIterations()
+        original_linear_rtol = ksp.getTolerances()[0]
+        use_ew = snes.getUseEW()
+        target = max(atol, rtol * initial_norm)
+        recovery_rtol = max(0.6, original_linear_rtol)
+        self.linear_recovery = {
+            "iteration": completed, "residual": residual, "initial_residual": initial_norm,
+            "linear_iterations_before_retry": linear_iterations, "linear_rtol": recovery_rtol,
+            "nonlinear_residual_target": target, "remaining_nonlinear_iterations": max_it - completed,
+        }
+        if self.mesh.comm.rank == 0:
+            info(f"Retrying stationary Newton solve after a linear iteration limit at step {completed}")
+        try:
+            snes.setUseEW(False)
+            ksp.setTolerances(rtol=recovery_rtol)
+            snes.setTolerances(rtol=0., atol=target, max_it=max_it - completed)
+            if max_evaluations > 0:
+                snes.setMaxFunctionEvaluations(remaining_evaluations)
+            self.problem.solve()
+        finally:
+            snes.setUseEW(use_ew)
+            ksp.setTolerances(rtol=original_linear_rtol)
+            snes.setTolerances(rtol=rtol, atol=atol, max_it=max_it)
+            snes.setMaxFunctionEvaluations(max_evaluations)
+        return completed, linear_iterations
 
     def fields(self):
         u, p = self.w.sub(0).collapse(), self.w.sub(1).collapse()
@@ -1871,5 +1926,7 @@ class _FlowSolver:
             raise
         finally:
             self.diagnostics["nonlinear_history"] = list(system.history)
+            if system.linear_recovery is not None:
+                self.diagnostics["linear_recovery"] = system.linear_recovery
             system.close()
         return mesh, u, p

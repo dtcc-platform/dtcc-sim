@@ -1243,6 +1243,7 @@ class UrbanWindSimulationArgs(DatasetBaseArgs, _FlowParameters):
     nonlinear_rtol: Optional[float] = Field(None, gt=0, lt=1, description="SNES relative tolerance; default 1e-9")
     nonlinear_atol: Optional[float] = Field(None, gt=0, description="SNES absolute tolerance; default 1e-10")
     nonlinear_max_it: Optional[int] = Field(None, gt=0, description="SNES iteration limit; default 40")
+    linear_recovery: Optional[bool] = Field(None, description="Retry once after a late Newton linear iteration-limit failure")
     backflow_beta: Optional[float] = Field(None, ge=0)
     petsc_options: Optional[dict] = None
     petsc_stokes: Optional[dict] = Field(None, description="Explicit PETSc options for Stokes")
@@ -1255,7 +1256,7 @@ class UrbanWindSimulationArgs(DatasetBaseArgs, _FlowParameters):
             if data.get("equations", "navier_stokes") == "stokes" and data.get("turbulence_model") is None:
                 data = {**data, "turbulence_model": "abl"}
             if data.get("equations", "navier_stokes") == "stokes":
-                invalid = {key for key in ("nonlinear_rtol", "nonlinear_atol", "nonlinear_max_it", "backflow_beta", "petsc_options") if data.get(key) is not None}
+                invalid = {key for key in ("nonlinear_rtol", "nonlinear_atol", "nonlinear_max_it", "linear_recovery", "backflow_beta", "petsc_options") if data.get(key) is not None}
                 if invalid:
                     raise ValueError(f"Stokes does not accept {', '.join(sorted(invalid))}; use petsc_stokes for linear settings")
             elif data.get("petsc_stokes") is not None:
