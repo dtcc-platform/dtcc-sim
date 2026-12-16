@@ -8,6 +8,13 @@ import math
 import numpy as np
 
 
+_SUPPORT_SIGMAS = 8.
+
+
+def _inside(points, lower, upper):
+    return ((points >= lower[:, None]) & (points <= upper[:, None])).all(axis=0)
+
+
 def _positive(value, name, *, zero=False):
     try:
         finite = not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
@@ -133,6 +140,7 @@ class EmissionInventory:
             raise ValueError("Total declared emission must be finite")
         self.kernel_features = np.asarray(self.kernel_features, dtype=int)
         self.scales = np.ones(len(self.kernels))
+        self._sampling_bounds = None
         self.checkpoints = np.unique(np.asarray(checkpoints), axis=0)
         self.report = dict(type="point_and_road_inventory", path=str(self.path) if self.path else None,
             input_kind="local_file" if self.path else "inline_geojson",
@@ -172,25 +180,54 @@ class EmissionInventory:
         determinants = abs(np.linalg.det(tetrahedra[:, 1:]-tetrahedra[:, :1]))
         if not np.isfinite(determinants).all() or np.any(determinants <= 0):
             raise ValueError("Emission normalization requires finite nondegenerate fluid tetrahedra")
-        def integrals(quadrature_degree):
+        cell_min = tetrahedra.min(axis=1) + origin
+        cell_max = tetrahedra.max(axis=1) + origin
+        lower = np.array([a if b is None else np.minimum(a, b) for _, a, b, _, _ in self.kernels])
+        upper = np.array([a if b is None else np.maximum(a, b) for _, a, b, _, _ in self.kernels])
+        padding = _SUPPORT_SIGMAS * np.array([sigma for _, _, _, sigma, _ in self.kernels])[:, None]
+        lower -= padding
+        upper += padding
+
+        def integrals(quadrature_degree, kernel_indices):
             x, weights = basix.make_quadrature(basix.CellType.tetrahedron, quadrature_degree)
             lam = np.c_[1-x.sum(axis=1), x]
             totals = np.zeros(len(self.kernels))
+            lower_bounds, upper_bounds = lower[kernel_indices], upper[kernel_indices]
             for begin in range(0, len(cells), 64):
-                end = begin+64
-                points = np.einsum("qv,tva->tqa", lam, tetrahedra[begin:end])+origin
-                w = determinants[begin:end, None]*weights
-                for i in range(len(totals)):
-                    totals[i] += np.sum(w*self._kernel(i, points.reshape(-1, 3).T).reshape(w.shape))
+                batch = slice(begin, begin + 64)
+                overlaps = ((cell_min[batch, None] <= upper_bounds) &
+                            (cell_max[batch, None] >= lower_bounds)).all(axis=2)
+                candidates = np.flatnonzero(overlaps.any(axis=0))
+                if not len(candidates):
+                    continue
+                points_by_cell = lam @ tetrahedra[batch] + origin
+                weights_by_cell = determinants[batch, None] * weights
+                for j in candidates:
+                    i = kernel_indices[j]
+                    nearby = overlaps[:, j]
+                    points = points_by_cell[nearby].reshape(-1, 3).T
+                    inside = _inside(points, lower[i], upper[i])
+                    w = weights_by_cell[nearby].ravel()[inside]
+                    totals[i] += np.sum(w * self._kernel(i, points[:, inside]))
             return totals
-        raw = integrals(degree)
+
+        all_kernels = np.arange(len(self.kernels))
+        raw = integrals(degree, all_kernels)
         target = np.array([rate if kind == "point" else rate*np.linalg.norm(b-a)
                            for kind, a, b, sigma, rate in self.kernels])
         if not np.isfinite(raw).all():
             raise ValueError("Emission kernel is unresolved in the fluid mesh")
         count = len(self.feature_ids)
-        feature_raw = np.bincount(self.kernel_features, weights=raw, minlength=count)
         feature_target = np.bincount(self.kernel_features, weights=target, minlength=count)
+        feature_raw = np.bincount(self.kernel_features, weights=raw, minlength=count)
+        # A padded box omits at most 3 erfc(8) of the unbounded mass. Retain the
+        # entire Gaussian for features where little of their mass reaches fluid.
+        full_tail = (feature_target > 0) & (feature_raw < 1e-10 * feature_target)
+        fallback = np.flatnonzero(full_tail[self.kernel_features])
+        if len(fallback):
+            lower[fallback], upper[fallback] = -np.inf, np.inf
+            raw[fallback] = integrals(degree, fallback)[fallback]
+            feature_raw = np.bincount(self.kernel_features, weights=raw, minlength=count)
         if (not np.isfinite(feature_raw).all() or not np.isfinite(feature_target).all()
                 or np.any((feature_target > 0) & (feature_raw <= 0))):
             raise ValueError("Emission feature is unresolved in the fluid mesh")
@@ -198,7 +235,7 @@ class EmissionInventory:
             factors = np.divide(feature_target, feature_raw, out=np.ones_like(feature_raw), where=feature_raw > 0)
         if not np.isfinite(factors).all():
             raise ValueError("Emission normalization is unresolved; widen the kernel or refine the mesh")
-        higher_raw = np.bincount(self.kernel_features, weights=integrals(degree+4), minlength=count)
+        higher_raw = np.bincount(self.kernel_features, weights=integrals(degree+4, all_kernels), minlength=count)
         with np.errstate(over="ignore", invalid="ignore"):
             higher = higher_raw*factors
             error = np.divide(abs(higher-feature_target), feature_target,
@@ -206,7 +243,10 @@ class EmissionInventory:
         if not np.isfinite(higher).all() or not np.isfinite(error).all() or error.max(initial=0.) >= 1e-8:
             raise ValueError("Emission normalization quadrature is unresolved; widen the kernel or refine the mesh")
         self.scales = factors[self.kernel_features]
+        self._sampling_bounds = lower, upper
         self.report.update(normalization="one factor per point/road feature; independent of collinear segmentation; no concentration clipping",
+            kernel_support_sigmas=_SUPPORT_SIGMAS,
+            full_tail_feature_ids=[identity for identity, keep in zip(self.feature_ids, full_tail) if keep],
             normalization_quadrature_degree=degree, normalization_audit_degree=degree+4,
             normalization_audit_relative_error=float(error.max(initial=0.)),
             unnormalized_fluid_fractions=np.divide(feature_raw, feature_target, out=np.zeros_like(feature_raw), where=feature_target > 0).tolist(),
@@ -221,6 +261,13 @@ class EmissionInventory:
         if points.ndim != 2 or points.shape[0] != 3 or not np.isfinite(points).all():
             raise ValueError("Emission sampling requires finite coordinates shaped (3,N)")
         values = np.zeros(points.shape[1])
-        for i, scale in enumerate(self.scales):
-            values += scale*self._kernel(i, points)
+        if self._sampling_bounds is None:
+            for i, scale in enumerate(self.scales):
+                values += scale * self._kernel(i, points)
+        elif len(values):
+            lower, upper = self._sampling_bounds
+            candidate = np.flatnonzero(((lower <= points.max(axis=1)) & (upper >= points.min(axis=1))).all(axis=1))
+            for i in candidate:
+                inside = _inside(points, lower[i], upper[i])
+                values[inside] += self.scales[i] * self._kernel(i, points[:, inside])
         return values

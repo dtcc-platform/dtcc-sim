@@ -9,10 +9,15 @@ import numpy as np
 import dolfinx
 import ufl
 from dolfinx import fem, io, mesh as dmesh
+from dtcc_core.common import get_python_logger
 from petsc4py import PETSc
+from ..timing import phase
 from .parameters import BoundedAdvectionDiffusionParameters
 from .boundaries import TransportBoundary
 from ._bounded_coefficients import Coefficient
+
+
+_logger = get_python_logger("dtcc-sim")
 
 
 def _hash(array):
@@ -167,7 +172,10 @@ class BoundedAdvectionDiffusionSolver:
                 for field in ufl.algorithms.extract_coefficients(coefficient.expression):
                     if isinstance(field, fem.Function):
                         snapshots.append((field, field.x.array.copy()))
-        m = _bounded_assembly.assemble(self.mesh, self._velocity, self._diffusivity, self._source, self._boundary_data, self.facet_tags, self.params)
+        _logger.info("Assembling bounded transport")
+        with phase("transport_assembly"):
+            m = _bounded_assembly.assemble(self.mesh, self._velocity, self._diffusivity, self._source,
+                                           self._boundary_data, self.facet_tags, self.params)
         N = m["N"]
         free = np.setdiff1d(np.arange(len(m["g"])), m["fixed"])
         full = np.zeros(len(m["g"]))
@@ -178,12 +186,14 @@ class BoundedAdvectionDiffusionSolver:
             lower[free < N] = self.params.lower_bound
         if self.params.upper_bound is not None:
             upper[free < N] = self.params.upper_bound
+        _logger.info(f"Solving bounded transport with {len(free):,} free unknowns")
         try:
-            reduced, _, report = _bounded_qp.solve_qp(
-                m["H"][free][:, free], m["g"][free]-m["H"][free][:, m["fixed"]]@m["fixed_values"],
-                m["constraints"][:, free], m["rhs"]-m["constraints"][:, m["fixed"]]@m["fixed_values"],
-                lower, upper, max_iterations=self.params.max_iterations, tolerance=1e-10,
-                linear_solve=_bounded_qp.mumps_solve)
+            with phase("transport_solve"):
+                reduced, _, report = _bounded_qp.solve_qp(
+                    m["H"][free][:, free], m["g"][free]-m["H"][free][:, m["fixed"]]@m["fixed_values"],
+                    m["constraints"][:, free], m["rhs"]-m["constraints"][:, m["fixed"]]@m["fixed_values"],
+                    lower, upper, max_iterations=self.params.max_iterations, tolerance=1e-10,
+                    linear_solve=_bounded_qp.mumps_solve)
         except (RuntimeError, ValueError) as exc:
             raise RuntimeError(f"Bounded transport solve failed; check boundary/source feasibility and max_iterations: {exc}") from exc
         full[free] = reduced

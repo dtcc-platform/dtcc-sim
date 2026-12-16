@@ -5,18 +5,13 @@ from dataclasses import replace
 import numpy as np
 import ufl
 from dolfinx import fem
-from scipy.spatial import cKDTree
-from ..coordinates import MeshCoordinateFrame, input_crs
+from ..coordinates import MeshCoordinateFrame, input_crs, match_coordinates
 from ..fenics import _mesh_from_dtcc
 
 
 def _match(source, target):
     """Return a bijection from target points to source points."""
-    distance, ids = cKDTree(source).query(target)
-    tolerance = 64*np.finfo(float).eps*max(1., float(np.ptp(source, axis=0).max()))
-    if distance.max(initial=0.) > tolerance or len(np.unique(ids)) != len(source) or len(target) != len(source):
-        raise ValueError("Core/backend vertices must match bijectively without merging")
-    return ids
+    return match_coordinates(source, target, error="Core/backend vertices must match bijectively without merging")
 
 
 class NativeTransport:

@@ -174,6 +174,60 @@ def test_dataset_package_retains_fields_and_completed_provenance(tmp_path):
 
 @pytest.mark.fenics
 @pytest.mark.simulation
+@pytest.mark.parametrize("turbulence_model", ["constant", "abl", "mixing_length"])
+def test_air_quality_reuses_accepted_full_order_wind(tmp_path, monkeypatch, turbulence_model):
+    real()
+    from scipy.spatial import cKDTree
+    from dtcc_sim import NavierStokesSolver
+    from dtcc_sim.advection_diffusion.dataset import UrbanAirQualitySimulationArgs
+    import dtcc_sim.meshing
+
+    mesh = box()
+    path = tmp_path / "mesh.dtcc"
+    mesh.save(path)
+    kw = arguments(tmp_path / "computed")
+    kw["wind_parameters"]["turbulence_model"] = turbulence_model
+    args = UrbanAirQualitySimulationArgs(**kw)
+    expected = datasets.urban_air_quality_simulation(**kw, mesh_path=path)
+    checkpoint = tmp_path / "wind_state.npz"
+    NavierStokesSolver(mesh=mesh, params=args.wind_parameters).simulate(wind_state_path=checkpoint)
+
+    def unexpected(*args, **kw):
+        pytest.fail("Checkpoint reuse must skip meshing and the wind solve")
+
+    monkeypatch.setattr(NavierStokesSolver, "simulate", unexpected)
+    monkeypatch.setattr(dtcc_sim.meshing, "prepare_city_mesh", unexpected)
+    kw.pop("wind_parameters")
+    result = datasets.urban_air_quality_simulation(**{**kw, "output_dir": tmp_path / "reused"},
+                                                   wind_state_path=checkpoint)
+    assert result.simulation_diagnostics["passed"]
+    workflow = result.simulation_diagnostics["workflow"]
+    assert workflow["wind_source"]["kind"] == "checkpoint"
+    assert workflow["wind_source"]["wind_mpi_ranks"] == 1
+    assert workflow["wind_parameters"] == args.wind_parameters.model_dump(mode="json")
+    assert result.simulation_diagnostics["coupling"]["velocity_degree"] == 2
+    assert result.simulation_diagnostics["coupling"]["projection"] == "none"
+    for association, ref, got in (
+        ("vertex", expected.vertices, result.vertices),
+        ("cell", expected.vertices[expected.cells].mean(axis=1), result.vertices[result.cells].mean(axis=1)),
+    ):
+        distance, indices = cKDTree(ref).query(got)
+        assert len(np.unique(indices)) == len(ref) and distance.max() < 1e-8
+        for field in result.fields:
+            if field.association == association:
+                other = next(f for f in expected.fields if f.name == field.name)
+                np.testing.assert_allclose(field.values, other.values[indices], rtol=1e-8, atol=1e-10)
+
+    with np.load(checkpoint, allow_pickle=False) as archive:
+        data = dict(archive)
+    data["velocity_values"][0, 0] += 1.
+    np.savez(checkpoint, **data)
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        datasets.urban_air_quality_simulation(**{**kw, "output_dir": tmp_path / "corrupt"}, wind_state_path=checkpoint)
+
+
+@pytest.mark.fenics
+@pytest.mark.simulation
 def test_generated_provider_uses_shared_mesh_and_requested_parameters(tmp_path,monkeypatch):
     real()
     import dtcc_sim.meshing

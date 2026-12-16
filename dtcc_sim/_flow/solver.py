@@ -704,11 +704,31 @@ def _wall_distance(mesh, categories, tags, name):
     if reason <= 0:
         raise RuntimeError(f"The {name} distance solve failed with KSP reason {reason}")
     solution.name = f"{name}_potential"
+    return solution, _distance_from_potential(solution, _wall_distance_scale(mesh))
+
+
+def _wall_distance_scale(mesh):
+    local_extent = np.ptp(mesh.geometry.x, axis=0).max() if len(mesh.geometry.x) else 0.
+    return float(mesh.comm.allreduce(local_extent, op=MPI.MAX))
+
+
+def _distance_from_potential(solution, scale):
     potential = ufl.max_value(solution, 0.)
     slope = ufl.sqrt(dot(grad(solution), grad(solution)))
-    scale = float(mesh.comm.allreduce(np.ptp(mesh.geometry.x, axis=0).max() if len(mesh.geometry.x) else 0., op=MPI.MAX))
-    distance = 2 * potential / ufl.max_value(ufl.sqrt(slope**2 + 2 * potential) + slope, 1e-12 * max(scale, 1.))
-    return solution, distance
+    return 2 * potential / ufl.max_value(ufl.sqrt(slope**2 + 2 * potential) + slope, 1e-12 * max(scale, 1.))
+
+
+def _mixing_length(params, distance):
+    length = KAPPA * (distance + params.wall_offset)
+    if params.mixing_length_limit is not None:
+        length = length / (1 + length / params.mixing_length_limit)
+    return length
+
+
+def _strain_magnitude(params, velocity):
+    strain = ufl.sym(grad(velocity))
+    floor = max(1e-6 * params.friction_velocity / (KAPPA * params.wall_offset), 1e-10)
+    return ufl.sqrt(2 * inner(strain, strain) + floor**2)
 
 
 SHARP_WALL_ANGLE_DEG = 30.
@@ -964,29 +984,23 @@ class _MixedFlowSystem:
         gives ``ν_t = l_m² |S|`` with ``|S| = sqrt(2 ε(u):ε(u))``.
         """
         params, mesh = self.params, self.mesh
-        self.wall_distance = self.ground_distance = None
+        self.wall_potential = self.wall_distance = self.ground_distance = None
         self.symmetric = params.turbulence_model != "constant"
         self.top_shear = (params.turbulence_model != "constant" and params.abl_top_shear
                           and params.side_top_boundary == "slip")
         if params.uses_wall_distance:
-            _, self.wall_distance = _wall_distance(mesh, categories, solids, "wall")
+            self.wall_potential, self.wall_distance = _wall_distance(mesh, categories, solids, "wall")
             if abl_inlet:
                 _, self.ground_distance = _wall_distance(mesh, categories, [BndCat.GROUND], "ground")
         if params.turbulence_model == "constant":
             self.nu_t, self.nu = None, params.nu_eff
             return
-        friction = params.friction_velocity
-        length = KAPPA * (self.wall_distance + params.wall_offset)
-        if params.mixing_length_limit is not None:
-            length = length / (1 + length / params.mixing_length_limit)
-        equilibrium = friction * length
+        length = _mixing_length(params, self.wall_distance)
+        equilibrium = params.friction_velocity * length
         if params.turbulence_model == "abl":
             self.nu_t = equilibrium
         else:
-            strain = ufl.sym(grad(self.u))
-            floor = max(1e-6 * friction / (KAPPA * params.wall_offset), 1e-10)
-            shear = ufl.sqrt(2 * inner(strain, strain) + floor**2)
-            self.nu_t = (1 - self.stage) * equilibrium + self.stage * length**2 * shear
+            self.nu_t = (1 - self.stage) * equilibrium + self.stage * length**2 * _strain_magnitude(params, self.u)
         self.nu = params.nu + self.nu_t
 
     def accepted_eddy_viscosity(self, velocity):
@@ -1690,11 +1704,17 @@ class _FlowSolver:
         return PETSc.IS().createGeneral(global_parent, comm=W.mesh.comm)
 
     @timed_run
-    def simulate(self, *, output_path: Optional[str] = None) -> Any:
+    def simulate(self, *, output_path: Optional[str] = None, wind_state_path: Optional[str | Path] = None) -> Any:
         """Solve stationary incompressible flow and export only accepted fields."""
-        self.eddy_viscosity = None
+        self.eddy_viscosity = self.wall_potential = None
         self._validate_parameters()
         self._validate_runtime()
+        if wind_state_path is not None:
+            from .checkpoint import checkpoint_path
+
+            wind_state_path = checkpoint_path(wind_state_path)
+            if self.params.equations != "navier_stokes":
+                raise ValueError("wind_state_path requires a Navier–Stokes solve")
         output_path = _solution_path(
             self.output_dir, output_path, "solution.xdmf", input_mesh=self.mesh_path,
             stems=("_velocity", "_pressure"),
@@ -1703,12 +1723,22 @@ class _FlowSolver:
         started = time.perf_counter()
         self._load_if_needed()
         original_mesh = self.mesh
+        if wind_state_path is not None and (
+            original_mesh.topology.cell_type != dolfinx.mesh.CellType.tetrahedron
+            or original_mesh.geometry.cmaps[0].degree != 1
+        ):
+            raise ValueError("Wind checkpoints require affine tetrahedral meshes")
         crs = input_crs(self.volume_mesh_dtcc, generated=self.bounds is not None, declared=self.mesh_crs)
         with _local_mesh_coordinates(original_mesh, crs=crs) as frame:
             self.coordinate_frame = frame
             self.diagnostics["coordinate_frame"] = frame.as_dict()
             try:
                 mesh, u, p = self._solve_stationary(started)
+                if wind_state_path is not None:
+                    from .checkpoint import save_wind_state
+
+                    with timing_phase("wind_checkpoint"):
+                        save_wind_state(wind_state_path, self, mesh, u, p)
                 with timing_phase("postprocessing"):
                     native_result = (
                         _dolfinx_to_volume_mesh(mesh, u, p, self.volume_mesh_dtcc)
@@ -1915,6 +1945,7 @@ class _FlowSolver:
             if not accepted:
                 raise RuntimeError(f"Stationary flow quality checks failed: {convergence}")
             self.eddy_viscosity = system.accepted_eddy_viscosity(u)
+            self.wall_potential = system.wall_potential
             info(f"Stationary flow converged: residual={residual:.6e} dimensionless_divergence={dimensionless_divergence:.6e} flux_imbalance={flux_imbalance:.6e} elapsed={timings['total_s']:.3f}s")
         except Exception as exc:
             snes = system.problem.solver if system.problem else None

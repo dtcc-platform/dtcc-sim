@@ -121,6 +121,28 @@ def test_road_feature_normalization_is_segmentation_invariant(tmp_path, directio
         assert len(source.report["normalization_factors"]) == 1
 
 
+@pytest.mark.simulation
+def test_normalization_keeps_gaussian_tail_when_release_is_outside_support():
+    pytest.importorskip("basix")
+    from dtcc_core import BoxMesh
+
+    data = inventory()
+    data["features"] = data["features"][:1]
+    feature = data["features"][0]
+    feature["geometry"]["coordinates"] = [-.9, .15, .15]
+    feature["properties"]["sigma_m"] = .1
+    mesh = BoxMesh(3, 3, 3)
+    mesh.vertices[:] *= [.06, .3, .3]
+    source = EmissionInventory(data, crs="EPSG:3006")
+
+    source.normalize_on_mesh(mesh)
+
+    fraction = .5 * (math.erfc(9.) - math.erfc(9.6)) * math.erf(1.5)**2
+    assert source.report["full_tail_feature_ids"] == ["stack"]
+    assert source.scales[0] == pytest.approx(1. / fraction, rel=1e-8)
+    assert source(np.array([[.02], [.15], [.15]]))[0] > 0.
+
+
 def test_local_metric_inline_and_file_inputs_match(tmp_path):
     from dtcc_sim.advection_diffusion import load_emissions
     data = inventory()

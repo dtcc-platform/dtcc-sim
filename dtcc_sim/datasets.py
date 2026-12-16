@@ -1231,6 +1231,8 @@ class UrbanWindSimulationArgs(DatasetBaseArgs, _FlowParameters):
         None, min_length=1, pattern=r"\S",
         description="Solver output directory; owned files are replaced after acceptance",
     )
+    wind_state_path: Optional[str] = Field(None, min_length=1, pattern=r"\S",
+                                          description="Export a reusable Navier–Stokes checkpoint to this .npz path")
     equations: WindEquationSet = Field("navier_stokes", description="Stationary Navier–Stokes or linear Stokes")
     turbulence_model: Literal["constant", "abl", "mixing_length"] = Field(
         "mixing_length",
@@ -1533,7 +1535,7 @@ class UrbanWindSimulationDataset(DatasetDescriptor):
             if getattr(args, name) is not None
         })
         sim = solver_type(bounds=bounds, params=params, output_dir=args.output_dir)
-        result = sim.simulate()
+        result = sim.simulate(wind_state_path=args.wind_state_path) if args.wind_state_path is not None else sim.simulate()
         if isinstance(result, RankZeroResult):
             return result  # rank zero holds and serializes the result
 

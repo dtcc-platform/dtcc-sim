@@ -89,6 +89,19 @@ def input_crs(native_mesh=None, *, generated=False, declared=None):
     return validate_metric_crs(known or declared)
 
 
+def match_coordinates(source, target, *, error="Coordinates must match bijectively"):
+    """Return the source index of each target point within roundoff."""
+    from scipy.spatial import cKDTree
+
+    if not len(source) or len(source) != len(target):
+        raise ValueError(error)
+    distance, indices = cKDTree(source).query(target)
+    tolerance = 64 * np.finfo(float).eps * max(1., float(np.ptp(source, axis=0).max()))
+    if distance.max() > tolerance or len(np.unique(indices)) != len(source):
+        raise ValueError(error)
+    return indices
+
+
 def write_coordinate_frame(output_path, frame, *, comm=None):
     """Persist the input CRS and numerical translation beside an exported mesh."""
     record = frame.as_dict() if isinstance(frame, MeshCoordinateFrame) else frame

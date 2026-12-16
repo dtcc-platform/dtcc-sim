@@ -47,6 +47,42 @@ The demo writes these results under `output/dataset_urban_air_quality_simulation
 The exported fields and city surface use the same coordinates. Reruns replace
 their own output files and preserve unrelated files.
 
+## Reuse a wind solve
+
+In a wind script, pass `wind_state_path` to `urban_wind_simulation` or to
+`NavierStokesSolver.simulate`. Run the script with the desired MPI rank count,
+for example `mpiexec -n 8 python wind.py`. The dataset writes one `.npz` file
+containing the accepted full P2 velocity, pressure, wall potential for the
+variable-viscosity models, and tagged mesh.
+
+```python
+datasets.urban_wind_simulation(
+    **wind_args,
+    wind_state_path="output/wind_state.npz",
+)
+```
+
+Run the dispersion script with one MPI rank, for example `python dispersion.py`.
+Supply the checkpoint and the same requested bounds. The checkpoint supplies
+the mesh and wind parameters.
+
+```python
+from dtcc_sim.advection_diffusion import load_emissions
+
+result = datasets.urban_air_quality_simulation(
+    bounds=wind_args["bounds"],
+    wind_state_path="output/wind_state.npz",
+    emissions=load_emissions("traffic_emissions.geojson"),
+    concentration_unit="kg/m^3",
+    output_dir="output/traffic_dispersion",
+)
+```
+
+Dispersion reconstructs the wind and its mixing on the checkpoint mesh and applies
+the regular transport acceptance checks. The velocity XDMF export samples the
+wind at mesh vertices for visualization. Export a checkpoint on a new MPI wind
+run if you only have the XDMF files.
+
 ## Reopen the result
 
 Use the native package to plot a new slice with Core and NumPy.

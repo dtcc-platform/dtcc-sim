@@ -1,4 +1,4 @@
-"""Experimental steady dispersion datasets with computed wind."""
+"""Experimental steady dispersion with fresh or saved wind."""
 
 from copy import deepcopy
 from dataclasses import asdict
@@ -8,12 +8,16 @@ from pathlib import Path
 from typing import Literal
 import math
 from pydantic import ConfigDict, Field, PrivateAttr, field_validator, model_validator
+from dtcc_core.common import get_python_logger
 from dtcc_core.datasets import DatasetBaseArgs, DatasetDescriptor
 from .._version import __version__
 from ..navierstokes.parameters import NavierStokesParameters
 from ..output import _output_directory
 from ..timing import phase, timed_run
 from .parameters import BoundedAdvectionDiffusionParameters
+
+
+_logger = get_python_logger("dtcc-sim")
 
 
 class _AirQualityWindParameters(NavierStokesParameters):
@@ -24,12 +28,13 @@ class _AirQualityWindParameters(NavierStokesParameters):
 
 
 class UrbanAirQualitySimulationArgs(DatasetBaseArgs):
-    """Gaussian or SI point/road emissions, computed wind and bounded transport."""
+    """Gaussian or SI point/road emissions, accepted wind and bounded transport."""
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     output_dir: Path | None = None
-    mesh_path: Path | None = Field(None, description="Supplied native .dtcc VolumeMesh; otherwise use shared city generation")
+    mesh_path: Path | None = Field(None, description="Supplied native .dtcc VolumeMesh for a new wind solve")
+    wind_state_path: Path | None = Field(None, description="Accepted .npz checkpoint containing the wind and its mesh")
     mesh_crs: str | None = None
     emissions: dict | None = Field(None, description="Inline SI point/road GeoJSON FeatureCollection; use load_emissions(path) for local files")
     source_center: tuple[float, float, float] | None = Field(None, description="Gaussian centre in input coordinates [m], inside fluid")
@@ -71,10 +76,15 @@ class UrbanAirQualitySimulationArgs(DatasetBaseArgs):
             raise ValueError("source_center must contain finite input coordinates")
         if self.mesh_path is not None and self.mesh_path.suffix.lower() != ".dtcc":
             raise ValueError("mesh_path must be a native .dtcc VolumeMesh")
+        if self.wind_state_path is not None:
+            if self.wind_state_path.suffix.lower() != ".npz":
+                raise ValueError("wind_state_path must name a .npz wind checkpoint")
+            if self.mesh_path is not None or self.wind_parameters != _AirQualityWindParameters():
+                raise ValueError("wind_state_path supplies the mesh and wind parameters")
         if (self.mesh_path is not None and self.output_dir is not None
                 and self.mesh_path.resolve() == (self.output_dir/"solution.dtcc").resolve()):
             raise ValueError("mesh_path must not be the workflow's solution.dtcc output")
-        if self.mesh_path is None and self.mesh_crs not in (None, "EPSG:3006"):
+        if self.mesh_path is None and self.wind_state_path is None and self.mesh_crs not in (None, "EPSG:3006"):
             raise ValueError("Generated city meshes use EPSG:3006")
         if self.emissions is not None:
             from .emissions import EmissionInventory
@@ -92,7 +102,7 @@ class UrbanAirQualitySimulationArgs(DatasetBaseArgs):
 
 
 class UrbanAirQualitySimulationDataset(DatasetDescriptor):
-    """Computed-wind concentration scenarios with conservative bounded flux."""
+    """Concentration scenarios with accepted wind and conservative bounded flux."""
 
     name = "urban_air_quality_simulation"
     title = "Urban Air Quality Simulation (Passive Dispersion)"
@@ -111,7 +121,7 @@ class UrbanAirQualitySimulationDataset(DatasetDescriptor):
     default_crs = "EPSG:3006"
     data_types = ["volume_mesh", "concentration", "conservative_scalar_flux", "wind_preview"]
     presentation_headline = "Urban Air Quality Simulation (Passive Dispersion)"
-    presentation_summary = "Bounded concentration and conservative cell flux driven by computed wind."
+    presentation_summary = "Bounded concentration and conservative cell flux driven by a fresh or precomputed wind solve."
     presentation_limitations = [
         "Steady passive scalar; no chemistry, deposition, buoyancy or measured pollution calibration.",
         "Serial real DOLFINx 0.11 with MUMPS; city accuracy and cost require scenario-specific checks.",
@@ -163,12 +173,26 @@ class UrbanAirQualitySimulationDataset(DatasetDescriptor):
         """Prepare, solve and export one supported dispersion request."""
         import numpy as np
         from dtcc_core.io import load_volume_mesh
+        from ..coordinates import input_crs
         from ..meshing import prepare_city_mesh
         from ..output import _export_city_surface
         from ._computed_wind import solve
 
+        wind_state = None
+        requested_bounds = None
         with phase("mesh_preparation"):
-            if args.mesh_path is None:
+            if args.wind_state_path is not None:
+                from .._flow.checkpoint import load_wind_state
+
+                path = args.wind_state_path.expanduser().resolve()
+                with phase("wind_checkpoint_load"):
+                    wind_state = load_wind_state(path)
+                mesh = wind_state.mesh
+                _logger.info(f"Using accepted wind checkpoint on {mesh.num_cells:,} cells")
+                crs = input_crs(mesh, declared=args.mesh_crs)
+                requested_bounds = wind_state.metadata["requested_bounds"]
+                mesh_source = {"wind_state_path": str(path), "sha256": wind_state.sha256}
+            elif args.mesh_path is None:
                 mesh, mesh_source = prepare_city_mesh(args.bounds, args.wind_parameters)
                 crs = "EPSG:3006"
             else:
@@ -180,13 +204,14 @@ class UrbanAirQualitySimulationDataset(DatasetDescriptor):
             if p.ndim != 2 or p.shape[1] != 3 or not len(p):
                 raise ValueError("Dispersion requires a nonempty native VolumeMesh")
             actual = np.r_[p[:, :2].min(axis=0), p[:, :2].max(axis=0)]
-            if not np.allclose(actual, args.bounds, atol=1e-8, rtol=0):
+            matches_request = requested_bounds is not None and np.allclose(requested_bounds, args.bounds, atol=1e-8, rtol=0)
+            if not matches_request and not np.allclose(actual, args.bounds, atol=1e-8, rtol=0):
                 raise ValueError("Requested bounds must match the supplied/generated mesh horizontal extent")
         gaussian_width = None
         if args.emissions is not None:
             from .emissions import EmissionInventory
-            from ..coordinates import input_crs
             source = EmissionInventory(args.emissions, crs=input_crs(mesh, declared=crs))
+            _logger.info(f"Normalizing {len(source.feature_ids):,} emission features on {mesh.num_cells:,} cells")
             with phase("emission_normalization"):
                 degree = args.parameters.source_quadrature_degree or args.parameters.quadrature_degree
                 source.normalize_on_mesh(mesh, degree=max(18, degree+8))
@@ -214,21 +239,26 @@ class UrbanAirQualitySimulationDataset(DatasetDescriptor):
             wind_parameters=args.wind_parameters, parameters=args.parameters,
             turbulent_schmidt=args.turbulent_schmidt, background_concentration=args.background_concentration,
             concentration_unit=args.concentration_unit, mesh_crs=crs, output_dir=output_dir,
-            outlet_policy=args.outlet_policy, gaussian_width=gaussian_width)
+            outlet_policy=args.outlet_policy, gaussian_width=gaussian_width, wind_state=wind_state)
         if gaussian_width is not None and solver.diagnostics["source_total"] <= 0.:
             raise ValueError("Gaussian source has no representable integrated mass; check the peak rate and width")
         from . import _computed_wind
         import sys
         from .._flow import solver as flow_backend
         diagnostics = solver.diagnostics
+        wind_parameters = args.wind_parameters if wind_state is None else wind_state.params
         diagnostics["workflow"] = {
             "mesh_source": mesh_source, "wind": deepcopy(wind.diagnostics),
-            "wind_parameters": args.wind_parameters.model_dump(mode="json"),
+            "wind_parameters": wind_parameters.model_dump(mode="json"),
             "source": source_metadata,
             "parameters": asdict(args.parameters),
             "source_sha256": {Path(module.__file__).name: hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
                               for module in (_computed_wind, flow_backend, sys.modules[__name__])},
         }
+        if wind_state is not None:
+            diagnostics["workflow"]["wind_source"] = {
+                "kind": "checkpoint", "wind_mpi_ranks": wind_state.metadata.get("mpi_ranks"), **mesh_source,
+            }
         if args.emissions is not None:
             declared = source_metadata["full_space_emission_kg_s"]
             diagnostics["workflow"]["source"]["fluid_emission_kg_s"] = diagnostics["source_total"]

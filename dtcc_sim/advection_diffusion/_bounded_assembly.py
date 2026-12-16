@@ -145,7 +145,9 @@ def assemble(domain, velocity, diffusivity, source, boundary_data, facet_tags, p
             outlet_cols.extend(list(N+3*f+np.arange(3))+list(verts))
             outlet_data.extend(list(mass[i])+list(-adv[i]))
         outlet_count += 1
-    rows, cols, data = [], [], []
+    index_dtype = np.int32 if size <= np.iinfo(np.int32).max else np.int64
+    element_dofs = np.column_stack((cells, N + m["ids"])).astype(index_dtype, copy=False)
+    objective_blocks = np.empty((T, 16, 16))
     g = np.zeros(size)
     source_cells = np.zeros(T)
     for t, cell in enumerate(cells):
@@ -157,12 +159,12 @@ def assemble(domain, velocity, diffusivity, source, boundary_data, facet_tags, p
         residual = np.concatenate([cbasis, qbasis], axis=1)
         H = np.einsum("q,qia,qja->ij", weights/D[t], residual, residual)
         H[4:, 4:] += np.outer(m["signs"][t], m["signs"][t])/m["volumes"][t]
-        dofs = np.r_[cell, N+m["ids"][t]]
-        rows.extend(np.repeat(dofs, 16))
-        cols.extend(np.tile(dofs, 16))
-        data.extend(H.ravel())
+        objective_blocks[t] = H
         g[N+m["ids"][t]] += m["signs"][t]*source_cells[t]/m["volumes"][t]
-    H = sparse.coo_matrix((data, (rows, cols)), shape=(size, size)).tocsr()
+    rows = np.repeat(element_dofs, 16, axis=1).ravel()
+    cols = np.tile(element_dofs, (1, 16)).ravel()
+    H = sparse.coo_matrix((objective_blocks.ravel(), (rows, cols)), shape=(size, size)).tocsr()
+    del objective_blocks, rows, cols
     B = sparse.coo_matrix((m["signs"].ravel(), (np.repeat(np.arange(T), 12), (N+m["ids"]).ravel())), shape=(T, size)).tocsr()
     outlet = sparse.coo_matrix((outlet_data, (outlet_rows, outlet_cols)), shape=(3*outlet_count, size)).tocsr()
     fixed_ids = np.array(sorted(fixed), dtype=int)

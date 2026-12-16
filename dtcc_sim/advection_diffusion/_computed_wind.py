@@ -3,7 +3,9 @@
 from copy import deepcopy
 import hashlib
 from pathlib import Path
+from types import SimpleNamespace
 import numpy as np
+from ..coordinates import local_mesh_coordinates, write_coordinate_frame
 from ..timing import phase
 
 
@@ -44,7 +46,8 @@ def _check_gaussian_resolution(adapter, center, width, degree):
 
 def solve(mesh, *, source, source_center, wind_parameters, parameters,
           turbulent_schmidt, background_concentration, concentration_unit,
-          mesh_crs=None, output_dir=None, outlet_policy="open", gaussian_width=None):
+          mesh_crs=None, output_dir=None, outlet_policy="open", gaussian_width=None,
+          wind_state=None):
     """Use full accepted P2 velocity and closure on one private numerical mesh."""
     validate_runtime()
     from dolfinx import geometry
@@ -66,11 +69,15 @@ def solve(mesh, *, source, source_center, wind_parameters, parameters,
     if gaussian_width is not None:
         degree = parameters.source_quadrature_degree or parameters.quadrature_degree
         _check_gaussian_resolution(adapter, point[0], gaussian_width, degree)
-    wind = NavierStokesSolver(mesh=domain, markers=adapter.tags, params=wind_parameters,
-                              mesh_crs=adapter.frame.crs,
-                              output_dir=Path(output_dir)/"wind" if output_dir else None)
-    with phase("wind"):
-        velocity, pressure = wind.simulate()
+    wind_output = Path(output_dir) / "wind" if output_dir is not None else None
+    if wind_state is None:
+        wind = NavierStokesSolver(mesh=domain, markers=adapter.tags, params=wind_parameters,
+                                  mesh_crs=adapter.frame.crs, output_dir=wind_output)
+        with phase("wind"):
+            velocity, pressure = wind.simulate()
+    else:
+        with phase("wind_reuse"):
+            velocity, pressure, wind = _replay_wind(adapter, wind_state, wind_output)
     if wind.diagnostics.get("stop_reason") != "converged" or wind.eddy_viscosity is None:
         raise RuntimeError("Dispersion requires an accepted wind and its accepted closure")
     categories = set(map(int, wind.category_markers.values))
@@ -109,3 +116,22 @@ def solve(mesh, *, source, source_center, wind_parameters, parameters,
         "boundary_policy": "wind inlet: prescribed concentration; default upwind open outlet or explicit strict outflow; all remaining slip/solid faces: zero total scalar flux",
     }
     return result, transport, wind
+
+
+def _replay_wind(adapter, state, output_dir):
+    from .._flow.solver import _FlowSolver, categorize_boundary
+
+    domain = adapter.mesh
+    diagnostics = state.metadata["diagnostics"]
+    tags = categorize_boundary(domain, adapter.tags, diagnostics["num_buildings"],
+                               diagnostics["inlet_markers"], diagnostics["outlet_markers"])
+    with local_mesh_coordinates(domain, crs=adapter.frame.crs):
+        velocity, pressure, eddy = state.restore(domain)
+        prepared = _FlowSolver._prepare_xdmf_fields(domain, velocity, pressure) if output_dir is not None else None
+    if output_dir is not None:
+        output_path = output_dir / "solution.xdmf"
+        _FlowSolver._write_solution_xdmf(domain, velocity, pressure, output_path, prepared=prepared)
+        write_coordinate_frame(output_path, adapter.frame)
+    return velocity, pressure, SimpleNamespace(
+        diagnostics=diagnostics, eddy_viscosity=eddy, category_markers=tags,
+    )
