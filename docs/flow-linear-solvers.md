@@ -1,8 +1,11 @@
 # Stationary flow linear solvers
 
-The wind solver uses FGMRES with a lower Schur factorization. The velocity
-block uses additive Schwarz with one layer of overlap and local ILU(0). The
-pressure preconditioner is BoomerAMG applied to PETSc's algebraic `selfp`
+The wind solver uses FGMRES with two-pass classical Gram–Schmidt
+(`ksp_gmres_cgs_refinement_type=refine_always`) and a lower Schur
+factorization. The velocity block uses additive Schwarz with one layer of
+overlap. Local fill is ILU(0) for constant viscosity, ILU(1) for equilibrium
+ABL viscosity, and ILU(2) for the mixing-length closure. The pressure
+preconditioner is BoomerAMG applied to PETSc's algebraic `selfp`
 approximation, formed from the Jacobian blocks:
 
 \[
@@ -22,9 +25,12 @@ An explicit user pressure-PC override is respected.
 
 Stokes initialization uses a relative linear tolerance of `1e-10`. During
 Navier–Stokes Newton iteration, Eisenstat–Walker version 2 adapts the tolerance
-with initial value and maximum `0.1`. The nonlinear tolerances and independent
-assembled-residual, divergence, flux and finite-field acceptance checks remain
-in force. A failed KSP or SNES solve raises without a fallback.
+with initial value and maximum `0.1`. For the default mixing-length Newton
+solve, the linear absolute tolerance is at least half the stricter of the
+requested nonlinear and independent residual limits. This avoids spending
+iterations on an already small Newton correction. The nonlinear tolerances
+and independent assembled-residual, divergence, flux and finite-field
+checks determine acceptance. A failed KSP or SNES solve raises.
 
 ## Measurement protocol
 
@@ -113,13 +119,12 @@ pressure preconditioner.
 
 ## Eddy-viscosity closures
 
-The `abl` and `mixing_length` closures make the velocity block much harder:
-ILU(0) reaches the 500-iteration limit in the Stokes initialization of city
-meshes, so they use ILU(1). With the natural ordering of the mixed space, ILU(1)
-factorizations and triangular solves took two thirds of a city solve. Reverse
-Cuthill–McKee ordering of the local velocity blocks
-(`fieldsplit_u_sub_pc_factor_mat_ordering_type=rcm`) keeps the fill low and is
-the default for these closures.
+The `abl` and `mixing_length` closures make the velocity block harder to solve.
+ILU(0) reaches the 500-iteration limit in Stokes initialization on some city
+meshes. Reverse Cuthill–McKee ordering of the local velocity blocks
+(`fieldsplit_u_sub_pc_factor_mat_ordering_type=rcm`) limits fill for both
+closures. In the Poseidon measurements, ILU(1) factorization and triangular
+solves with the natural ordering took two thirds of the solve time.
 
 Candidates were compared on the 27,474-tetrahedron Poseidon mesh with
 `mixing_length`, log-law walls, grad-div 3 and backflow 2, in serial on a
@@ -129,7 +134,7 @@ of identical runs vary by one or two.
 | Velocity block / Schur factorization | Time, s | Newton | Linear iterations, Stokes / Newton | Outcome |
 | --- | ---: | ---: | ---: | --- |
 | ASM ILU(1), natural ordering | 239 | 14 | 147 / 301 | Converged; 79 s factorization, 74 s solves |
-| ASM ILU(1), reverse Cuthill–McKee (default) | **133** | 14 | 174 / 343 | Converged; 12 s factorization, 28 s solves |
+| ASM ILU(1), reverse Cuthill–McKee | **133** | 14 | 174 / 343 | Converged; 12 s factorization, 28 s solves |
 | ASM ILU(1), nested dissection | 147 | 13 | 177 / 310 | Converged |
 | ASM ILU(1) RCM, upper Schur factorization | 138 | 15 | 172 / 325 | Converged |
 | ASM ILU(1) RCM, full Schur factorization | 170 | 13 | 206 / 384 | Converged |
@@ -145,9 +150,35 @@ The reordering gave the same speedup on a second realization of the Poseidon
 mesh (231 to 126 s), and 76 s on two ranks against 181 s with the natural
 ordering. Velocities agree with LU to a relative norm of `1e-9`, and those of
 the reordered and natural-ordering solves to `2.5e-8`. With constant `nu_t=2`
-the reordering changed the ILU(0) time from 63 to 60 s, and that default is
-unchanged. GAMG, with a lower Newton count and no ILU fill, may scale better
-on larger meshes and more ranks; it has not been measured there.
+the reordering changed the ILU(0) time from 63 to 60 s. Local ILU(0) with
+natural ordering is the constant-viscosity default.
+
+## Full-area Chalmers
+
+The Chalmers study domain uses EPSG:3006 bounds
+`(319477, 6397531, 320218, 6398463)`, LoD1 buildings, a 25 m target
+mesh size, an 80 m domain height and 5 m/s wind from 270°. The mesh has
+225,420 tetrahedra and 1,206,190 mixed unknowns. The mixing-length solve
+uses grad-div 3, backflow 2 and a wall-normal penalty of 1000. The flux
+imbalance stays below the default limit of `1e-4`.
+
+On the first four-rank full-convection Jacobian, unreorthogonalized FGMRES
+with ILU(1) hit 500 iterations. The recomputed linear residual was more
+than ten times its initial value. FGMRES with reorthogonalization and
+ILU(2) met the 0.1 relative target in 62 iterations. Velocity GAMG passed
+that matrix in 68 iterations and hit the linear cap after five Newton
+steps of the complete solve. Reorthogonalization with a restart of 200
+also passed that matrix and reached the iteration cap on the first
+correction of a complete solve.
+
+On two ranks, the absolute tolerance tied to the nonlinear target let
+Newton pass the late correction that otherwise reached the linear cap.
+On eight ranks, the default iterative and MUMPS velocity exports agree
+within 0.0011 m/s at all matched nodes. The same iterative preconditioner
+passes the Johanneberg and Poseidon cases and the 225° Haga case. At 270° in
+Haga, ILU- and GAMG-preconditioned FGMRES and direct MUMPS all converge
+algebraically and reach a flux imbalance of approximately `1.10e-4`, above
+the acceptance limit.
 
 ## Scope
 

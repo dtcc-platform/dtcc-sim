@@ -1,5 +1,6 @@
 """Native flow results from distributed solves are gathered on rank zero."""
 
+from pathlib import Path
 import numpy as np
 import pytest
 
@@ -18,7 +19,7 @@ def test_rank_zero_result_ignores_output_calls():
 
 @pytest.mark.fenics
 @pytest.mark.simulation
-def test_generated_mesh_result_is_gathered_on_rank_zero(monkeypatch):
+def test_generated_mesh_result_is_gathered_on_rank_zero(monkeypatch, tmp_path):
     pytest.importorskip("dolfinx")
     from mpi4py import MPI
     from petsc4py import PETSc
@@ -36,7 +37,9 @@ def test_generated_mesh_result_is_gathered_on_rank_zero(monkeypatch):
         inlet_profile="power_law", power_law_alpha=1., u_ref_height=1.,
     )
     solver = NavierStokesSolver(bounds=(0., 0., 1., 1.), params=parameters)
-    result = solver.simulate()
+    directory = MPI.COMM_WORLD.bcast(str(tmp_path), root=0)
+    checkpoint = Path(directory) / "wind_state.npz"
+    result = solver.simulate(wind_state_path=checkpoint)
 
     if MPI.COMM_WORLD.rank != 0:
         assert isinstance(result, RankZeroResult)
@@ -55,3 +58,10 @@ def test_generated_mesh_result_is_gathered_on_rank_zero(monkeypatch):
     np.testing.assert_allclose(fields["velocity"][ground], 0., atol=1e-12)
     assert np.abs(fields["velocity"][~inlet & ~ground, 0]).min() > 0
     assert result.simulation_diagnostics["equations"] == "navier_stokes"
+    from dtcc_sim._flow.checkpoint import load_wind_state
+
+    state = load_wind_state(checkpoint)
+    assert state.metadata["mpi_ranks"] == MPI.COMM_WORLD.size
+    assert state.mesh.num_cells == result.num_cells
+    assert state.mesh.num_vertices == result.num_vertices
+    assert len(state.coefficients["velocity_values"]) > state.mesh.num_vertices

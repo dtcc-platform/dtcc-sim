@@ -13,9 +13,10 @@ from .timing import phase as timing_phase, timed_run
 from typing import Optional, Literal
 from pydantic import Field, model_validator
 
-from dtcc_core.datasets import DatasetDescriptor, DatasetBaseArgs
+from dtcc_core.datasets import DatasetDescriptor, DatasetBaseArgs, get_dataset
 
 from ._flow.parameters import _FlowParameters
+from .people.dataset import PeopleArgs, PeopleDataset
 
 from .traffic import TrafficAssignmentSimulator, TrafficAssignmentParameters
 from .helmholtz.dataset import (
@@ -23,6 +24,7 @@ from .helmholtz.dataset import (
     UrbanNoiseSimulationDataset,
 )
 from .shallow_water.dataset import UrbanFloodSimulationArgs, UrbanFloodSimulationDataset
+from .advection_diffusion.dataset import UrbanAirQualitySimulationArgs, UrbanAirQualitySimulationDataset
 
 
 BoundaryConditionType = Literal["dirichlet", "neumann", "robin"]
@@ -1199,7 +1201,13 @@ class TrafficSimulationDataset(DatasetDescriptor):
         return result
 
 
+people = get_dataset("people")
+
+
 __all__ = [
+    "people",
+    "PeopleArgs",
+    "PeopleDataset",
     "UrbanHeatSimulationArgs",
     "UrbanHeatSimulationDataset",
     "AirQualityFieldArgs",
@@ -1223,6 +1231,8 @@ class UrbanWindSimulationArgs(DatasetBaseArgs, _FlowParameters):
         None, min_length=1, pattern=r"\S",
         description="Solver output directory; owned files are replaced after acceptance",
     )
+    wind_state_path: Optional[str] = Field(None, min_length=1, pattern=r"\S",
+                                          description="Export a reusable Navier–Stokes checkpoint to this .npz path")
     equations: WindEquationSet = Field("navier_stokes", description="Stationary Navier–Stokes or linear Stokes")
     turbulence_model: Literal["constant", "abl", "mixing_length"] = Field(
         "mixing_length",
@@ -1235,6 +1245,7 @@ class UrbanWindSimulationArgs(DatasetBaseArgs, _FlowParameters):
     nonlinear_rtol: Optional[float] = Field(None, gt=0, lt=1, description="SNES relative tolerance; default 1e-9")
     nonlinear_atol: Optional[float] = Field(None, gt=0, description="SNES absolute tolerance; default 1e-10")
     nonlinear_max_it: Optional[int] = Field(None, gt=0, description="SNES iteration limit; default 40")
+    linear_recovery: Optional[bool] = Field(None, description="Retry once after a late Newton linear iteration-limit failure")
     backflow_beta: Optional[float] = Field(None, ge=0)
     petsc_options: Optional[dict] = None
     petsc_stokes: Optional[dict] = Field(None, description="Explicit PETSc options for Stokes")
@@ -1247,7 +1258,7 @@ class UrbanWindSimulationArgs(DatasetBaseArgs, _FlowParameters):
             if data.get("equations", "navier_stokes") == "stokes" and data.get("turbulence_model") is None:
                 data = {**data, "turbulence_model": "abl"}
             if data.get("equations", "navier_stokes") == "stokes":
-                invalid = {key for key in ("nonlinear_rtol", "nonlinear_atol", "nonlinear_max_it", "backflow_beta", "petsc_options") if data.get(key) is not None}
+                invalid = {key for key in ("nonlinear_rtol", "nonlinear_atol", "nonlinear_max_it", "linear_recovery", "backflow_beta", "petsc_options") if data.get(key) is not None}
                 if invalid:
                     raise ValueError(f"Stokes does not accept {', '.join(sorted(invalid))}; use petsc_stokes for linear settings")
             elif data.get("petsc_stokes") is not None:
@@ -1524,7 +1535,7 @@ class UrbanWindSimulationDataset(DatasetDescriptor):
             if getattr(args, name) is not None
         })
         sim = solver_type(bounds=bounds, params=params, output_dir=args.output_dir)
-        result = sim.simulate()
+        result = sim.simulate(wind_state_path=args.wind_state_path) if args.wind_state_path is not None else sim.simulate()
         if isinstance(result, RankZeroResult):
             return result  # rank zero holds and serializes the result
 

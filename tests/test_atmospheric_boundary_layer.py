@@ -295,6 +295,18 @@ def test_equilibrium_inflow_is_horizontally_homogeneous(solver_name, turbulence_
     assert turbulence["viscous_form"] == "symmetric"
     assert turbulence["top_shear_stress"] == pytest.approx(params.friction_velocity**2)
     assert turbulence["wall_distance_m"]["mean"] == pytest.approx(40., rel=1e-8)
+    if turbulence_model == "mixing_length":
+        diagnostics = solver.diagnostics
+        convergence = diagnostics["convergence"]
+        initial = convergence["initial_residual_norm"]
+        nonlinear_limit = max(params.nonlinear_atol, params.nonlinear_rtol * initial)
+        linear_atol = max(
+            diagnostics["linear_solver_options"]["ksp_atol"],
+            0.5 * min(nonlinear_limit, convergence["residual_limit"]),
+        )
+        assert diagnostics["nonlinear_ksp_atol"] == pytest.approx(linear_atol)
+    else:
+        assert "nonlinear_ksp_atol" not in solver.diagnostics
 
 
 @pytest.mark.fenics

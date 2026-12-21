@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-01",
+  "status": "implementation validation complete; external artifact verification recorded separately",
+  "develop_base": "d5c981416f71ce221b70a8df27fb7b8e5ca1270a",
+  "validated_source_ancestor": "20ff7079bced93fb99b3f41756904216a95dd26e",
+  "finalization_runtime_code_changed": false,
+  "human_identity": "Marina Sahakyan <146015330+splinter1640@users.noreply.github.com>",
+  "supported_runtime": {
+    "dolfinx": "0.11.0",
+    "petsc_scalar": "real Float64",
+    "mpi_ranks": 1,
+    "linear_solver": "MUMPS"
+  },
+  "core": {
+    "package_and_API_checks": "530fc78c3344b17f061f7441e63e9bec20b5e6cf",
+    "original_city_studies": "350a2faefdc2977588d67156a6a86062333fa2a5",
+    "city_studies_rerun_with_new_core": false
+  },
+  "tests": {
+    "fresh_focused": {
+      "passed": 157,
+      "failed": 0,
+      "skipped": 0,
+      "junit": ".agent/work/dispersion-final-integration/slack-audit-tests.xml",
+      "log": "/scratch/sahakyan/dispersion-slack-audit-tests-20261201.log",
+      "core_commit": "530fc78c3344b17f061f7441e63e9bec20b5e6cf"
+    },
+    "installed_preliminary_wheel": {
+      "passed": 89,
+      "log": "/scratch/sahakyan/dispersion-final-installed-wheel-tests-20261130.log",
+      "supported_runtime_smoke_passed": true
+    },
+    "maintained_real_runtime_selection": {
+      "unique_results": {
+        "passed": 547,
+        "skipped": 14,
+        "failure": 0,
+        "error": 0
+      },
+      "duplicate_nodeids": 0,
+      "scope": "Maintained selection excluding Helmholtz; historical prototypes and expensive/live executions excluded. Not a complete repository-wide pass."
+    },
+    "counts_overlap": true,
+    "complete_repository_suite_claimed": false,
+    "exclusions": "Historical prototype files listed in release-test-selection.json; expensive/live checks require opt-in; Helmholtz requires separate complex runtime",
+    "incomplete_or_failed_exploratory_runs": [
+      "Interrupted historical-prototype sweep",
+      "Quarantined orphan FFCx cache and passed identical focused recheck",
+      "Wrong-runtime Helmholtz selection, unmodified code",
+      "Interrupted unrelated complex sweep after 3 passes"
+    ]
+  },
+  "evidence_hashes": {
+    "checked": 41,
+    "passed": 41,
+    "detail_file": ".agent/work/dispersion-final-integration/slack-audit-hashes.json"
+  },
+  "numerical_result": {
+    "global_concentration_increment_percent": 0.2212968970777372,
+    "preceding_increment_percent": 8.126080264252343,
+    "same_transport_mesh_and_reference_norm": true,
+    "true_error_established": false,
+    "observed_pollution_validation": false
+  },
+  "scientific_limitations": [
+    "Steady experimental passive scalar",
+    "Assumed emission rates, not measured inventory",
+    "Serial real Float64 DOLFINx 0.11 with MUMPS",
+    "No measured-pollution calibration or general mesh error bound"
+  ],
+  "delivery_verification": "External validation-summary.json records final commit, distribution hashes, tested-wheel runtime equivalence, clean installed smoke, bundle/patch checks and evidence archive SHA256",
+  "publication": "Server-local only; no GitHub writes and no Slack messages"
+}

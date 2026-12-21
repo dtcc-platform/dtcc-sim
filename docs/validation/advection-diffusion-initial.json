@@ -1,0 +1,251 @@
+{
+  "date": "2026-11-26",
+  "host": "sahakyan",
+  "stage": "Uncoupled steady passive-scalar numerical prototype with prescribed velocity",
+  "base_commit": "8fba5cbb0f8464d5120076c48357d39f5b35cb95",
+  "core_commit": "350a2faefdc2977588d67156a6a86062333fa2a5",
+  "runtime": {
+    "python": "3.12.16",
+    "dolfinx": "0.11.0",
+    "petsc": [
+      3,
+      25,
+      6
+    ],
+    "scalar_type": "<class 'numpy.float64'>"
+  },
+  "source_sha256": {
+    "dtcc_sim/advection_diffusion/__init__.py": "6c16fb619f01ee413f04b404e8cfc8938dadaf01878879f9ad7d01e6188fb1a8",
+    "dtcc_sim/advection_diffusion/parameters.py": "db9fa6414e362435e7863644891aedf14cad5c1b10a3be594377558f1e8c2954",
+    "dtcc_sim/advection_diffusion/solver.py": "f15601e61cdcda71ce078b1319cc219f9b02d23bd579c3e97dfdc16ee356ddda",
+    "tools/verification/advection_diffusion.py": "d9430c6cc2f13eb2f4a95832b2836122c987b7aceb8f29040f7cadc945257a1c",
+    "tests/test_advection_diffusion.py": "a5c0c2fff1661d333e04adfa7dc814ecf33c93be1a98fed31c95f9d04a453066"
+  },
+  "checks": {
+    "boundary_layer_nodal_accuracy": true,
+    "boundary_layer_bounded": true,
+    "unstabilized_negative_control": true,
+    "diffusion_dominated_accuracy": true,
+    "zero_wind_diffusion": true,
+    "manufactured_2d_convergence": true,
+    "conservative_variable_velocity": true,
+    "manufactured_3d_convergence": true,
+    "source_budget_converges": true,
+    "source_budget_accuracy": true,
+    "plume_finite": true,
+    "plume_undershoot_decreases": true,
+    "plume_gradient_flux_converges": true,
+    "plume_source_budget": true
+  },
+  "passed": true,
+  "convergence_rates": {
+    "smooth": [
+      1.9562751744246614,
+      1.9846123647538978
+    ],
+    "variable": [
+      1.9202511608733672,
+      1.9668566189293986
+    ],
+    "three_dimensional": [
+      1.952197498237404,
+      1.9836101785577553
+    ]
+  },
+  "boundary_layer": {
+    "n": 20,
+    "nodal_max_error": 1.110224953375005e-16,
+    "concentration_min": -1.110223024625157e-16,
+    "concentration_max": 1.0,
+    "relative_algebraic_residual": 1.5192908393215678e-64
+  },
+  "unstabilized": {
+    "n": 20,
+    "nodal_max_error": 1.4090380554840953,
+    "concentration_min": -1.4090380554840953,
+    "concentration_max": 1.0,
+    "relative_algebraic_residual": 1.4060574150774286e-15
+  },
+  "diffusion_dominated": {
+    "n": 20,
+    "nodal_max_error": 1.0547118733938987e-14,
+    "concentration_min": 0.0,
+    "concentration_max": 1.0,
+    "relative_algebraic_residual": 4.394987755141983e-16
+  },
+  "zero_wind": {
+    "nodal_max_error": 9.992007221626409e-16,
+    "concentration_min": 0.0,
+    "concentration_max": 1.0,
+    "relative_algebraic_residual": 7.676636978645021e-18
+  },
+  "manufactured_2d": [
+    {
+      "n": 8,
+      "dimension": 2,
+      "variable_velocity": false,
+      "l2_error": 0.01564742990383963,
+      "concentration_min": 1.0,
+      "concentration_max": 2.002010881753425,
+      "relative_algebraic_residual": 8.515734532859477e-17
+    },
+    {
+      "n": 16,
+      "dimension": 2,
+      "variable_velocity": false,
+      "l2_error": 0.004032231958690035,
+      "concentration_min": 1.0,
+      "concentration_max": 2.000211328656191,
+      "relative_algebraic_residual": 1.2637322762527533e-16
+    },
+    {
+      "n": 32,
+      "dimension": 2,
+      "variable_velocity": false,
+      "l2_error": 0.001018867374753027,
+      "concentration_min": 1.0,
+      "concentration_max": 2.0000271790431556,
+      "relative_algebraic_residual": 1.9262909921233284e-16
+    }
+  ],
+  "manufactured_variable_velocity": [
+    {
+      "n": 8,
+      "dimension": 2,
+      "variable_velocity": true,
+      "l2_error": 0.014430920623900818,
+      "concentration_min": 1.0,
+      "concentration_max": 2.00463201817643,
+      "relative_algebraic_residual": 1.2089343634944807e-16
+    },
+    {
+      "n": 16,
+      "dimension": 2,
+      "variable_velocity": true,
+      "l2_error": 0.0038127720315451067,
+      "concentration_min": 1.0,
+      "concentration_max": 2.000466361291419,
+      "relative_algebraic_residual": 1.417651912763586e-16
+    },
+    {
+      "n": 32,
+      "dimension": 2,
+      "variable_velocity": true,
+      "l2_error": 0.000975344411249877,
+      "concentration_min": 1.0,
+      "concentration_max": 2.0000523026623735,
+      "relative_algebraic_residual": 1.9089302256062825e-16
+    }
+  ],
+  "manufactured_3d": [
+    {
+      "n": 4,
+      "dimension": 3,
+      "variable_velocity": false,
+      "l2_error": 0.0724810711017642,
+      "concentration_min": 1.0,
+      "concentration_max": 1.9743509311706429,
+      "relative_algebraic_residual": 1.302937531430512e-17
+    },
+    {
+      "n": 8,
+      "dimension": 3,
+      "variable_velocity": false,
+      "l2_error": 0.018730725450627133,
+      "concentration_min": 1.0,
+      "concentration_max": 1.997927002552927,
+      "relative_algebraic_residual": 2.0106106999322654e-17
+    },
+    {
+      "n": 12,
+      "dimension": 3,
+      "variable_velocity": false,
+      "l2_error": 0.00838027334105895,
+      "concentration_min": 1.0,
+      "concentration_max": 1.999104493872646,
+      "relative_algebraic_residual": 2.0913711456727488e-17
+    }
+  ],
+  "emission_budgets": [
+    {
+      "n": 32,
+      "l2_error": 0.00019822803731372343,
+      "concentration_min": 0.0,
+      "concentration_max": 0.9000045399929844,
+      "relative_algebraic_residual": 7.989924967907297e-15,
+      "emission_rate": 1.0,
+      "net_outward_flux": 0.985882209316695,
+      "relative_flux_defect": 0.014117790683304987
+    },
+    {
+      "n": 64,
+      "l2_error": 4.976511762067679e-05,
+      "concentration_min": 0.0,
+      "concentration_max": 0.9000045399929858,
+      "relative_algebraic_residual": 3.7689534807050545e-14,
+      "emission_rate": 1.0,
+      "net_outward_flux": 0.9925786166182662,
+      "relative_flux_defect": 0.007421383381733815
+    },
+    {
+      "n": 128,
+      "l2_error": 1.2454375610213713e-05,
+      "concentration_min": 0.0,
+      "concentration_max": 0.900004539993089,
+      "relative_algebraic_residual": 2.041789930661005e-13,
+      "emission_rate": 1.0,
+      "net_outward_flux": 0.9961933370299482,
+      "relative_flux_defect": 0.003806662970051833
+    }
+  ],
+  "plume_refinement": [
+    {
+      "nx": 100,
+      "ny": 25,
+      "concentration_min": -7.223140991143536e-06,
+      "concentration_max": 0.1343645015962957,
+      "relative_algebraic_residual": 6.5159543978322375e-15,
+      "emission_rate": 0.031415926535848904,
+      "net_outward_flux": 0.03206597492095742,
+      "relative_flux_defect": 0.02069168274781712
+    },
+    {
+      "nx": 200,
+      "ny": 50,
+      "concentration_min": -2.8889819644485995e-13,
+      "concentration_max": 0.13837181765182088,
+      "relative_algebraic_residual": 2.0505503087835334e-14,
+      "emission_rate": 0.0314159265358475,
+      "net_outward_flux": 0.03173958274823469,
+      "relative_flux_defect": 0.010302297212780852
+    },
+    {
+      "nx": 400,
+      "ny": 100,
+      "concentration_min": 0.0,
+      "concentration_max": 0.13838825856909862,
+      "relative_algebraic_residual": 8.124109668289311e-14,
+      "emission_rate": 0.03141592653584119,
+      "net_outward_flux": 0.03157763043250342,
+      "relative_flux_defect": 0.005147194894212276
+    }
+  ],
+  "tests": {
+    "source_passed": 23,
+    "installed_wheel_passed": 9,
+    "mpi_ranks": 2,
+    "mpi_tests_passed_per_rank": 8
+  },
+  "wheel_sha256": "9ad0c513d1b1685d8e5ae3a86270083f7a471338adda87e1d436f4115945cd38",
+  "figures": {
+    "boundary-layer.png": "Inspected: exact solution, unstable control and SUPG curve labelled clearly",
+    "plume-refined.png": "Inspected: readable physical scale and concentration colour bar; synthetic prescribed-wind example"
+  },
+  "raw_evidence": "/scratch/sahakyan/advection-diffusion-20261126/output/verification/advection-diffusion",
+  "limits": [
+    "SUPG is not unconditionally positivity preserving",
+    "Nodal accuracy does not resolve a thin layer between nodes",
+    "Boundary flux uses raw P1 gradients and converges under refinement, not an exactly conservative reconstructed flux",
+    "Wind coupling, turbulent diffusivity, native Core outputs, physical emission inventories and observed-dispersion validation remain subsequent stages"
+  ]
+}

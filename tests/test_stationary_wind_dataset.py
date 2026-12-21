@@ -12,7 +12,7 @@ def test_dataset_schema_and_serialized_defaults(equations):
     assert restored.turbulence_model == ("abl" if equations == "stokes" else "mixing_length")
     assert (restored.wall_model, restored.inlet_profile, restored.side_top_boundary) == ("log_law", "log_law", "slip")
     schema = UrbanWindSimulationArgs.model_json_schema()["properties"]
-    assert {"nonlinear_rtol", "nonlinear_max_it", "residual_rtol", "mesh_refinement_levels"} <= schema.keys()
+    assert {"nonlinear_rtol", "nonlinear_max_it", "linear_recovery", "residual_rtol", "mesh_refinement_levels"} <= schema.keys()
     assert not {"dt", "max_steps", "simulation_mode", "petsc_pressure"} & schema.keys()
 
 
@@ -26,9 +26,10 @@ def test_dataset_propagates_numerical_failure(monkeypatch, tmp_path):
     pytest.importorskip("dolfinx")
     from dtcc_sim import NavierStokesSolver
     def fail(self):
+        assert self.params.linear_recovery
         raise RuntimeError("Stationary flow solve failed: nonlinear iteration limit")
     monkeypatch.setattr(NavierStokesSolver, "simulate", fail)
-    args = UrbanWindSimulationArgs(bounds=(0, 0, 1, 1), format="dtcc", output_dir=str(tmp_path))
+    args = UrbanWindSimulationArgs(bounds=(0, 0, 1, 1), linear_recovery=True, format="dtcc", output_dir=str(tmp_path))
     with pytest.raises(RuntimeError, match="nonlinear iteration limit"):
         UrbanWindSimulationDataset().build(args)
     import json

@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "coordinate_crs": "EPSG:3006",
+  "pollutant": "passive_test_tracer",
+  "metadata": {
+    "reference": "https://www.openstreetmap.org/way/1081728827",
+    "license": "OpenStreetMap contributors ODbL geometry; assumed verification rate",
+    "period": "steady illustrative scenario; emission rate and 2 m release height are assumptions",
+    "status": "scenario"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "osm-road-1081728827-segment-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            320062.57250531076,
+            6397821.718735031,
+            56.43140039357899
+          ],
+          [
+            320041.93383348454,
+            6397877.632780432,
+            57.15308378975726
+          ]
+        ]
+      },
+      "properties": {
+        "rate": 1e-06,
+        "unit": "kg/(m s)",
+        "sigma_m": 15.0,
+        "name": "Lindstr\u00f6msgatan",
+        "geometry_source": "OSM",
+        "release_height_above_ground_assumption_m": 2.0
+      }
+    }
+  ]
+}

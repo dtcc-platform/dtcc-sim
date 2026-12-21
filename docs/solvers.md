@@ -155,3 +155,36 @@ cache reuse. The tested shared Poseidon LOD2 mesh has 6,011 vertices and 27,474 
 volume tetrahedra. Its first preparation took about 4 s; warm preparation across
 solvers took 0.03–0.06 s in the recorded environments. These timings include
 source-data cache state and are not general performance guarantees.
+
+## Experimental transport
+
+Import the transport APIs from dtcc_sim.advection_diffusion.
+AdvectionDiffusionSolver retains its low-level DOLFINx primal SUPG/none API.
+The opt-in [BoundedAdvectionDiffusionSolver](bounded-advection-diffusion.md)
+supports affine tetrahedral DOLFINx meshes or native Core VolumeMesh input with
+explicit concentration/closed/outflow boundaries. Native calls use input-coordinate
+callbacks, local Float64 assembly and return a separate Core mesh with vertex
+concentration and conservative cell-flux fields, preserving coordinates and CRS.
+DOLFINx calls use the supplied local frame and return a Function. Both currently
+require serial real DOLFINx 0.11 and MUMPS.
+The [urban dispersion dataset](urban-dispersion.md) couples accepted P2 wind
+and its full closure on the identical numerical mesh and retains completed
+provenance in a Core Package.
+
+The [Johanneberg validation study](dispersion-city-validation.md) exercises the
+city workflow with labelled point/road test rates, including open-boundary
+backflow, runtime and mesh/source sensitivity. Quantitative city mesh convergence
+is still unresolved.
+
+The original [global city refinement check](dispersion-city-refinement.md)
+records a 120,166-cell coupled solve and sampling-grid-controlled comparisons,
+with about 14.4% concentration change in that remeshing sequence. Later
+fixed-geometry studies separate wind and transport effects. The
+[frozen-new-wind transport check](dispersion-new-wind-transport.md) reports
+0.0669% additional scalar-only change on its matched wind-study scale.
+These different studies and normalizations are not interchangeable. The
+[experimental handoff guide](dispersion-experimental-handoff.md) links the
+final common-mesh wind check, current validation and remaining limitations.
+
+The maintained [air-quality workflow](air-quality-simulation.md) links the
+computed-wind dataset, point/road inputs and representative real-runtime checks.

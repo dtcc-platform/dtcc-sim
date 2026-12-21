@@ -1,0 +1,30 @@
+{
+  "type": "FeatureCollection",
+  "coordinate_crs": "EPSG:3006",
+  "pollutant": "passive_test_tracer",
+  "metadata": {
+    "reference": "Constructed verification release on actual Johanneberg geometry; rate is assumed",
+    "license": "CC0 test input",
+    "period": "steady test scenario; not an observed emission year",
+    "status": "scenario"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "test-release",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          319884.71562499995,
+          6397909.189187501,
+          63.23996010051177
+        ]
+      },
+      "properties": {
+        "rate": 1e-06,
+        "unit": "kg/s",
+        "sigma_m": 20.0
+      }
+    }
+  ]
+}

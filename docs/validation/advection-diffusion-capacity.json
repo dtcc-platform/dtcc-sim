@@ -1,0 +1,570 @@
+{
+  "date": "2026-11-26",
+  "base_commit": "edb027fa48252c2265abb048b96b7ab47642cc9d",
+  "scope": "Structured diagnosis and unaccepted controls for the n32 signed-source lower-bound capacity failure",
+  "finer_case_resolved": false,
+  "maintained_numerical_method_unchanged": true,
+  "maintained_supg_solver_unchanged": true,
+  "retained_changes": [
+    "Structured failure details",
+    "Failure reproducer",
+    "Preserved source/low-order input checks on both success and failure",
+    "Real diagnostic regression"
+  ],
+  "unaccepted_numerical_variants_retained": false,
+  "runtime": {
+    "python": "3.12.16",
+    "dolfinx": "0.11.0",
+    "petsc": [
+      3,
+      25,
+      6
+    ],
+    "scalar_type": "float64",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "mpi_ranks": 1
+  },
+  "core_direct_url": {
+    "url": "https://github.com/dtcc-platform/dtcc-core.git",
+    "vcs_info": {
+      "vcs": "git",
+      "commit_id": "350a2faefdc2977588d67156a6a86062333fa2a5",
+      "requested_revision": "350a2faefdc2977588d67156a6a86062333fa2a5"
+    }
+  },
+  "thread_limits": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "reference": {
+    "identity": "Distorted unit-square manufactured steady transport with a prescribed signed source",
+    "exact": "sin(pi*x)**4*sin(pi*y)**4",
+    "velocity": [
+      1.0,
+      0.4
+    ],
+    "diffusivity": ".003+.004*x+.002*y",
+    "source": ".996*fprime(x)*f(y)+.398*f(x)*fprime(y)-D*(fsecond(x)*f(y)+f(x)*fsecond(y)), f(t)=sin(pi*t)**4",
+    "exact_source_integral": 0.0,
+    "dirichlet": 0.0,
+    "known_bounds": [
+      0.0,
+      1.0
+    ],
+    "mesh": "n32, alternating triangles; interior jitter +-0.18/n; seed 1729+n",
+    "initial_fraction": 0.25,
+    "relaxation": 0.45,
+    "actual_residual_target": 1e-10,
+    "baseline_max_iterations": 50000,
+    "state_acceptance_tolerance": 1e-12
+  },
+  "captured_state": {
+    "iteration": 576,
+    "bound": "lower",
+    "node": 781,
+    "value": 1.778765236644388e-18,
+    "numerator": -5.739769009808621e-07,
+    "demand": 5.739769009808621e-07,
+    "available_capacity": 0.0,
+    "neighbour_indices": [
+      782,
+      799,
+      731,
+      748
+    ],
+    "neighbour_values": [
+      -1.5980917140562592e-33,
+      -2.27868441423689e-36,
+      -3.633370200706736e-36,
+      -2.0202188727631933e-33
+    ],
+    "neighbour_fixed": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "minimum_free_concentration": -2.299679965174397e-20,
+    "coordinates": [
+      0.9409307499140905,
+      0.09528337452201732,
+      0.0
+    ],
+    "exact_reference_value": 8.764154891966652e-06
+  },
+  "original_capture": {
+    "node": 781,
+    "iteration": 576,
+    "value": 1.778765236644388e-18,
+    "neighbours": [
+      782,
+      799,
+      731,
+      748
+    ],
+    "neighbour_values": [
+      -1.5980917140562592e-33,
+      -2.27868441423689e-36,
+      -3.633370200706736e-36,
+      -2.0202188727631933e-33
+    ],
+    "numerator": -5.739769009808621e-07,
+    "source": -5.739769009808621e-07
+  },
+  "captured_state_matches_live_reproduction": true,
+  "local_obstruction": {
+    "identity": "Nnew=N+sum(e_ij*u_j), with e_ij>=0",
+    "assumptions": "N<0 and all neighbour values<=0",
+    "consequence": "Every finite nonnegative graph augmentation leaves this numerator negative",
+    "scope": "Obstruction at this state; not a nonexistence proof for another state or formulation"
+  },
+  "controls": {
+    "feasible-acceleration": {
+      "iteration_limit": 3000,
+      "results": [
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.0,
+            "initial_fraction": 0.25,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "failed",
+              "cfl": 0.45,
+              "error_type": "RuntimeError",
+              "error": "Limited steady residual did not converge: 4.20396e-05; iterations=3000, min=-1.29736e-20, max=1, accelerations=117, rejected=2882"
+            }
+          ]
+        }
+      ],
+      "final_original_case_accepted": false
+    },
+    "stable-budget": {
+      "iteration_limit": 5000,
+      "results": [
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.0,
+            "initial_fraction": 0.25,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "failed",
+              "cfl": 0.45,
+              "error_type": "RuntimeError",
+              "error": "Limited steady residual did not converge: 0.00146952; iterations=5000, min=0, max=1, accelerations=2862, rejected=2137"
+            }
+          ]
+        }
+      ],
+      "final_original_case_accepted": false
+    },
+    "blend": {
+      "iteration_limit": 5000,
+      "results": [
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.0,
+            "initial_fraction": null,
+            "initial_constructor": "global affine blend of raw Galerkin with interior half-cap; not a clipped solution",
+            "blend_safety": 0.9,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "failed",
+              "cfl": 0.45,
+              "error_type": "RuntimeError",
+              "error": "Source bound has no available neighbour capacity: lower, node=679, value=2.93228661756e-43, numerator=-8.77515893244e-08, demand=8.77515893244e-08"
+            }
+          ]
+        },
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.0,
+            "initial_fraction": null,
+            "initial_constructor": "global affine blend of raw Galerkin with interior half-cap; not a clipped solution",
+            "blend_safety": 0.99,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "failed",
+              "cfl": 0.45,
+              "error_type": "RuntimeError",
+              "error": "Source bound has no available neighbour capacity: lower, node=679, value=7.86948161465e-18, numerator=-8.77515893244e-08, demand=8.77515893244e-08"
+            }
+          ]
+        }
+      ],
+      "final_original_case_accepted": false
+    },
+    "continuation": {
+      "iteration_limit": 5000,
+      "results": [
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.01,
+            "initial_fraction": null,
+            "continuation_from_background": 1.0,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "converged",
+              "cfl": 0.45,
+              "iterations": 104,
+              "relative_nonlinear_residual": 9.848876933650005e-11,
+              "l2_error": 0.0010746388608892212,
+              "concentration_min": 0.009173305073526473,
+              "concentration_max": 1.0099999999999996,
+              "numerical_budget_normalized_error": 3.454102063123412e-11,
+              "initialization": "background_continuation",
+              "warm_start_blend_theta": 0.9999999899999995
+            }
+          ]
+        },
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.002,
+            "initial_fraction": null,
+            "continuation_from_background": 0.01,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "converged",
+              "cfl": 0.45,
+              "iterations": 103,
+              "relative_nonlinear_residual": 9.770673903779356e-11,
+              "l2_error": 0.0010746388608701995,
+              "concentration_min": 0.0011733050751964226,
+              "concentration_max": 1.0020000000000002,
+              "numerical_budget_normalized_error": 3.463787602422272e-11,
+              "initialization": "background_continuation",
+              "warm_start_blend_theta": 0.99999999
+            }
+          ]
+        },
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.001,
+            "initial_fraction": null,
+            "continuation_from_background": 0.002,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "converged",
+              "cfl": 0.45,
+              "iterations": 103,
+              "relative_nonlinear_residual": 9.682254384661224e-11,
+              "l2_error": 0.0010746388608698196,
+              "concentration_min": 0.00017330507440324627,
+              "concentration_max": 1.0010000000000001,
+              "numerical_budget_normalized_error": 3.414376892194167e-11,
+              "initialization": "background_continuation",
+              "warm_start_blend_theta": 0.9999999899999995
+            }
+          ]
+        },
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.0005,
+            "initial_fraction": null,
+            "continuation_from_background": 0.001,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "converged",
+              "cfl": 0.45,
+              "iterations": 235,
+              "relative_nonlinear_residual": 9.518880705525627e-11,
+              "l2_error": 0.0010746961700134705,
+              "concentration_min": -2.913428710977456e-17,
+              "concentration_max": 1.0005000000000002,
+              "numerical_budget_normalized_error": 4.998799859477677e-11,
+              "initialization": "background_continuation",
+              "warm_start_blend_theta": 0.9993473529003475
+            }
+          ]
+        },
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.0002,
+            "initial_fraction": null,
+            "continuation_from_background": 0.0005,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "converged",
+              "cfl": 0.45,
+              "iterations": 231,
+              "relative_nonlinear_residual": 9.626929965768179e-11,
+              "l2_error": 0.0010748527463486388,
+              "concentration_min": -1.8740273641466523e-17,
+              "concentration_max": 1.0001999999999995,
+              "numerical_budget_normalized_error": 6.024056250406589e-11,
+              "initialization": "background_continuation",
+              "warm_start_blend_theta": 0.999400469622302
+            }
+          ]
+        },
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.0001,
+            "initial_fraction": null,
+            "continuation_from_background": 0.0002,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "converged",
+              "cfl": 0.45,
+              "iterations": 217,
+              "relative_nonlinear_residual": 9.407349625196346e-11,
+              "l2_error": 0.001076009372178503,
+              "concentration_min": -3.341911877213899e-18,
+              "concentration_max": 1.0001,
+              "numerical_budget_normalized_error": 1.0229560106045008e-11,
+              "initialization": "background_continuation",
+              "warm_start_blend_theta": 0.9998000499840047
+            }
+          ]
+        },
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.0,
+            "initial_fraction": null,
+            "continuation_from_background": 0.0001,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "failed",
+              "cfl": 0.45,
+              "error_type": "RuntimeError",
+              "error": "Source bound has no available neighbour capacity: lower, node=679, value=6.7153470068e-19, numerator=-8.77515893244e-08, demand=8.77515893244e-08"
+            }
+          ]
+        }
+      ],
+      "final_original_case_accepted": false
+    },
+    "two-ring": {
+      "iteration_limit": 5000,
+      "results": [
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.0,
+            "initial_fraction": 0.25,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "failed",
+              "cfl": 0.45,
+              "error_type": "RuntimeError",
+              "error": "Source bound has no available neighbour capacity: lower, node=1057, value=-3.01952142849e-22, numerator=-7.22341775231e-06, demand=7.22341775231e-06"
+            }
+          ]
+        }
+      ],
+      "final_original_case_accepted": false
+    },
+    "combined": {
+      "iteration_limit": 5000,
+      "results": [
+        {
+          "parameters": {
+            "n": 32,
+            "profile": "sharp",
+            "power": 4,
+            "background": 0.0,
+            "initial_fraction": 0.25,
+            "source_total": -2.0325792617079388e-16,
+            "source_l1": 0.8228286866462943,
+            "source_quadrature_normalized_error": 1.0090301530638958e-13
+          },
+          "cases": [
+            {
+              "status": "failed",
+              "cfl": 0.45,
+              "error_type": "RuntimeError",
+              "error": "Limited steady residual did not converge: 6.61861e-05; iterations=5000, min=0, max=1, accelerations=2235, rejected=2764"
+            }
+          ]
+        }
+      ],
+      "final_original_case_accepted": false
+    }
+  },
+  "trial_numerical_details": {
+    "stable_budget": "Off-diagonal source numerator, dual lower/upper distances, 64-epsilon margins, all positive deficits active, convex-form updates, nonnegative accelerated proposals",
+    "two_ring": "Boolean adjacency plus its square; symmetric graph augmentation and pairwise fluxes; a changed artificial stencil",
+    "blend": "Global scalar affine blend of raw Galerkin and an interior constant, not pointwise clipping",
+    "continuation": "Intermediate background/trace/upper bounds differ; source is unchanged for constant divergence-free wind; final zero stage fails",
+    "acceptance": "Short 3000/5000-step diagnostic limits are not represented as exhausting the baseline 50000-step maximum"
+  },
+  "no_new_accuracy_or_converged_conservation_validation": true,
+  "excluded_launch_error": "Initial continuation coordinate-mapping dimension error was corrected; it is not counted as a numerical failure",
+  "literature_context": {
+    "url": "https://arxiv.org/html/2401.03964v1",
+    "sections": [
+      2,
+      4
+    ],
+    "scope": "Constant-diffusion model; diffusion DMP discussion assumes nonpositive off-diagonals; no theorem transferred to this prototype"
+  },
+  "tests": {
+    "passed": 25,
+    "selection": [
+      "tests/test_advection_diffusion_initialization.py",
+      "tests/test_advection_diffusion_irregular.py",
+      "tests/test_advection_diffusion_source_bounds.py",
+      "tests/test_advection_diffusion_bounded.py"
+    ],
+    "final_log_sha256": "78b197caf6e1a2a2770cc4935e168c556f52be5aafa637cac2611d8184b2fccd",
+    "extra_reproducer_check": "1 passed; final full selection includes that test",
+    "interpretation": "Diagnostic tests passing does not make the unresolved numerical case pass"
+  },
+  "diagnostic_plot": "failed-state.png inspected: actual unaccepted vector and four negative neighbours; no clipping",
+  "file_sha256": {
+    "tools/verification/advection_diffusion_capacity.py": "fda522c65205f13a7f85f435440eca13c779d9b0f0160fd04dc2a89338d8357a",
+    "tools/verification/advection_diffusion_limited.py": "2fdff46bdf586cf2379615ccc5836c78b45e9967daaf24790b37b6d25e323877",
+    "tools/verification/advection_diffusion_irregular.py": "94e29d6491387b53a5698367e44c7cd95b60bc0d2d328295d750e19c3be16b3c",
+    "tools/verification/advection_diffusion_initialization.py": "b99513e0a3340590cb60b4f39a8b907a308606df163f3efcaa424b5202c7782c",
+    "tools/verification/advection_diffusion_positivity.py": "50e39debd6da0087737679b88cbbf6c7ee1e573360edc70b1d39d1a5af35082e",
+    "tools/verification/advection_diffusion_obstacle.py": "a9db559ebec403b181b3793ae82abf254b2b7d24a2edc33c8c9359928a55e02e",
+    "tests/test_advection_diffusion_initialization.py": "08cc31a8ff9182d958e0d37dc769bc71b2899d42a55c149796e893c698811527",
+    "tests/test_advection_diffusion_irregular.py": "ea18e2067c8d80eda137efb37bf180408a0df1db5fb76e2d727ee0f262e9b95c",
+    "tests/test_advection_diffusion_source_bounds.py": "c2710155c715d819523851d8962e94d6a5aef2ced889c444eb7cfacb6daced5b",
+    "tests/test_advection_diffusion_bounded.py": "a8aeb011fb8b3972798c505fc5e038619ae952cfab5aed720b8240fe2f6e1301",
+    "dtcc_sim/advection_diffusion/solver.py": "2c7668f5efb7a9138705709358ca7afd731d9aa55a46e71b77917937f4c2b8fb",
+    "dtcc_sim/advection_diffusion/parameters.py": "db9fa6414e362435e7863644891aedf14cad5c1b10a3be594377558f1e8c2954",
+    "docs/advection-diffusion-capacity.md": "d92c2c723e553930c448b0e28432e3bc6fe4a35c4481487abbaf8d5d88a99b8c",
+    "docs/advection-diffusion-initialization.md": "d8e7656a453a8e0ebca511be29e2b42cb869a2d01daa1ac2e985ef538082e62b",
+    "tools/verification/README.md": "4e3905db6d1ecef4465814603abe31cc8b95b79b449373deeae5928454b18c20"
+  },
+  "output_sha256": {
+    "output/verification/advection-diffusion-capacity/baseline.json": "304b005e644291e6101eadaf318115897fc7e972d6f73c3987dacbebca9b1484",
+    "output/verification/advection-diffusion-capacity/blend.json": "51cc31bff7016077e0313e37bfc5304675e9ea46af3ac074fcb7cef38faf0859",
+    "output/verification/advection-diffusion-capacity/combined.json": "98e06fb141e0fc382f752c6dea949cc78bfcc5936191f09c80dcde4d72cd720d",
+    "output/verification/advection-diffusion-capacity/continuation.json": "0a9bfed95460ba5d6d54d76add707b7e2fc9951325b4d381e04d721353d81adf",
+    "output/verification/advection-diffusion-capacity/failed-state.npz": "792b7a4efc56cffeb3d98358222a26ceb03dbad9ddf1befabe658199b28b07ca",
+    "output/verification/advection-diffusion-capacity/failed-state.png": "16524f854294faadd96d8f1b080c8f8a736163b4d5103c28d231e05ed0e65381",
+    "output/verification/advection-diffusion-capacity/feasible-acceleration.json": "ce2f3ebe85aaf03c0bd31e5a5ad9960b33354aeef9a745b9ab01ce70025f66b2",
+    "output/verification/advection-diffusion-capacity/stable-budget.json": "b1536f4815c3d11f356ec24cd259e955f26321e95940c55a7fbeecf73e83d7e4",
+    "output/verification/advection-diffusion-capacity/state-coordinates.npy": "187a1db5cac92352b819c16c4b5fa2a6e69a84e414ac810d96a9c011517f0857",
+    "output/verification/advection-diffusion-capacity/summary.json": "0adcb1d991e4a015b02d3c9e93c1cd505bfa526a7892be2894ec1f710d662a1b",
+    "output/verification/advection-diffusion-capacity/two-ring.json": "09c9c85c4843f1232cff817efb6c11b1436184d1401b3b9c5a0b29c93e99caa4"
+  },
+  "warm_start_input_sha256": {
+    "output/verification/advection-diffusion-irregular/sharp-jitter-n32-w0.45.xdmf": "87852b569d88764166abacc73c41200d7604e9140d427abec94804d1a81e3c48",
+    "output/verification/advection-diffusion-irregular/sharp-jitter-n32-w0.45.h5": "a8e93d2001655998274cf4a46732682f943e364aa6b0ec5e9b3deeee3137967c"
+  },
+  "raw_evidence_sha256": {
+    ".agent/work/roundoff-capacity/baseline.log": "52e8c2f3eeba818ce9bd6466ab8d18ff82da0c08aabc2daf1f24f13bbd95c710",
+    ".agent/work/roundoff-capacity/blend-solver.py": "7a1126275168535b947006d4efc4bdc05bea4e98a6e7da1488d920b2ceb22edb",
+    ".agent/work/roundoff-capacity/blend.json": "51cc31bff7016077e0313e37bfc5304675e9ea46af3ac074fcb7cef38faf0859",
+    ".agent/work/roundoff-capacity/blend.log": "e857e67036db5048cb687324b9b57bfbb9f1a57bf4022052a5bf8d5e72b3e7d2",
+    ".agent/work/roundoff-capacity/blend.py": "ec3d75a65a1f22d10530e55bec3be5ef908464a40e2c5010c076795c93aa925a",
+    ".agent/work/roundoff-capacity/capture-solver.py": "951a6ecf319ab307e5a008bb5f56fcccf76e11dadba01f76197670dbd27c1066",
+    ".agent/work/roundoff-capacity/capture.json": "8a84c99ba5a7069f88a1637d36f5541abb7dc47366175f0dd29737b6ba25e8b1",
+    ".agent/work/roundoff-capacity/capture.log": "70285552fe9bce9774622ee372cb74c1d2e4360013222a49499d31188e478da0",
+    ".agent/work/roundoff-capacity/capture.py": "a06061829717c98ba97da70231474b0eadd0e3643912a08fca005c68f9470f79",
+    ".agent/work/roundoff-capacity/combined-solver.py": "fc6c34dc86e5ca2360373c4d1bf2718bdd02642f7eefecdd7ddec81606344436",
+    ".agent/work/roundoff-capacity/combined.json": "98e06fb141e0fc382f752c6dea949cc78bfcc5936191f09c80dcde4d72cd720d",
+    ".agent/work/roundoff-capacity/combined.log": "2b98c04422d5ed7693cb5e5b21b58deae5a889d021fdaaf7f3b8fb913209c555",
+    ".agent/work/roundoff-capacity/combined.py": "4c9b25a9fe4b97f8d56184dff6b80f2f01b26166d6bdf1783770960ba26e82db",
+    ".agent/work/roundoff-capacity/continuation-mapping-error.log": "c687f3c6223a945c85ba3429713f24851b00f9709da91593650143b792c3a290",
+    ".agent/work/roundoff-capacity/continuation.json": "0a9bfed95460ba5d6d54d76add707b7e2fc9951325b4d381e04d721353d81adf",
+    ".agent/work/roundoff-capacity/continuation.log": "c8b51b11c7d457384db921db9f388fd12dffc283ef8f4fe8873dd3f65dfdc858",
+    ".agent/work/roundoff-capacity/continuation.py": "e531193623cbec0a0ef2cb7e12e2ef6a0da2ccc75053b28ccca086921dbf506a",
+    ".agent/work/roundoff-capacity/failed-state.npz": "792b7a4efc56cffeb3d98358222a26ceb03dbad9ddf1befabe658199b28b07ca",
+    ".agent/work/roundoff-capacity/feasible-acceleration-solver.py": "26412a2dd7ef8516381bc9d261243331a349ac4d39b9dd55565a92c7a943ad12",
+    ".agent/work/roundoff-capacity/feasible-acceleration.json": "ce2f3ebe85aaf03c0bd31e5a5ad9960b33354aeef9a745b9ab01ce70025f66b2",
+    ".agent/work/roundoff-capacity/feasible-acceleration.log": "405966dae83b8f0e345ca254c6a7b82063b013881c712bcecd487dea69781039",
+    ".agent/work/roundoff-capacity/feasible-acceleration.py": "bdeab2687e3b32632bb639ecd357d6620ae6e1b0f810309a3467fd671a8c2b7c",
+    ".agent/work/roundoff-capacity/pytest-final.log": "78b197caf6e1a2a2770cc4935e168c556f52be5aafa637cac2611d8184b2fccd",
+    ".agent/work/roundoff-capacity/pytest-reproducer.log": "f46c087a0b903a68d41da12ff76c66b24151a08ad396adc9b8eb77b4d888ba62",
+    ".agent/work/roundoff-capacity/pytest.log": "59c78b14ad14b4d7c1f764038e55d2653eca15bc565c80dabd4492eca19d2323",
+    ".agent/work/roundoff-capacity/stable-budget-solver.py": "360c6c1ae5131796a4b30649243070793c301f19c0c67dd2ab19d42ab3fe3de3",
+    ".agent/work/roundoff-capacity/stable-budget.json": "b1536f4815c3d11f356ec24cd259e955f26321e95940c55a7fbeecf73e83d7e4",
+    ".agent/work/roundoff-capacity/stable-budget.log": "a9ed339c9184d3363a2b4a2f6cfe2b9b9a482c7299e58b51cfdc18842b940dd1",
+    ".agent/work/roundoff-capacity/stable-budget.py": "98fc66a31492ee911338cce5db70f01ed2bf17bbab4fab40a34f9bd148ba42a3",
+    ".agent/work/roundoff-capacity/two-ring-solver.py": "6d1d1f16a5c628f6b5ca793874fc2640bf2f41b8426aae43772b120d9c6c9709",
+    ".agent/work/roundoff-capacity/two-ring.json": "09c9c85c4843f1232cff817efb6c11b1436184d1401b3b9c5a0b29c93e99caa4",
+    ".agent/work/roundoff-capacity/two-ring.log": "1cc52e11fae74d60b74c2c577854a22e2ab5a85ab7a04c07bec87dc7b904a174",
+    ".agent/work/roundoff-capacity/two-ring.py": "8156246acccc9d5ecd2866459398b1b8f4d5a05fed56027358c66d1cbe596072"
+  },
+  "archive": "/scratch/sahakyan/advection-diffusion-capacity-evidence-20261126.tar.gz",
+  "archive_sha256_sidecar": "/scratch/sahakyan/advection-diffusion-capacity-evidence-20261126.tar.gz.sha256",
+  "next": "Develop a recovery or source-treatment formulation that is valid near zero neighbour states; require final original-case residual, bound, source and refinement checks",
+  "github_writes": false
+}

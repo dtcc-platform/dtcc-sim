@@ -51,15 +51,19 @@ declared CRS. Public source positions, observation points and spatial callbacks
 use input coordinates and are transformed consistently at the numerical boundary.
 Built-in wind profiles use height above the domain base.
 
-Stationary incompressible flow uses flexible GMRES with a velocity/pressure
-Schur split. The velocity preconditioner uses overlapping additive Schwarz
-with local ILU(0), or ILU(1) with reverse Cuthill–McKee ordering for
-eddy-viscosity closures; the algebraic pressure Schur approximation uses BoomerAMG
+Stationary incompressible flow uses flexible GMRES with reorthogonalization
+and a velocity/pressure Schur split. The velocity preconditioner uses
+overlapping additive Schwarz with local ILU(0) for constant viscosity,
+ILU(1) for equilibrium ABL viscosity, and ILU(2) for the mixing-length
+closure. Variable-viscosity blocks use reverse Cuthill–McKee ordering.
+The algebraic pressure Schur approximation uses BoomerAMG
 for traction-determined pressure. A verified constant-pressure nullspace uses
 diagonal pressure preconditioning to avoid amplifying the arbitrary gauge mode.
 Build these blocks from the actual Jacobian without assembling an unused
 auxiliary matrix. Navier–Stokes uses bounded Eisenstat–Walker tolerances during
 Newton iteration and a tight linear tolerance during Stokes initialization.
+The default mixing-length Newton solve ties the inner absolute tolerance to
+the stricter of the nonlinear and independent residual limits.
 Independent full residual, flux, divergence and wall-leakage checks determine
 acceptance. Lateral faces are classified from the wind direction: every face
 the wind enters through is an inflow and every face it leaves through an
@@ -67,8 +71,12 @@ outlet, so oblique winds keep their crosswind component. Weak walls impose no
 penetration along averaged vertex normals, keeping facet normals at sharp
 edges; boundary data that depend on neighbouring facets are assembled across
 MPI ranks so that results do not depend on the partition.
-Explicit PETSc overrides remain available, including LU; failed solves raise
-without changing methods or relaxing acceptance.
+Explicit PETSc overrides remain available, including LU. With
+`linear_recovery=True`, Navier–Stokes can resume once after a late linear
+iteration-limit failure using looser linear corrections. The resumed solve
+uses the remaining nonlinear iteration and function evaluation budgets and
+the original nonlinear residual target. All stationary solutions must pass
+the same independent acceptance checks.
 
 The default constant `nu_t` keeps the gradient viscous form. Atmospheric
 boundary-layer closures use the symmetric stress with spatially varying
@@ -102,9 +110,12 @@ including conservation, wetting/drying and wave evolution.
 
 ## Demo contract
 
-- Geographic Gothenburg demos use the same 250 × 250 m Johanneberg domain,
-  centred at `(319970, 6397910)` in EPSG:3006. Keep geometry settings explicit;
-  document model-specific choices and the Stockholm sensor-domain exception.
+- Urban simulation demos use actual city data and the shared 250 × 250 m
+  Chalmers Johanneberg domain in EPSG:3006, with bounds
+  `(319845, 6397785, 320095, 6398035)`. Keep geometry settings explicit and
+  document any domain exception required for data coverage, such as the
+  Stockholm sensor example. Use tests or verification tools for synthetic
+  verification of urban workflows.
 - Mesh-based demos save ParaView-readable fields under `output/<demo-name>/`.
   Export `city.vtu` beside city results. Geometry and fields must overlay directly
   in the same horizontal CRS and vertical reference, including any flat-bed model.
@@ -142,7 +153,7 @@ boundary-corner repair when exposed by Core. They share
 sensor demo retains its Stockholm bounds, observation-coverage settings and
 LOD1 geometry. Its larger LOD2 volume currently fails during TetGen generation;
 meshing failures remain explicit, without automatic LOD fallback.
-Offline equation and workflow examples retain their synthetic domains.
+Standalone equation examples use synthetic reference problems.
 The flood demo uses a 10 m target size on a building-conforming XY mesh,
 with vertex elevations sampled from a 2 m ground-point terrain raster and
 LOD1 city context. It uses the same 0.5 m footprint detail and does not use

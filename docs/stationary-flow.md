@@ -105,13 +105,19 @@ field associations remain unchanged. Refinement and its cell counts are logged.
 
 A shared mixed formulation supplies Stokes initialization, followed by PETSc
 SNES Newton with backtracking at full convection. The default linear method is
-FGMRES with a block Schur preconditioner: overlapping Schwarz/local ILU(0) for
-velocity and BoomerAMG for the algebraic pressure Schur approximation. It uses
-diagonal pressure preconditioning for a verified constant-pressure nullspace.
-It uses the Jacobian directly. Newton linear tolerances adapt through Eisenstat–Walker
-version 2, capped at 0.1; Stokes initialization stays at `1e-10`. Explicit PETSc
-LU is available. Failed linear or nonlinear solves raise; there is no automatic
-solver fallback. See the [linear-solver measurements](flow-linear-solvers.md)
+FGMRES with reorthogonalization and a block Schur preconditioner. The velocity
+block uses overlapping Schwarz with local ILU(0) for constant viscosity,
+ILU(1) for equilibrium ABL viscosity, and ILU(2) for mixing-length viscosity.
+The pressure block uses BoomerAMG for the algebraic Schur approximation and
+diagonal preconditioning for a verified constant-pressure nullspace. The
+preconditioner uses the Jacobian directly. Eisenstat–Walker version 2 adapts
+the Newton linear relative tolerance with a cap of 0.1. The default
+mixing-length Newton solve sets its linear absolute tolerance to half the
+stricter of the nonlinear and independent residual limits when that exceeds
+the PETSc absolute tolerance. Stokes initialization uses relative tolerance
+`1e-10`. Explicit PETSc options retain control over tolerances and can select
+LU. Failed linear or nonlinear solves raise. See the
+[linear-solver measurements](flow-linear-solvers.md)
 for settings, comparisons and scaling limitations.
 
 Acceptance requires positive SNES and applicable KSP reasons, finite fields,

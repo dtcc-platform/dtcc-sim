@@ -709,9 +709,13 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "dtcc-core" },
+    { name = "openpyxl" },
 ]
 
 [package.optional-dependencies]
+advection-diffusion = [
+    { name = "scipy" },
+]
 benchmarks = [
     { name = "matplotlib" },
     { name = "scipy" },
@@ -743,8 +747,10 @@ requires-dist = [
     { name = "dtcc-core", git = "https://github.com/dtcc-platform/dtcc-core.git?rev=ba560768d9ceb03e5b230ddcb8ca67f34dfe5cf3" },
     { name = "dtcc-core", extras = ["volume"], marker = "extra == 'helmholtz-mesh'", git = "https://github.com/dtcc-platform/dtcc-core.git?rev=ba560768d9ceb03e5b230ddcb8ca67f34dfe5cf3" },
     { name = "matplotlib", marker = "extra == 'benchmarks'" },
+    { name = "openpyxl", specifier = ">=3.1.5,<4" },
     { name = "pymetis", marker = "extra == 'helmholtz'" },
     { name = "pytest", marker = "extra == 'test'" },
+    { name = "scipy", marker = "extra == 'advection-diffusion'", specifier = ">=1.12" },
     { name = "scipy", marker = "extra == 'benchmarks'", specifier = ">=1.12" },
     { name = "scipy", marker = "extra == 'helmholtz'", specifier = ">=1.12" },
     { name = "sphinx", marker = "extra == 'docs'" },
@@ -752,7 +758,7 @@ requires-dist = [
     { name = "threadpoolctl", marker = "extra == 'helmholtz'", specifier = ">=3.1" },
     { name = "xlrd", marker = "extra == 'benchmarks'", specifier = ">=2.0" },
 ]
-provides-extras = ["helmholtz", "helmholtz-mesh", "test", "benchmarks", "docs"]
+provides-extras = ["advection-diffusion", "helmholtz", "helmholtz-mesh", "test", "benchmarks", "docs"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "dtcc-sim", extras = ["test"] }]

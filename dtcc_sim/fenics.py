@@ -1074,6 +1074,8 @@ def _mesh_from_dtcc(volume_mesh, *, require_markers=True):
         raise TypeError("mesh must be a DTCC VolumeMesh")
     if MPI.COMM_WORLD.size != 1:
         raise ValueError("DTCC mesh conversion requires one MPI rank")
+    from .coordinates import input_crs
+    input_crs(volume_mesh)
     if require_markers and not len(volume_mesh.boundary_markers):
         raise ValueError("DTCC mesh requires tagged boundary faces for boundary conditions")
     with tempfile.TemporaryDirectory(prefix="dtcc-mesh-") as directory:

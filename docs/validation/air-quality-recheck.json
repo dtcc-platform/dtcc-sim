@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-04",
+  "baseline_commit": "8577fd4c8c2c519433a8f4db106a7db8503cedde",
+  "pr": "https://github.com/dtcc-platform/dtcc-sim/pull/26",
+  "changes": [
+    "Reject overflowing JSON floating-point numbers",
+    "Reject nonfinite declared emission totals and road lengths",
+    "Reject nonfinite normalization factors and independent audit results transactionally",
+    "Report malformed/overflowing coordinates and rates as argument validation errors",
+    "Clarify historical handoff and output-cleanup documentation"
+  ],
+  "reproductions": [
+    {
+      "scope": "Normalization and numeric overflow before finite guards",
+      "failed": 5,
+      "passed": 3,
+      "log_sha256": "292b36913ea2c6b785251f799ea9a3b3d75c8ba72d9aedf319aef3e2bb4c97cd"
+    },
+    {
+      "scope": "Malformed argument types before request-error guards",
+      "failed": 3,
+      "log_sha256": "2622a2f47391b4cdcacced0bbb21f7bdb543a627872ed267ef52f0e6da00ea32"
+    }
+  ],
+  "selections": [
+    {
+      "name": "final_real_critical",
+      "tests": 86,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "elapsed_s": 140.889,
+      "log_sha256": "8f60d564e5a1b3f9dabdcf5aec7189148494c6794f989f10f59b0b7a5dc21625",
+      "junit_sha256": "c51317cbca2f8e9e2de65613332064bd82e34d80ab36a8662c138fea98c8ce70"
+    },
+    {
+      "name": "isolated_installed_wheel",
+      "tests": 43,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "elapsed_s": 80.922,
+      "log_sha256": "878eb0540781c6d5bbea2f83ec1be2786422f2b52e5a1932a762ed371a16f95a",
+      "junit_sha256": "a5e36dceddc236c46b0c605e91481b120f0763aefcb5b6cdb54e00e772f3c29a"
+    },
+    {
+      "name": "standard_python312",
+      "tests": 642,
+      "skipped": 167,
+      "failures": 0,
+      "errors": 0,
+      "elapsed_s": 27.175,
+      "log_sha256": "2df46afe7ec530ae706ab9804f17387c0651c09f777bc506055ed53fb5232b95",
+      "junit_sha256": "3fb98f0b002569c76cd56094aee276037087bd572062a601038ab04eb05d4c39"
+    }
+  ],
+  "city_source_equivalence": {
+    "cells": 43246,
+    "normalization_factors_exactly_unchanged": true,
+    "max_cell_source_absolute_difference_kg_s": 2.4898136437846133e-22,
+    "integrated_emission_kg_s": 9.999999999998682e-07,
+    "declared_emission_kg_s": 1e-06,
+    "numerical_wind_transport_rerun": false,
+    "scope": "Re-normalized and independently re-integrated the saved city source; prior accepted wind/transport result retained"
+  },
+  "runtime_equivalence": {
+    "runtime_files_match_source": 91,
+    "changed_from_review_wheel": [
+      "dtcc_sim/advection_diffusion/emissions.py"
+    ],
+    "wind_transport_backend_unchanged": true,
+    "wheel_sha256": "b679f28e19680ff98bb970fe0ba812175c6b6d87840d290fba7ac6b07b8c8d36"
+  },
+  "emissions_implementation_sha256": "a68dff1a71196d12317f18d29bd0a92a0fa32271c6f02a434e2972ed5ac9f119",
+  "core_commit": "530fc78c3344b17f061f7441e63e9bec20b5e6cf",
+  "acceptance_tolerances_relaxed": false,
+  "interpretation": "Selections overlap. Numerical wind/transport backend files are unchanged. The saved city source was re-normalized and independently re-integrated; its wind and transport solves were not repeated. The prior review record retains that completed run's original source identity."
+}

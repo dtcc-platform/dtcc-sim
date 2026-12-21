@@ -1,0 +1,402 @@
+{
+  "date": "2026-11-26",
+  "purpose": "Retained accepted RANS eddy viscosity drives variable-coefficient SUPG transport",
+  "base_commit": "f5260ca470def6ae85057773fc8b23c86e0e0cb0",
+  "runtime": {
+    "dolfinx": "0.11.0",
+    "petsc": [
+      3,
+      25,
+      6
+    ],
+    "mpi_ranks": 1
+  },
+  "core_direct_url": {
+    "url": "https://github.com/dtcc-platform/dtcc-core.git",
+    "vcs_info": {
+      "vcs": "git",
+      "commit_id": "350a2faefdc2977588d67156a6a86062333fa2a5",
+      "requested_revision": "350a2faefdc2977588d67156a6a86062333fa2a5"
+    }
+  },
+  "tests": {
+    "transport": 25,
+    "flow_baseline": 7,
+    "installed_wheel": 18,
+    "mpi_ranks": 2,
+    "new_tests_per_rank": 9
+  },
+  "source_sha256": {
+    "dtcc_sim/_flow/solver.py": "53ad697faa18eceff95d8241071967c5d25ae8703a3dceafc54d29aa5de3166a",
+    "dtcc_sim/_flow/parameters.py": "8f88d375881421a7a4b7620feea929c2ee932d347180ba7401fc9305e6b21085",
+    "dtcc_sim/advection_diffusion/solver.py": "2c7668f5efb7a9138705709358ca7afd731d9aa55a46e71b77917937f4c2b8fb",
+    "dtcc_sim/advection_diffusion/parameters.py": "db9fa6414e362435e7863644891aedf14cad5c1b10a3be594377558f1e8c2954",
+    "tools/verification/advection_diffusion_mixing.py": "8b884df68dacb05a8d268eb19bd8f1526615e5bca7df78d81884ab29212194d8",
+    "tools/verification/advection_diffusion_obstacle.py": "3546164e98078d245ad1148a26372293736a23851cfdd9772c7e8dd2ff3f93d5",
+    "tools/verification/abl_homogeneity.py": "b35e74c11c54784d017a437bb930931d92b633629de6e7af5a4fb3a90b4ed3e3",
+    "tests/test_advection_diffusion_mixing.py": "69f5568cc8afcbf7090872d34eb35191e67480067fd949c84ffac0895f106a73",
+    "docs/advection-diffusion-mixing.md": "2ce328bf215554f68245894b2872d543a3b281e22238f88998988f2ffb91f529",
+    "docs/advection-diffusion.md": "2406fc77560a5411637be16c0d3ea8075db22b5b7c01e009b4ea3eeec342af64",
+    "docs/advection-diffusion-obstacle.md": "7ddfdf379ed72d9210ba000c1d83520d8c10cff10ded65fe23ee8241b5e3bbcf",
+    "tools/verification/README.md": "35da4bfd576a4d459cdc9ed98fa914becea77aa61e7a6e7b7d6f94794ba0d63e"
+  },
+  "wheel": {
+    "path": ".agent/work/variable-mixing/dist/dtcc_sim-0.1.0-py3-none-any.whl",
+    "sha256": "cc0fbba956a5181c6500bcf884ae98db7b93723d9005bf0f57e8ec363e280705"
+  },
+  "evidence_sha256": {
+    ".agent/work/variable-mixing/tests.xml": "b3e8576384d1d30535ae53c92458a3b48b5e04ae2f2da25ef28532c0ad1ac2e1",
+    ".agent/work/variable-mixing/flow-tests.xml": "b2e02b1257f0b44d497fece0c322536d243b9b7ff7b0be9ef2996b8e5e4c8305",
+    ".agent/work/variable-mixing/wheel-tests.xml": "0ef05c3cfa8a96d64115c9ba49d702cba64387fa1a4e2d47d12bc438b7288cfa",
+    ".agent/work/variable-mixing/wheel_guard.py": "cdd539ce7d47817a492314baaf79aa79e2ce05667fa8664d516c2336b858244b",
+    ".agent/work/variable-mixing/mpi-tests.log": "10640a5cde642c27b3abe4c75f7901937ea52650c896f46e7120792e4090dc80",
+    "output/verification/advection-diffusion-mixing/summary.json": "641d939aedb20fd7232b4a643afa809f785214e6177b7b0dcf154fd8589e447c"
+  },
+  "checks": {
+    "variable_diffusion_linear_exact": true,
+    "variable_diffusion_refines": true,
+    "wind_accepted": true,
+    "accepted_closure_matches": true,
+    "snapshot_stable": true,
+    "spatially_varying_mixing": true,
+    "source_budget": true,
+    "solid_advection": true,
+    "no_outlet_backflow": true
+  },
+  "linear_reference": {
+    "l2_error": 1.9915539688547024e-16,
+    "stabilization": "supg",
+    "diffusivity": null,
+    "diffusivity_sample_min": 0.1,
+    "diffusivity_sample_max": 0.2,
+    "diffusivity_sampling": "cell quadrature degree 6 and vertices",
+    "ksp_reason": 4,
+    "absolute_algebraic_residual": 1.0232927786138921e-15,
+    "relative_algebraic_residual": 2.860405306745383e-16,
+    "concentration_min": 1.0,
+    "concentration_max": 2.0,
+    "finite": true,
+    "dolfinx": "0.11.0",
+    "petsc": [
+      3,
+      25,
+      6
+    ],
+    "scalar_type": "float64"
+  },
+  "refinement": [
+    {
+      "n": 8,
+      "l2_error": 0.015773875473252628,
+      "stabilization": "supg",
+      "diffusivity": null,
+      "diffusivity_sample_min": 0.03,
+      "diffusivity_sample_max": 0.09000000000000001,
+      "diffusivity_sampling": "cell quadrature degree 6 and vertices",
+      "ksp_reason": 4,
+      "absolute_algebraic_residual": 5.309155490150349e-16,
+      "relative_algebraic_residual": 9.338580678246454e-17,
+      "concentration_min": 1.0,
+      "concentration_max": 2.0020432225327,
+      "finite": true,
+      "dolfinx": "0.11.0",
+      "petsc": [
+        3,
+        25,
+        6
+      ],
+      "scalar_type": "float64"
+    },
+    {
+      "n": 16,
+      "l2_error": 0.003955040476275548,
+      "stabilization": "supg",
+      "diffusivity": null,
+      "diffusivity_sample_min": 0.03,
+      "diffusivity_sample_max": 0.09000000000000001,
+      "diffusivity_sampling": "cell quadrature degree 6 and vertices",
+      "ksp_reason": 4,
+      "absolute_algebraic_residual": 1.3619812211298392e-15,
+      "relative_algebraic_residual": 1.6984291583174482e-16,
+      "concentration_min": 1.0,
+      "concentration_max": 2.000528274488705,
+      "finite": true,
+      "dolfinx": "0.11.0",
+      "petsc": [
+        3,
+        25,
+        6
+      ],
+      "scalar_type": "float64"
+    },
+    {
+      "n": 32,
+      "l2_error": 0.0009902936335153606,
+      "stabilization": "supg",
+      "diffusivity": null,
+      "diffusivity_sample_min": 0.03,
+      "diffusivity_sample_max": 0.09000000000000001,
+      "diffusivity_sampling": "cell quadrature degree 6 and vertices",
+      "ksp_reason": 4,
+      "absolute_algebraic_residual": 2.5684282652746054e-15,
+      "relative_algebraic_residual": 2.265721705775768e-16,
+      "concentration_min": 1.0,
+      "concentration_max": 2.0001309070188076,
+      "finite": true,
+      "dolfinx": "0.11.0",
+      "petsc": [
+        3,
+        25,
+        6
+      ],
+      "scalar_type": "float64"
+    }
+  ],
+  "l2_rates": [
+    1.9957727939189565,
+    1.9977641899549579
+  ],
+  "cases": [
+    {
+      "name": "flat-abl-n8",
+      "closure": "abl",
+      "n": 8,
+      "building": false,
+      "eddy_viscosity_mean": 0.034847775972550406,
+      "accepted_eddy_viscosity_mean": 0.034847775972566164,
+      "closure_relative_mean_difference": 4.522018297002963e-13,
+      "snapshot_mean_difference": 0.0,
+      "wind_stop_reason": "converged",
+      "wind_convergence": {
+        "residual_norm": 3.274647336559593e-11,
+        "initial_residual_norm": 0.004542599182830707,
+        "residual_normalization": 1.0,
+        "residual_limit": 1e-08,
+        "pressure_compatibility_residual": 0.0,
+        "divergence_rms": 0.006762261796140354,
+        "dimensionless_divergence": 0.0018683291171326828,
+        "divergence_tolerance": 0.1,
+        "net_boundary_flux": -4.898859096158503e-15,
+        "absolute_boundary_flux": 1.5570017744348865,
+        "flux_imbalance": 3.146341370058196e-15,
+        "flux_imbalance_tolerance": 0.0001,
+        "wall_normal_velocity_rms": 0.0,
+        "slip_normal_velocity_rms": 0.0,
+        "inflow_flux": 0.778500887217446,
+        "ground_leakage_flux": 0.0,
+        "ground_normal_velocity_rms": 0.0,
+        "ground_leakage_fraction": 0.0,
+        "ground_facet_flux": 0.0,
+        "ground_leakage_tolerance": 0.02,
+        "building_leakage_flux": 0.0,
+        "building_normal_velocity_rms": 0.0,
+        "building_leakage_fraction": 0.0,
+        "building_facet_flux": 0.0,
+        "building_leakage_tolerance": 0.02,
+        "finite_fields": true
+      },
+      "molecular_viscosity": 0.5,
+      "molecular_diffusivity": 0.01,
+      "turbulent_schmidt": 0.7,
+      "emission_rate": 0.9999999999999963,
+      "relative_flux_defect": 0.008142286264424843,
+      "raw_all_boundary_relative_defect": 0.21939824074488914,
+      "solid_advective_leakage": 0.0,
+      "outlet_backflow_fraction": 0.0,
+      "transport": {
+        "stabilization": "supg",
+        "diffusivity": null,
+        "diffusivity_sample_min": 0.0214882777931562,
+        "diffusivity_sample_max": 0.09807679641420201,
+        "diffusivity_sampling": "cell quadrature degree 6 and vertices",
+        "ksp_reason": 4,
+        "absolute_algebraic_residual": 8.168429033693354e-16,
+        "relative_algebraic_residual": 7.156260736429419e-15,
+        "concentration_min": -0.06482681094219145,
+        "concentration_max": 4.107420751911023,
+        "finite": true,
+        "dolfinx": "0.11.0",
+        "petsc": [
+          3,
+          25,
+          6
+        ],
+        "scalar_type": "float64"
+      }
+    },
+    {
+      "name": "flat-mixing_length-n8",
+      "closure": "mixing_length",
+      "n": 8,
+      "building": false,
+      "eddy_viscosity_mean": 0.019814634239407252,
+      "accepted_eddy_viscosity_mean": 0.019814635521689137,
+      "closure_relative_mean_difference": 6.471388113185283e-08,
+      "snapshot_mean_difference": 0.0,
+      "wind_stop_reason": "converged",
+      "wind_convergence": {
+        "residual_norm": 2.2235444762298123e-15,
+        "initial_residual_norm": 0.004747775068413731,
+        "residual_normalization": 1.0,
+        "residual_limit": 1e-08,
+        "pressure_compatibility_residual": 0.0,
+        "divergence_rms": 0.006786214785675761,
+        "dimensionless_divergence": 0.001874803251353866,
+        "divergence_tolerance": 0.1,
+        "net_boundary_flux": -5.1209037010835345e-15,
+        "absolute_boundary_flux": 1.5570017744348865,
+        "flux_imbalance": 3.288951743771882e-15,
+        "flux_imbalance_tolerance": 0.0001,
+        "wall_normal_velocity_rms": 0.0,
+        "slip_normal_velocity_rms": 0.0,
+        "inflow_flux": 0.778500887217446,
+        "ground_leakage_flux": 0.0,
+        "ground_normal_velocity_rms": 0.0,
+        "ground_leakage_fraction": 0.0,
+        "ground_facet_flux": 0.0,
+        "ground_leakage_tolerance": 0.02,
+        "building_leakage_flux": 0.0,
+        "building_normal_velocity_rms": 0.0,
+        "building_leakage_fraction": 0.0,
+        "building_facet_flux": 0.0,
+        "building_leakage_tolerance": 0.02,
+        "finite_fields": true
+      },
+      "molecular_viscosity": 0.5,
+      "molecular_diffusivity": 0.01,
+      "turbulent_schmidt": 0.7,
+      "emission_rate": 0.9999999999999963,
+      "relative_flux_defect": 0.0052671917657180125,
+      "raw_all_boundary_relative_defect": 0.19196223802341308,
+      "solid_advective_leakage": 0.0,
+      "outlet_backflow_fraction": 0.0,
+      "transport": {
+        "stabilization": "supg",
+        "diffusivity": null,
+        "diffusivity_sample_min": 0.010785464476347947,
+        "diffusivity_sample_max": 0.18106310758457922,
+        "diffusivity_sampling": "cell quadrature degree 6 and vertices",
+        "ksp_reason": 4,
+        "absolute_algebraic_residual": 6.379085553206504e-16,
+        "relative_algebraic_residual": 5.610257248424233e-15,
+        "concentration_min": -0.10830702412300756,
+        "concentration_max": 4.43334361755335,
+        "finite": true,
+        "dolfinx": "0.11.0",
+        "petsc": [
+          3,
+          25,
+          6
+        ],
+        "scalar_type": "float64"
+      }
+    },
+    {
+      "name": "building-mixing_length-n4",
+      "closure": "mixing_length",
+      "n": 4,
+      "building": true,
+      "eddy_viscosity_mean": 0.10428487719012157,
+      "accepted_eddy_viscosity_mean": 0.1042848495170802,
+      "closure_relative_mean_difference": 2.653600609976233e-07,
+      "snapshot_mean_difference": 0.0,
+      "wind_stop_reason": "converged",
+      "wind_convergence": {
+        "residual_norm": 9.163725937034574e-15,
+        "initial_residual_norm": 0.14632672164540259,
+        "residual_normalization": 1.0,
+        "residual_limit": 1e-08,
+        "pressure_compatibility_residual": 0.0,
+        "divergence_rms": 0.18410490315612316,
+        "dimensionless_divergence": 0.07495119140958284,
+        "divergence_tolerance": 0.1,
+        "net_boundary_flux": -3.572662998774234e-14,
+        "absolute_boundary_flux": 7.572863458030736,
+        "flux_imbalance": 4.7177174374979124e-15,
+        "flux_imbalance_tolerance": 0.0001,
+        "wall_normal_velocity_rms": 0.0,
+        "slip_normal_velocity_rms": 0.0,
+        "inflow_flux": 3.786431729015389,
+        "ground_leakage_flux": 0.0,
+        "ground_normal_velocity_rms": 0.0,
+        "ground_leakage_fraction": 0.0,
+        "ground_facet_flux": 0.0,
+        "ground_leakage_tolerance": 0.02,
+        "building_leakage_flux": 0.0,
+        "building_normal_velocity_rms": 0.0,
+        "building_leakage_fraction": 0.0,
+        "building_facet_flux": 0.0,
+        "building_leakage_tolerance": 0.02,
+        "finite_fields": true
+      },
+      "molecular_viscosity": 0.5,
+      "molecular_diffusivity": 0.01,
+      "turbulent_schmidt": 0.7,
+      "emission_rate": 1.0000000000001141,
+      "relative_flux_defect": 0.0033623263943559126,
+      "raw_all_boundary_relative_defect": 0.21088398564001257,
+      "solid_advective_leakage": 0.0,
+      "outlet_backflow_fraction": 0.0,
+      "transport": {
+        "stabilization": "supg",
+        "diffusivity": null,
+        "diffusivity_sample_min": 0.010623315748736789,
+        "diffusivity_sample_max": 0.8228972983512561,
+        "diffusivity_sampling": "cell quadrature degree 6 and vertices",
+        "ksp_reason": 4,
+        "absolute_algebraic_residual": 1.4726458479406034e-15,
+        "relative_algebraic_residual": 8.762374589754865e-15,
+        "concentration_min": -0.19623937730197627,
+        "concentration_max": 1.8666201792812007,
+        "finite": true,
+        "dolfinx": "0.11.0",
+        "petsc": [
+          3,
+          25,
+          6
+        ],
+        "scalar_type": "float64"
+      }
+    }
+  ],
+  "coarse_flat_probes": [
+    {
+      "name": "flat-abl-n2",
+      "n": 2,
+      "flux_error": 0.03377512010507219,
+      "minimum": -0.12335809433452226,
+      "maximum": 2.16337252659866
+    },
+    {
+      "name": "flat-abl-n4",
+      "n": 4,
+      "flux_error": 0.032049119613474904,
+      "minimum": -0.3600772838601672,
+      "maximum": 3.244529682712725
+    },
+    {
+      "name": "flat-mixing_length-n2",
+      "n": 2,
+      "flux_error": 0.024853274020906847,
+      "minimum": -0.15119467373108209,
+      "maximum": 2.245496788134154
+    },
+    {
+      "name": "flat-mixing_length-n4",
+      "n": 4,
+      "flux_error": 0.02845527564863847,
+      "minimum": -0.43355429939671664,
+      "maximum": 3.757205188898823
+    }
+  ],
+  "evidence_directory": "/scratch/sahakyan/advection-diffusion-20261126/output/verification/advection-diffusion-mixing",
+  "archive": "/scratch/sahakyan/advection-diffusion-mixing-evidence-20261126.tar.gz",
+  "limitations": [
+    "Building negative undershoot approximately 10.5% of peak; no clipping or positivity guarantee.",
+    "Small BC flux estimates do not establish pointwise accuracy or exact local conservation.",
+    "All-boundary raw P1-gradient budget estimates remain inaccurate.",
+    "Controlled low-Reynolds-number coefficients are not atmospheric calibration.",
+    "Arbitrary UFL diffusivity positivity is sampled, not proven globally.",
+    "Native Core/dataset orchestration, observed-data validation and inventories remain."
+  ]
+}

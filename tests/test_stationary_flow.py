@@ -1,5 +1,7 @@
 """Stationary mixed-flow accuracy, pressure gauges and failure contracts."""
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -143,6 +145,74 @@ def test_incompatible_closed_inflow_fails_without_export(tmp_path):
         solver.simulate()
     assert not list(tmp_path.glob("*.xdmf"))
     assert solver.diagnostics["stop_reason"] == "solver_failure"
+
+
+@pytest.mark.parametrize("enabled, fail_at, fail_on_retry, attempts", [
+    (False, 2, False, 1), (True, 0, False, 1), (True, 2, False, 2), (True, 2, True, 2),
+])
+def test_linear_recovery_resumes_late_newton_iterate(enabled, fail_at, fail_on_retry, attempts):
+    snes = PETSc.SNES().create(PETSc.COMM_SELF)
+    x = PETSc.Vec().createSeq(1, comm=PETSc.COMM_SELF)
+    residual = x.duplicate()
+    jacobian = PETSc.Mat().createAIJ((1, 1), nnz=1, comm=PETSc.COMM_SELF)
+    x[0] = 1.5
+
+    def compute_residual(solver, iterate, out):
+        out[0] = iterate[0] ** 2 - 2
+
+    def assemble_jacobian(solver, iterate, matrix, preconditioner):
+        matrix[0, 0] = 2 * iterate[0]
+        matrix.assemble()
+
+    snes.setFunction(compute_residual, residual)
+    snes.setJacobian(assemble_jacobian, jacobian)
+    snes.setTolerances(rtol=1e-10, atol=1e-12, max_it=8)
+    ksp = snes.getKSP()
+    ksp.setType("gmres")
+    ksp.getPC().setType("none")
+    system = _MixedFlowSystem.__new__(_MixedFlowSystem)
+    system.problem = SimpleNamespace(solver=snes, solve=lambda: snes.solve(None, x))
+    system.params = NavierStokesParameters(linear_recovery=enabled)
+    system.mesh = SimpleNamespace(comm=MPI.COMM_SELF)
+    system.history = []
+    system.linear_recovery = None
+    system._adaptive_linear = True
+    system.set_stage = lambda convection: None
+    starts = []
+    failed_iterates = []
+
+    def monitor(solver, iteration, norm):
+        system.history.append({"residual": norm})
+        if iteration == 0:
+            starts.append(x[0])
+        if system.linear_recovery is None and iteration == fail_at:
+            failed_iterates.append(x[0])
+            ksp.setTolerances(max_it=0)
+        elif system.linear_recovery is not None and fail_on_retry:
+            ksp.setTolerances(max_it=0)
+        else:
+            ksp.setTolerances(max_it=8)
+
+    snes.setMonitor(monitor)
+    if attempts == 2 and not fail_on_retry:
+        result = system.solve(1.)
+        assert 2 < result["nonlinear_iterations"] <= 8
+        assert abs(x[0] ** 2 - 2) <= system.linear_recovery["nonlinear_residual_target"]
+    else:
+        with pytest.raises(RuntimeError, match="Stationary flow solve failed"):
+            system.solve(1.)
+    assert len(starts) == attempts
+    if attempts == 2:
+        assert starts[1] == failed_iterates[0]
+        assert system.linear_recovery["iteration"] == 2
+        assert snes.getTolerances()[:2] == (1e-10, 1e-12)
+        assert snes.getUseEW()
+    else:
+        assert system.linear_recovery is None
+    snes.destroy()
+    jacobian.destroy()
+    residual.destroy()
+    x.destroy()
 
 
 @pytest.mark.parametrize("failure", ["linear", "nonlinear", "residual", "nonfinite"])
