@@ -1,12 +1,12 @@
 name: dtcc-core contract
 
-run-name: dtcc-core contract at ${{ github.event.client_payload.core_sha || inputs.core_sha }}
+run-name: dtcc-core contract at ${{ github.event.client_payload.core_ref || github.event.client_payload.core_sha || inputs.core_ref }}
 
 on:
   workflow_dispatch:
     inputs:
-      core_sha:
-        description: Full dtcc-core commit SHA to test
+      core_ref:
+        description: dtcc-core release tag (vX.Y.Z) or full lowercase 40-character commit SHA to test
         required: true
         type: string
   repository_dispatch:
@@ -22,8 +22,9 @@ permissions:
 jobs:
   contract:
     runs-on: ubuntu-latest
-    env:
-      CORE_SHA: ${{ github.event.client_payload.core_sha || inputs.core_sha }}
+    outputs:
+      core_ref: ${{ steps.resolve.outputs.core_ref }}
+      core_sha: ${{ steps.resolve.outputs.core_sha }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -34,21 +35,28 @@ jobs:
           python-version: "3.12"
           enable-cache: true
 
-      - name: Validate dtcc-core SHA
+      - name: Resolve and validate dtcc-core ref
+        id: resolve
+        env:
+          CORE_REF: ${{ github.event.client_payload.core_ref || github.event.client_payload.core_sha || inputs.core_ref }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          if [[ ! "${CORE_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "core_sha must be a full lowercase 40-character commit SHA"
-            exit 1
-          fi
+          core_sha="$(uv run --no-project python .github/scripts/update_core_pin.py --resolve-only --ref "${CORE_REF}")"
+          echo "core_ref=${CORE_REF}" >> "${GITHUB_OUTPUT}"
+          echo "core_sha=${core_sha}" >> "${GITHUB_OUTPUT}"
 
       - name: Install dtcc-sim contract tests
+        env:
+          CORE_REF: ${{ steps.resolve.outputs.core_ref }}
         run: |
           uv sync --locked --no-install-package dtcc-core
           # Test the requested Core revision without restoring the project's pin.
           uv pip install \
-            "dtcc-core @ git+https://github.com/dtcc-platform/dtcc-core.git@${CORE_SHA}"
+            "dtcc-core @ git+https://github.com/dtcc-platform/dtcc-core.git@${CORE_REF}"
 
       - name: Verify installed dtcc-core SHA
+        env:
+          CORE_SHA: ${{ steps.resolve.outputs.core_sha }}
         run: |
           uv run --no-sync python - <<'PY'
           import json
@@ -76,7 +84,8 @@ jobs:
     if: github.event_name == 'repository_dispatch'
     runs-on: ubuntu-latest
     env:
-      CORE_SHA: ${{ github.event.client_payload.core_sha }}
+      CORE_REF: ${{ needs.contract.outputs.core_ref }}
+      CORE_SHA: ${{ needs.contract.outputs.core_sha }}
       BRANCH: automation/dtcc-core-pin
     steps:
       - name: Check out develop
@@ -95,9 +104,12 @@ jobs:
       - name: Update dtcc-core pin
         id: update
         run: |
-          uv run --no-project python .github/scripts/update_core_pin.py --sha "${CORE_SHA}"
+          uv run --no-project python .github/scripts/update_core_pin.py --ref "${CORE_REF}"
 
           uv lock
+
+          uv run --no-project python .github/scripts/update_core_pin.py \
+            --verify-lock uv.lock --expected-sha "${CORE_SHA}"
 
           if git diff --quiet -- pyproject.toml uv.lock; then
             echo "changed=false" >> "${GITHUB_OUTPUT}"
@@ -117,8 +129,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "${BRANCH}"
           git add pyproject.toml uv.lock
-          short_sha="${CORE_SHA:0:12}"
-          git commit -m "Build: Pinned dtcc-core to ${short_sha}"
+          if [[ "${CORE_REF}" == v* ]]; then
+            pin_label="${CORE_REF}"
+          else
+            pin_label="${CORE_SHA:0:12}"
+          fi
+          git commit -m "Build: Pinned dtcc-core to ${pin_label}"
           git push --force-with-lease origin "HEAD:refs/heads/${BRANCH}"
 
       - name: Open or update draft pull request
@@ -127,7 +143,11 @@ jobs:
           GH_TOKEN: ${{ secrets.DTCC_CORE_BUMP_TOKEN }}
         run: |
           title="Build: Update dtcc-core pin"
-          body="Updates the pinned dtcc-core commit to ${CORE_SHA} after contract tests passed in ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
+          if [[ "${CORE_REF}" == "${CORE_SHA}" ]]; then
+            body="Updates the pinned dtcc-core commit to ${CORE_SHA} after contract tests passed in ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
+          else
+            body="Updates the pinned dtcc-core release to ${CORE_REF} (${CORE_SHA}) after contract tests passed in ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
+          fi
           pr_number="$(gh pr list \
             --head "${BRANCH}" \
             --base develop \
