@@ -54,6 +54,27 @@ def test_base_and_volume_extra_pin_together(tmp_path, previous, flag, target):
     assert project.read_text() == f'"{CORE}{target}",\n"{volume}{target}",\nother-package\n'
 
 
+@pytest.mark.parametrize(("flag", "target"), [("--sha", SHA), ("--ref", TAG)])
+def test_single_and_mixed_toml_quotes_update_both_pins(tmp_path, flag, target):
+    project = tmp_path / "pyproject.toml"
+    volume = CORE.replace("dtcc-core @", "dtcc-core[volume] @")
+    previous = "b" * 40
+    project.write_text(
+        f'dependencies = [\n  "{CORE}{previous}",\n]\n'
+        f"helmholtz-mesh = ['{volume}{previous}']\n",
+        encoding="utf-8",
+    )
+    subprocess.run(
+        [sys.executable, str(SCRIPT), "--project", str(project), flag, target],
+        check=True,
+        capture_output=True,
+    )
+    assert project.read_text(encoding="utf-8") == (
+        f'dependencies = [\n  "{CORE}{target}",\n]\n'
+        f"helmholtz-mesh = ['{volume}{target}']\n"
+    )
+
+
 @pytest.mark.parametrize(
     ("flag", "value", "contents"),
     [

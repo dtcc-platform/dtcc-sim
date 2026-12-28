@@ -123,7 +123,7 @@ def update_pin(path, ref):
         r"(dtcc-core(?:\[[^\]\n]+\])? @ git\+https://github\.com/"
         r"dtcc-platform/dtcc-core\.git@)"
         r"(?:develop|[0-9a-f]{40}|v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))"
-        r'(?=["\s,;]|$)'
+        r"""(?=["'\s,;]|$)"""
     )
     updated, count = re.subn(pattern, lambda match: match[1] + ref, text)
     if count == 0:
